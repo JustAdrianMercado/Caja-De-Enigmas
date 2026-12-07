@@ -38,6 +38,7 @@ Sos el responsable de que el objeto se conecte (portal WiFi), se sincronice con 
 
 **Resto del día:**
 - **`PartidaEnigmas` v3:**
+  - **orden aleatorio** de los desafíos, sorteado al iniciar cada partida (Fisher-Yates). El azar entra por una interfaz `GeneradorAleatorio`: en la placa, `esp_random()`; en los tests, un generador falso que fija los valores. Sin generador, el orden queda fijo, para no romper `firmware/pruebas/desafios` de Santiago. `partida_iniciada` lleva `orden`, y cada evento de desafío su `etapa`;
   - cronómetro de 180 s, con `ahoraMs` recibido desde afuera;
   - partida **perdida** por superar los errores permitidos o por tiempo;
   - evento `partida_perdida` con `motivo`;
@@ -57,7 +58,7 @@ Sos el responsable de que el objeto se conecte (portal WiFi), se sincronice con 
 - **`ConsolaSerial`:** `abrir`/`cerrar` solo en modo `manual` (observación menor de la revisión).
 
 **Listo cuando:**
-- `pio test -e pruebas` pasa los casos de pérdida por errores, pérdida por tiempo, `seq` creciente después de un reinicio y `jugador` inválido descartado;
+- `pio test -e pruebas` pasa los casos de orden sorteado (con la etapa en cada evento y un sorteo nuevo en cada partida), pérdida por errores, pérdida por tiempo, `seq` creciente después de un reinicio y `jugador` inválido descartado;
 - la placa suelta levanta el portal, guarda la red y se reconecta sola después de reiniciar.
 
 ## Iteración 2 — mié 9: integración y mediciones
@@ -102,9 +103,7 @@ Para eso revisás el PR del montaje de Santiago. Además, de Mateo: el score y l
 Llenar al cerrar cada iteración, con lo que **de verdad** quedó hecho. Si un campo no aplica, "—". Qué va en cada campo: [pf-00-resumen.md](pf-00-resumen.md#registro-de-lo-aplicado-en-cada-iteración).
 
 ### Iteración 0 — lun 7
-- **Qué quedó funcionando:**
-  - se restauró `INFORME.md` (P3), los documentos pasaron al Proyecto Final y se escribieron los planes `pf-*`;
-  - **partidas aleatorias**: `PartidaEnigmas` sortea el orden de los desafíos al iniciar cada partida, con un `GeneradorAleatorio` que se inyecta (en el ESP32 usa `esp_random()`, y en los tests un generador falso). Los eventos llevan `orden` y `etapa`, y el contrato §3.2 y §9.2 está actualizado.
+- **Qué quedó funcionando:** se restauró `INFORME.md` (P3), los documentos pasaron al Proyecto Final y se escribieron los planes `pf-*`.
 - **Archivos, commits y PR:**
 - **Decisiones y por qué:**
 - **Configuración hecha:**

@@ -43,7 +43,7 @@ Tu porción va de punta a punta: el juego de distancia en el ESP32 y, en la Nube
 - **`lambda-almacenamiento`:**
   - validar y guardar `seq`;
   - validar `partida_perdida` y los campos nuevos del fin de partida;
-  - validar y guardar los campos de las **partidas aleatorias**, que el firmware ya publica: `orden` en `partida_iniciada` (lista con los 3 IDs, sin repetir) y `etapa` (1–3) en `desafio_superado`/`desafio_fallado`. Hoy `validacion.py` los descarta en silencio, porque solo guarda campos conocidos;
+  - validar y guardar los campos de las **partidas aleatorias**, que publicará el firmware de Adrián: `orden` en `partida_iniciada` (lista con los 3 IDs, sin repetir) y `etapa` (1–3) en `desafio_superado`/`desafio_fallado`. Hoy `validacion.py` los descartaría en silencio, porque solo guarda campos conocidos;
   - al recibir `partida_resuelta` o `partida_perdida`, calcular el score y escribir el resumen con **escritura condicional** (`attribute_not_exists`), para que un evento repetido no duplique la partida.
 - **`lambda-almacenamiento/puntuacion.py`:** la fórmula del contrato (9.4) como función pura, con **`ROUND_HALF_UP`**. Tests:
   - el ejemplo de la propuesta: `(300 + 50 + 45 − 20) × 1,5 = 562,5 → 563`;

@@ -63,7 +63,7 @@ Adrián los escribe en [contratos.md](../contratos.md) el **lunes 7 por la noche
 
 | Tema | Acuerdo propuesto | Sección |
 |---|---|---|
-| Orden aleatorio | **Ya implementado** por Adrián en el PR #20, con el contrato §3.2, §9.2 y §10 actualizados. El ESP32 sortea el orden al iniciar cada partida. `partida_iniciada` lleva `orden` (lista de los 3 IDs), y `desafio_superado`/`desafio_fallado` llevan `etapa` (1–3). El Shadow sigue informando `desafioActual`. | 3.2 y 9.2 |
+| Orden aleatorio | Lo implementa Adrián en `PartidaEnigmas` v3 (iteración 1). El ESP32 sortea el orden al iniciar cada partida. `partida_iniciada` lleva `orden` (lista de los 3 IDs), y `desafio_superado`/`desafio_fallado` llevan `etapa` (1–3). El Shadow sigue informando `desafioActual`. | 3.2 y 9.2 |
 | Red (RF16) | WiFiManager en modo no bloqueante. AP `caja-enigmas-NN`; portal de 180 s; credenciales en la NVS. Se reabre manteniendo el **pulsador de inicio (GPIO 17) ≥3 s al encender**, sin hardware nuevo. El LED amarillo parpadea mientras el portal está activo. El portal muestra el código de vinculación. | 8 y nueva 11 |
 | Shadow | `jugador` en `desired`/`reported`: minúsculas, de 2 a 20 caracteres, con `invitado` por defecto. `estadoPartida` suma `perdida`. Se agrega `tiempoRestanteS`, que se reporta al cambiar de desafío, no cada segundo. | 2 |
 | `seq` | Contador de 32 bits en la NVS. Va en **cada evento** y en **cada reporte de lecturas**, y permite medir la integridad uno a uno. | 2 y 3 |
