@@ -1,16 +1,38 @@
-# Caja de los Enigmas — SIS-234, Práctica 4
+# Caja de los Enigmas — SIS-234, Proyecto Final
 
-Objeto inteligente con ESP32 integrado con **Alexa** mediante **AWS IoT Core** (Device Shadow), **AWS Lambda** (Python) y **DynamoDB**. Es el primer módulo del proyecto final *Escape Room IoT: La Caja de los Enigmas*.
+Objeto inteligente con ESP32 integrado con **Alexa** mediante **AWS IoT Core** (Device Shadow), **AWS Lambda** (Python) y **DynamoDB**: *Escape Room IoT: La Caja de los Enigmas*.
 
 **Integrantes:** Santiago Torres · Adrián Mercado · Mateo Rojas · Lucía Escobar
 
-## Práctica 4 (entrega del 24/11/2026)
+## Proyecto Final (entrega del 10/12/2026)
 
-**Informe técnico de la P4: [INFORME_P4.md](INFORME_P4.md).**
+El Proyecto Final ([consigna](docs/consigna/Proyecto_final.md)) completa el sistema de la P4 según la [propuesta *Escape Room IoT 2.0*](docs/planificacion/pf-00-resumen.md#evaluación-de-la-propuesta-de-santiago):
+- **tres juegos nuevos en el ESP32:** Simón dice incremental, precisión de distancia y Light Reflex, en un **orden aleatorio** en cada partida;
+- **jugadores elegidos por Alexa, con score, récords y ranking**, calculados en la Nube;
+- **WiFi configurable** con un portal cautivo (WiFiManager);
+- **reportes con los datos reales** de DynamoDB, servidos por una API Lambda de solo lectura a un panel web.
 
-La P4 convierte la caja en un juego de tres desafíos (memoria, distancia y luz) que se resuelve en el ESP32 y abre el servo. Alexa hace de *game master*: inicia partidas, da pistas y cambia el modo y los parámetros. Dos reglas de AWS IoT guardan las lecturas y los eventos en DynamoDB, y una Lambda programada detecta las cajas que dejan de reportar.
+El plan y el reparto están en la [planificación del Proyecto Final](docs/planificacion/pf-00-resumen.md).
 
-| Entregable (consigna, §6) | Dónde está |
+| Entregable (consigna, §5) | Dónde está |
+|---|---|
+| Informe técnico en Markdown | `INFORME_FINAL.md` (en preparación) |
+| Código del objeto inteligente | [firmware/](firmware/) |
+| Backend de la skill | [lambda/](lambda/README.md) |
+| Procesamiento, almacenamiento y score | [lambda-almacenamiento/](lambda-almacenamiento/README.md) |
+| Lógica de negocio en la Nube | [lambda-vigilancia/](lambda-vigilancia/README.md) |
+| Acceso a los datos de los reportes | `lambda-reportes/` (en preparación) |
+| Reportes y dashboards | `reportes/` (en preparación) |
+| Configuraciones exportadas | [config/alexa/](config/alexa/) y [config/aws/](config/aws/) |
+| Plantillas de configuración del objeto, sin secretos | [ConfiguracionAws.ejemplo.h](firmware/include/ConfiguracionAws.ejemplo.h) |
+| Anexos: diagramas, fotos y evidencias | [docs/diagramas/](docs/diagramas/) y `docs/evidencias/final/` (en preparación) |
+
+## Prácticas anteriores
+
+- **Práctica 3** (10/11/2026): cerradura por voz con Alexa y Device Shadow. [INFORME.md](INFORME.md).
+- **Práctica 4** (24/11/2026): juego de tres desafíos en el Edge, histórico en DynamoDB y vigilancia en la Nube. [INFORME_P4.md](INFORME_P4.md) y [consigna](docs/consigna/Práctica_4.md).
+
+| Entregable de la P4 (consigna, §6) | Dónde está |
 |---|---|
 | Informe técnico en Markdown | [INFORME_P4.md](INFORME_P4.md) |
 | Código del objeto inteligente | [firmware/](firmware/) |
@@ -26,27 +48,28 @@ La P4 convierte la caja en un juego de tres desafíos (memoria, distancia y luz)
 | Plantillas de configuración del objeto, sin secretos | [ConfiguracionAws.ejemplo.h](firmware/include/ConfiguracionAws.ejemplo.h) y [ConfiguracionWifi.ejemplo.h](firmware/include/ConfiguracionWifi.ejemplo.h) |
 | Mockups de reportes | [docs/mockups/](docs/mockups/README.md) |
 | Anexos: diagramas, fotos y evidencias | [docs/diagramas/](docs/diagramas/), [docs/evidencias/p4/](docs/evidencias/p4/) y la [hoja de pruebas en PDF](docs/evidencias/p4/pruebas/Hoja_Pruebas_P4_Caja_Enigmas.pdf) |
-| Consigna | [docs/consigna/Práctica_4.md](docs/consigna/Práctica_4.md) |
 
 ## Estructura
 
 ```text
 firmware/                Objeto inteligente (PlatformIO, C++ / Arduino)
 lambda/                  Backend de la skill (Python 3.12)
-lambda-almacenamiento/   Validación y guardado del histórico (P4)
-lambda-vigilancia/       Detección de cajas sin reportar (P4)
+lambda-almacenamiento/   Validación, guardado del histórico y score de las partidas
+lambda-vigilancia/       Detección de cajas sin reportar
+lambda-reportes/         API de solo lectura para los reportes (Proyecto Final)
+reportes/                Panel web de reportes (Proyecto Final)
 config/alexa/            Modelo de interacción exportado
 config/aws/              Política de IoT, reglas, roles IAM, regla programada y tablas
-docs/                    Contratos, planificación, consigna, diagramas, mockups y evidencias
+docs/                    Contratos, planificación, consignas, diagramas, mockups y evidencias
+INFORME.md               Informe técnico de la P3
 INFORME_P4.md            Informe técnico de la P4
 ```
 
-- [Informe técnico de la P4](INFORME_P4.md).
 - [Índice de documentación](docs/README.md).
 - [Backend de Alexa](lambda/README.md).
-- [Contratos entre componentes](docs/contratos.md): Shadow, temas MQTT, vinculación, tabla, intents y pines.
-- [Planificación por integrante](docs/planificacion/p4-00-resumen.md).
-- [Consigna](docs/consigna/Práctica_4.md).
+- [Contratos entre componentes](docs/contratos.md): Shadow, temas MQTT, vinculación, tablas, intents y pines.
+- [Planificación del Proyecto Final](docs/planificacion/pf-00-resumen.md).
+- [Consigna del Proyecto Final](docs/consigna/Proyecto_final.md).
 
 ## Firmware
 

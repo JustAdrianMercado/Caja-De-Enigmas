@@ -83,5 +83,4 @@ El montaje carece de un sensor independiente que confirme el ángulo alcanzado.
   alimentación del USB y usa `VIN` para el HC-SR04 y el SG90. Los picos del servo
   pueden provocar caídas de tensión o reinicios. Una fuente externa regulada
   de 5 V con GND común es una mejora recomendada para el servo.
-- Los GPIO y las consignas del servo coinciden con el firmware. El reed de P3
-  queda fuera del montaje P4.
+- Los GPIO y las consignas del servo coinciden con el firmware.
