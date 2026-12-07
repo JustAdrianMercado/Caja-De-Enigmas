@@ -33,6 +33,7 @@ Sos el dueño de dos de los tres juegos y del prototipo que se presenta. La cons
   - Métricas: reacción media, mínima y máxima, anticipaciones y respuestas tardías.
 - **Reglas:**
   - **ninguno bloquea `loop()`**: solo `millis()`, sin `delay()`;
+  - **el orden de los desafíos es aleatorio** en cada partida (ya implementado). Cada juego tiene que arrancar desde cero en `iniciar()` y dejar los LEDs apagados en `detener()`, sin suponer qué juego vino antes;
   - los dos implementan la interfaz `Desafio` v3 que publica Adrián el martes temprano. Hasta entonces, constantes locales con los nombres del contrato.
 - Programas de prueba por Serial en `firmware/pruebas/` (uno por juego), como en la P4.
 

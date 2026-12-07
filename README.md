@@ -7,7 +7,7 @@ Objeto inteligente con ESP32 integrado con **Alexa** mediante **AWS IoT Core** (
 ## Proyecto Final (entrega del 10/12/2026)
 
 El Proyecto Final ([consigna](docs/consigna/Proyecto_final.md)) completa el sistema de la P4 según la [propuesta *Escape Room IoT 2.0*](docs/planificacion/pf-00-resumen.md#evaluación-de-la-propuesta-de-santiago):
-- **tres juegos nuevos en el ESP32:** Simón dice incremental, precisión de distancia y Light Reflex;
+- **tres juegos nuevos en el ESP32:** Simón dice incremental, precisión de distancia y Light Reflex, en un **orden aleatorio** en cada partida;
 - **jugadores elegidos por Alexa, con score, récords y ranking**, calculados en la Nube;
 - **WiFi configurable** con un portal cautivo (WiFiManager);
 - **reportes con los datos reales** de DynamoDB, servidos por una API Lambda de solo lectura a un panel web.

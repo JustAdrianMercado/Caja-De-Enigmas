@@ -32,7 +32,7 @@ Tu porción es la que **ve el docente al final de la demo**: los reportes con lo
 |---|---|---|
 | 01 Rendimiento general | Partidas, jugadores, tasa de victoria, tiempo medio de victoria, ganadas y perdidas por dificultad, **eventos por origen** (`voz`/`edge`/`nube`) | Ajustar la dificultad por defecto. |
 | 02 Ranking | La mejor partida de cada jugador por dificultad, desempatando por menor tiempo y luego por fecha | Fomentar la competencia y responder "¿quién va primero?". |
-| 03 Progreso por desafío | Porcentaje que completa cada etapa, tasa de éxito entre quienes llegaron a esa etapa, tiempo medio y métricas de cada juego | Recalibrar el juego que concentra las derrotas. |
+| 03 Progreso por desafío | Porcentaje que completa cada **etapa** (1.ª, 2.ª, 3.ª), y por **desafío**: tasa de éxito, tiempo medio y métricas de cada juego. Como el orden es aleatorio, un desafío aparece en distintas etapas: comparar el mismo desafío jugado primero y jugado último muestra cuánto influye el cansancio. | Recalibrar el juego que concentra las derrotas. |
 | 04 Evolución individual | Scores de un jugador en el tiempo, récord y rendimiento por desafío | Orientar la práctica hacia el desafío más débil. |
 | Alertas (mockup de la P4) | Cajas sin reportar, la más reciente primero | Revisar una caja antes de la siguiente sesión. |
 

@@ -102,7 +102,9 @@ Para eso revisás el PR del montaje de Santiago. Además, de Mateo: el score y l
 Llenar al cerrar cada iteración, con lo que **de verdad** quedó hecho. Si un campo no aplica, "—". Qué va en cada campo: [pf-00-resumen.md](pf-00-resumen.md#registro-de-lo-aplicado-en-cada-iteración).
 
 ### Iteración 0 — lun 7
-- **Qué quedó funcionando:** se restauró `INFORME.md` (P3), los documentos pasaron al Proyecto Final y se escribieron los planes `pf-*`.
+- **Qué quedó funcionando:**
+  - se restauró `INFORME.md` (P3), los documentos pasaron al Proyecto Final y se escribieron los planes `pf-*`;
+  - **partidas aleatorias**: `PartidaEnigmas` sortea el orden de los desafíos al iniciar cada partida, con un `GeneradorAleatorio` que se inyecta (en el ESP32 usa `esp_random()`, y en los tests un generador falso). Los eventos llevan `orden` y `etapa`, y el contrato §3.2 y §9.2 está actualizado.
 - **Archivos, commits y PR:**
 - **Decisiones y por qué:**
 - **Configuración hecha:**

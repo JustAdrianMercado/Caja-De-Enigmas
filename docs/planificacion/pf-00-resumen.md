@@ -41,7 +41,8 @@ Ajustes necesarios:
 | Score con "redondear". | **`ROUND_HALF_UP`**, con un test del ejemplo de la propuesta: 562,5 → 563. | El `round()` de Python redondea 562,5 a 562 (redondeo bancario). |
 | Dónde se calcula el score. | **En la Nube**, en la Lambda de almacenamiento, al recibir el fin de la partida. Se guarda con escritura condicional. | El ranking usa datos de todas las cajas, la fórmula cambia sin reprogramar la placa y no se duplican partidas. |
 | Jugador elegido por Alexa. | Pasa por el **Shadow** (`desired.jugador`), y la caja lo copia en sus eventos. | La consigna exige que toda interacción con el objeto pase por el Shadow. |
-| Funciones complementarias (pág. 9). | **Fuera de alcance:** pistas con penalización, partidas aleatorias, vidas, modo entrenamiento, logros y dificultad adaptativa. Van al informe como recomendaciones. | No llegan con calidad al jueves. La dificultad adaptativa responde además la pregunta de la defensa sobre "una regla de la Nube que ajuste la dificultad". |
+| Partidas aleatorias (pág. 9). | **Entra.** Cada partida juega los tres desafíos en un **orden al azar**, que decide el ESP32 al iniciarla. `partida_iniciada` lleva el `orden`, y cada evento de desafío lleva su `etapa` (1 a 3). | El grupo la eligió. Es barata, porque la interfaz `Desafio` ya hace que la partida no dependa del orden, y le da variedad a un juego que se repite. |
+| Resto de las funciones complementarias (pág. 9). | **Fuera de alcance:** pistas con penalización, vidas, modo entrenamiento, logros y dificultad adaptativa. Van al informe como recomendaciones. | No llegan con calidad al jueves. La dificultad adaptativa responde además la pregunta de la defensa sobre "una regla de la Nube que ajuste la dificultad". |
 
 **Punto de corte: miércoles 9 a las 12:00.** El juego v2 que a esa hora no funcione en la placa vuelve a su clase de la P4, que implementa la misma interfaz, y el resto del sistema no cambia. Así la demo nunca depende de un juego a medio terminar.
 
@@ -50,11 +51,11 @@ Ajustes necesarios:
 **Entra:**
 1. Lo obligatorio: RF1–RF19, los RNF con las condiciones de §2.2 de la consigna y el mínimo privilegio aplicado.
 2. Los tres juegos v2: Simón dice incremental, precisión de distancia y Light Reflex.
-3. La partida v3: cronómetro de 180 s, partida **perdida** por errores o por tiempo, jugador y métricas de cada juego en los eventos.
+3. La partida v3: **orden aleatorio de los desafíos**, cronómetro de 180 s, partida **perdida** por errores o por tiempo, jugador y métricas de cada juego en los eventos.
 4. Jugadores, score, récord y ranking, consultables por Alexa.
 5. Los 4 reportes de la propuesta, más las alertas y los eventos por origen del mockup de la P4.
 
-**No entra:** las funciones complementarias de la pág. 9 de la propuesta, ni una segunda placa obligatoria. Si Santiago tiene una ESP32 libre, se usa como `caja-enigmas-02` para la prueba del RF8; si no, `caja-enigmas-02` sigue siendo un Thing sin placa.
+**No entra:** el resto de las funciones complementarias de la pág. 9 de la propuesta, ni una segunda placa obligatoria. Si Santiago tiene una ESP32 libre, se usa como `caja-enigmas-02` para la prueba del RF8; si no, `caja-enigmas-02` sigue siendo un Thing sin placa.
 
 ## Acuerdos que fija el contrato v3
 
@@ -62,6 +63,7 @@ Adrián los escribe en [contratos.md](../contratos.md) el **lunes 7 por la noche
 
 | Tema | Acuerdo propuesto | Sección |
 |---|---|---|
+| Orden aleatorio | **Ya implementado** por Adrián en el PR "feat: partidas con orden aleatorio de los desafíos". El ESP32 sortea el orden al iniciar cada partida. `partida_iniciada` lleva `orden` (lista de los 3 IDs), y `desafio_superado`/`desafio_fallado` llevan `etapa` (1–3). El Shadow sigue informando `desafioActual`. | 3.2 y 9.2 |
 | Red (RF16) | WiFiManager en modo no bloqueante. AP `caja-enigmas-NN`; portal de 180 s; credenciales en la NVS. Se reabre manteniendo el **pulsador de inicio (GPIO 17) ≥3 s al encender**, sin hardware nuevo. El LED amarillo parpadea mientras el portal está activo. El portal muestra el código de vinculación. | 8 y nueva 11 |
 | Shadow | `jugador` en `desired`/`reported`: minúsculas, de 2 a 20 caracteres, con `invitado` por defecto. `estadoPartida` suma `perdida`. Se agrega `tiempoRestanteS`, que se reporta al cambiar de desafío, no cada segundo. | 2 |
 | `seq` | Contador de 32 bits en la NVS. Va en **cada evento** y en **cada reporte de lecturas**, y permite medir la integridad uno a uno. | 2 y 3 |
@@ -200,5 +202,6 @@ Vienen de la revisión de la P4 (§5) y valen para los cuatro, además de las de
   - cómo se cruzaron las 182 lecturas y los 94 eventos con DynamoDB (ahora, por `seq`);
   - por qué 12 ítems superaron los 5 s: arranques en frío con 128 MB;
   - por qué un corte de 16 min no generó alerta: la regla corre cada 5 min con un umbral de 15, así que solo se detectan los cortes de entre 15 y 20 min si una revisión cae dentro.
+- **Partidas aleatorias:** quién sortea el orden (el ESP32, al iniciar), cómo se prueba sin azar (un generador falso en los tests) y por qué los reportes separan el progreso por **etapa** del rendimiento por **desafío**.
 - **Edge / Nube:** por qué el juego no podría estar en la Nube (12 ms frente a 0,2–1,2 s, y el juego seguiría congelado durante un corte), por qué el score sí está en la Nube, y qué haría una regla de dificultad adaptativa (leer la tasa de victoria del histórico y escribir `desired.dificultad`, respetando la convivencia con la voz).
 - **Nuevas del Proyecto Final:** cómo se reabre el portal y qué pasa con credenciales incorrectas; cómo se evita duplicar una partida en la tabla; de qué consulta sale cada indicador del panel y cada cuánto se actualiza; por qué la Function URL no expone claves ni permite escribir.
