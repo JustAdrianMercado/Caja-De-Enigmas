@@ -1,0 +1,129 @@
+# Plan de Mateo Rojas — Juego de distancia, datos de la partida, score y skill
+
+**Rama:** `feat/partidas-final`
+
+**Archivos a tu cargo:**
+- en `firmware/include|src/`: `DesafioDistancia.*`, y `firmware/pruebas/distancia/`;
+- `lambda-almacenamiento/**`;
+- `lambda/**`, salvo `lambda/pistas.py` y su test `lambda/tests/test_catalogo_pistas.py`, que pasan a Lucía;
+- en `config/aws/`: `politica-rol-almacenamiento*.json`, `politica-rol-lambda.json`, `permiso-invocacion-almacenamiento.json`, `reglas/**`, `tabla-historico.json`, `tabla-vinculaciones.json` y `tabla-partidas.json` (nuevo);
+- `docs/evidencias/final/datos/`.
+
+Ver los acuerdos en [pf-00-resumen.md](pf-00-resumen.md). Al cerrar cada iteración, llenás tu [registro](#registro-de-lo-aplicado).
+
+Tu porción va de punta a punta: el juego de distancia en el ESP32 y, en la Nube, todo lo que pasa con una partida cuando termina (validarla, calcular el score, guardarla sin duplicar y responder por Alexa el récord y el ranking). El juego de distancia es tu **trabajo de firmware**: la revisión de la P4 pide que puedas explicar el firmware en la defensa.
+
+## Iteración 0 — lun 7 (noche)
+- Revisar y aprobar el contrato v3.
+- Proponer las claves de `CajaEnigmasPartidas` según los 4 patrones de acceso de [pf-00-resumen.md](pf-00-resumen.md#acuerdos-que-fija-el-contrato-v3), y agregarlas al contrato (sección 5.3) en tu primer PR.
+
+## Iteración 1 — mar 8 (mañana): juego de distancia (`DesafioDistancia` v2)
+- Varios objetivos consecutivos (1, 2 o 3 según la dificultad):
+  - **el primero es `distanciaObjetivoCm`**, que se cambia por voz;
+  - los demás salen al azar entre 10 y 40 cm, separados al menos 5 cm.
+- LEDs de guía: **rojo** demasiado cerca, **verde** dentro del rango, **amarillo** demasiado lejos.
+- Hay que mantener la mano el tiempo de estabilidad (2, 3 o 4 s). Si sale del rango, la cuenta vuelve a cero y se registra una pérdida de estabilidad.
+- **Mediana de 3 lecturas** antes de comparar con la tolerancia, porque en la P4 hubo lecturas aisladas sin causa.
+- Métricas: objetivo y distancia medida, error absoluto medio, tiempo hasta alcanzar cada objetivo y pérdidas de estabilidad.
+- **No bloquea `loop()`**: `pulseIn` limitado a unos 25 ms, como en la P4, y nada de `delay()`. Usa `SensorDistancia` de Santiago sin modificarlo.
+- Probarlo por Serial con `firmware/pruebas/distancia` en las tres dificultades.
+
+**Listo cuando:** el juego se supera en las tres dificultades por Serial e imprime sus métricas. Le avisás a Adrián para integrarlo el miércoles.
+
+## Iteración 1 — mar 8 (tarde): datos y score en la Nube
+- **AWS (consola, a mano), arreglos de la P4** (recomendación 5 de la revisión):
+  - `caja-enigmas-almacenamiento` a **256 MB**;
+  - quitar `dynamodb:DescribeTable`;
+  - limitar `logs:CreateLogGroup` a `/aws/lambda/caja-enigmas-almacenamiento`;
+  - limitar los logs de la skill (reemplazar `AWSLambdaBasicExecutionRole` por una política sobre su propio grupo).
+
+  Exportar todo a `config/aws/`.
+- **Regla `CajaEnigmasLecturas`:** agregar `seq` al SQL. Exportarla.
+- **Tabla `CajaEnigmasPartidas`:** crearla en la consola, en modo on-demand, con los GSI que hagan falta para los patrones P2 y P3. Exportarla a `config/aws/tabla-partidas.json`. Dar permiso de `PutItem` al rol del almacenamiento y de `Query` al de la skill.
+- **`lambda-almacenamiento`:**
+  - validar y guardar `seq`;
+  - validar `partida_perdida` y los campos nuevos del fin de partida;
+  - al recibir `partida_resuelta` o `partida_perdida`, calcular el score y escribir el resumen con **escritura condicional** (`attribute_not_exists`), para que un evento repetido no duplique la partida.
+- **`lambda-almacenamiento/puntuacion.py`:** la fórmula del contrato (9.4) como función pura, con **`ROUND_HALF_UP`**. Tests:
+  - el ejemplo de la propuesta: `(300 + 50 + 45 − 20) × 1,5 = 562,5 → 563`;
+  - una derrota (sin bono);
+  - el score mínimo 0.
+- Probar con el **cliente MQTT** de la consola y los payloads del contrato v3.
+
+**Listo cuando:** un `partida_resuelta` publicado a mano queda en `CajaEnigmasPartidas` con su score, y si se publica dos veces sigue habiendo una sola partida.
+
+## Iteración 1 — mar 8 (noche): skill
+- Handlers nuevos, con tests y el patrón de los existentes:
+  - `SeleccionarJugadorIntent`: escribe `desired.jugador` en el Shadow;
+  - `ConsultarRecordIntent`: patrón P2;
+  - `ConsultarRankingIntent`: patrón P3, con dificultad opcional.
+- El progreso ("¿cómo voy?") suma el tiempo restante.
+- Corregir el texto "La umbral de luz…" en `lambda/manejadores/cambiar_parametro.py`: usar "El" para el umbral (observación de la P4). Agregar el test.
+- Actualizar el despliegue de `caja-enigmas-skill` con el zip generado desde `lambda/`.
+
+## Iteración 2 — mié 9: integración y mediciones
+**Mañana:** integrar tu juego en la placa con Adrián. **A las 12:00 es el punto de corte.**
+
+**Tarde, en la sesión de mediciones** (≥10 repeticiones, con media y máximo, con la caja real):
+
+| Prueba | Procedimiento |
+|---|---|
+| Integridad por identificador | Cruzar **uno a uno por `seq`** los eventos y las lecturas del registro serial con los ítems de DynamoDB. Listar los faltantes y los duplicados. Dejar el script en `lambda-almacenamiento/` o en `docs/evidencias/final/datos/`. |
+| Latencia del almacenamiento | ×10 después de subir a 256 MB: `tsGuardado − tsObjeto`, igual que en la P4. Compararla con los 12 ítems de más de 5 s de la P4. |
+| Partidas sin duplicados | Publicar dos veces el mismo fin de partida: queda una sola en la tabla. |
+| **Cruce con el firmware: sin conexión y reconexión** | ×10: cortar el WiFi en medio de una partida y comprobar que el juego sigue, que la cola publica en orden al volver y que se aplica el `desired` pendiente. Los registros te ayudan a explicar `ColaEventos` y `tsObjeto`. |
+
+**Evidencias:** exportaciones de DynamoDB y de CloudWatch en `docs/evidencias/final/datos/`.
+
+## Iteración 3 — jue 10: informe
+Secciones del informe:
+- modelo de datos de DynamoDB, con la tabla de partidas y sus patrones de acceso;
+- reglas de AWS IoT;
+- Lambda de almacenamiento y score (por qué en la Nube, cómo evita duplicados);
+- handlers nuevos de la skill;
+- roles con mínimo privilegio;
+- resultados de integridad y latencia.
+
+## Para la defensa: qué repasar de los demás
+
+La revisión de la P4 pide que **expliques el firmware**:
+- `PartidaEnigmas`: los estados y cómo encadena los desafíos;
+- el orden de `aplicarOrdenes()`: primero la configuración y después la cerradura;
+- cómo funciona `ColaEventos` sin conexión;
+- por qué `tsObjeto` se fija al ocurrir el evento y no al publicarlo.
+
+Para eso revisás el PR de la partida v3 de Adrián y hacés las pruebas sin conexión. Además: el portal WiFi (cómo se reabre) y las preguntas comunes de [pf-00-resumen.md](pf-00-resumen.md#preguntas-de-la-defensa-que-todos-tienen-que-poder-responder).
+
+## Registro de lo aplicado
+
+Llenar al cerrar cada iteración, con lo que **de verdad** quedó hecho. Si un campo no aplica, "—". Qué va en cada campo: [pf-00-resumen.md](pf-00-resumen.md#registro-de-lo-aplicado-en-cada-iteración).
+
+### Iteración 0 — lun 7
+- **Qué quedó funcionando:**
+- **Archivos, commits y PR:**
+- **Decisiones y por qué:**
+- **Configuración hecha:**
+- **Pruebas y valores medidos:**
+- **Evidencias:**
+- **Cambios al contrato o al plan:**
+- **Problemas y pendientes:**
+
+### Iteración 1 — mar 8
+- **Qué quedó funcionando:**
+- **Archivos, commits y PR:**
+- **Decisiones y por qué:**
+- **Configuración hecha:**
+- **Pruebas y valores medidos:**
+- **Evidencias:**
+- **Cambios al contrato o al plan:**
+- **Problemas y pendientes:**
+
+### Iteración 2 — mié 9
+- **Qué quedó funcionando:**
+- **Archivos, commits y PR:**
+- **Decisiones y por qué:**
+- **Configuración hecha:**
+- **Pruebas y valores medidos:**
+- **Evidencias:**
+- **Cambios al contrato o al plan:**
+- **Problemas y pendientes:**

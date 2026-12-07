@@ -1,0 +1,132 @@
+# Plan de Adrián Mercado — El objeto conectado: contrato v3, portal WiFi, partida v3 e integración
+
+**Rama:** `feat/firmware-red-final`
+
+**Archivos a tu cargo:**
+- `docs/contratos.md` y `firmware/platformio.ini`;
+- `firmware/src/main.cpp`;
+- en `firmware/include|src/`: `Desafio.h`, `ParametrosJuego.*`, `AlmacenParametros.*`, `EstadoShadow.*`, `PartidaEnigmas.*`, `EventoCaja.h`, `EventoJson.*`, `ColaEventos.*`, `ConexionAwsIot.*`, `ConexionWifi.*`, `CodigoVinculacion.*`, `ConsolaSerial.*`, `RelojUtc.*` y `ConfiguracionAws.ejemplo.h`;
+- `firmware/test/**`;
+- `lambda-vigilancia/**`;
+- en `config/aws/`: `politica-iot.json`, `regla-vigilancia.json` y `politica-rol-vigilancia.json`;
+- `docs/evidencias/final/red/`.
+
+Ver los acuerdos en [pf-00-resumen.md](pf-00-resumen.md). Al cerrar cada iteración, llenás tu [registro](#registro-de-lo-aplicado).
+
+Sos el responsable de que el objeto se conecte (portal WiFi), se sincronice con el Shadow y juegue la partida v3 con los juegos de Santiago y de Mateo. **En la P4 tuviste 36 de los 55 commits** (según la revisión): en este reparto tu porción tiene el mismo tamaño que la de los demás, y no tomás piezas ajenas aunque vayas adelantado. Si te sobra tiempo, revisás PRs.
+
+## Iteración 0 — lun 7 (noche): contrato v3 (desbloquea a los demás)
+1. Escribir el **contrato v3** en `docs/contratos.md` con los acuerdos de [pf-00-resumen.md](pf-00-resumen.md#acuerdos-que-fija-el-contrato-v3):
+   - la red (sección 11, nueva);
+   - `jugador`, `perdida`, `tiempoRestanteS` y `seq` en el Shadow y en los eventos;
+   - `partida_perdida`;
+   - la tabla de dificultades;
+   - la interfaz `Desafio` v3;
+   - el score (9.4);
+   - los intents nuevos;
+   - la API de reportes.
+
+   Incluir un payload de ejemplo de cada evento nuevo, para el cliente MQTT de Mateo. La tabla `CajaEnigmasPartidas` (sección 5.3) la completa Mateo en su PR.
+2. Avisar al grupo y conseguir la aprobación de los cuatro.
+
+**Listo cuando:** el contrato v3 está en `main` y nadie necesita preguntarte nada para empezar.
+
+## Iteración 1 — mar 8: interfaces temprano, luego la partida v3 y el portal
+**Temprano (desbloquea a Santiago y a Mateo):**
+- **`Desafio.h` v3:** agrega un método para escribir sus métricas en el evento y la cantidad de errores del último intento.
+- **`ParametrosJuego` v3:** la tabla de dificultades del contrato, con la validación de rangos. Es lógica pura, probada en la PC.
+
+**Resto del día:**
+- **`PartidaEnigmas` v3:**
+  - cronómetro de 180 s, con `ahoraMs` recibido desde afuera;
+  - partida **perdida** por superar los errores permitidos o por tiempo;
+  - evento `partida_perdida` con `motivo`;
+  - `jugador`, `dificultad`, `desafiosCompletados`, `errores` y `tiempoRestanteS` en el fin de partida;
+  - las métricas del desafío en `desafio_superado`/`desafio_fallado`;
+  - ampliar `test_partida_enigmas`.
+- **`seq`:** contador en la NVS (`AlmacenParametros`), en cada evento (`EventoJson`) y en cada reporte de lecturas. Tests nativos.
+- **`EstadoShadow`:** `jugador` en `desired`/`reported`, con validación (minúsculas, de 2 a 20 caracteres) y `invitado` por defecto. Guardarlo en la NVS. Ampliar `test_estado_shadow`.
+- **RF16, `ConexionWifi` sobre WiFiManager** (`tzapu/WiFiManager` en `platformio.ini`):
+  - **modo no bloqueante** (`setConfigPortalBlocking(false)` y `process()` en `loop()`), para que el juego siga sin red;
+  - las credenciales quedan en la NVS;
+  - el AP `caja-enigmas-NN` levanta el portal si no hay credenciales o si la conexión falla;
+  - se reabre con el **pulsador de inicio mantenido ≥3 s al encender**;
+  - el LED amarillo parpadea con el portal activo;
+  - el **código de vinculación** aparece en el portal como parámetro informativo.
+  - Se borran `ConfiguracionWifi.ejemplo.h` y su uso, y se actualizan las instrucciones del `README.md`.
+- **`ConsolaSerial`:** `abrir`/`cerrar` solo en modo `manual` (observación menor de la revisión).
+
+**Listo cuando:**
+- `pio test -e pruebas` pasa los casos de pérdida por errores, pérdida por tiempo, `seq` creciente después de un reinicio y `jugador` inválido descartado;
+- la placa suelta levanta el portal, guarda la red y se reconecta sola después de reiniciar.
+
+## Iteración 2 — mié 9: integración y mediciones
+**Mañana, con Santiago y Mateo y la caja:** integrar los juegos v2 en `main.cpp`. **A las 12:00 es el punto de corte**: el juego que no funcione vuelve a su clase de la P4. Jugar una partida completa en cada dificultad, una perdida por tiempo y una por errores, y comprobar los eventos en el cliente MQTT.
+
+**Tarde, en la sesión de mediciones** (≥10 repeticiones, con media y máximo):
+
+| Prueba | Procedimiento |
+|---|---|
+| Configuración de red | ×10: tiempo desde que se levanta el AP hasta conectarse a AWS con una red nueva. Además, el comportamiento ante una contraseña incorrecta y ante una red no disponible (se vuelve a abrir el portal y el juego sigue). |
+| Reapertura del portal | ×10 con el pulsador mantenido al encender. |
+| Alerta de vigilancia | ×10 con Santiago (ver su plan). Restaurar después `MINUTOS_SIN_REPORTE=15` y el período de 5 min. |
+| Estabilidad prolongada | **≥30 min** de operación continua con el sistema completo, sin reinicios. Coordinar con los cuatro, porque en ese tiempo se juntan las partidas y los datos que se ven en los reportes. |
+
+**AWS (consola, a mano):** limitar `logs:CreateLogGroup` del rol de la vigilancia a su propio grupo de logs, y exportarlo a `config/aws/politica-rol-vigilancia.json`. Revisar que la política de IoT siga siendo mínima con los temas del contrato v3.
+
+## Iteración 3 — jue 10: informe
+Secciones del informe:
+- arquitectura actualizada;
+- especificación del Shadow v3;
+- diagrama de clases del firmware;
+- **diagrama de estados del arranque y de la configuración de red** (portal, reconexión y reapertura);
+- diagrama de estados de la partida v3;
+- implementación del portal;
+- política de IoT y rol de la vigilancia con sus permisos justificados;
+- resultados de tus mediciones.
+
+Revisar con Lucía que el repo no tenga secretos y que el enlace sea accesible.
+
+## Para la defensa: qué repasar de los demás
+
+La revisión de la P4 pide que **expliques el hardware**:
+- el divisor del ECHO del HC-SR04 (5 V → 3,3 V con 1 kΩ y 2 kΩ);
+- el error de cableado de los pulsadores de la P4;
+- por qué la LDR va en el ADC1 (el ADC2 no funciona con el WiFi);
+- cómo se calibró el umbral de luz y cómo funciona ahora la detección relativa de Light Reflex.
+
+Para eso revisás el PR del montaje de Santiago. Además, de Mateo: el score y la tabla de partidas. De Lucía: de qué consulta sale cada indicador. Y las preguntas comunes de [pf-00-resumen.md](pf-00-resumen.md#preguntas-de-la-defensa-que-todos-tienen-que-poder-responder).
+
+## Registro de lo aplicado
+
+Llenar al cerrar cada iteración, con lo que **de verdad** quedó hecho. Si un campo no aplica, "—". Qué va en cada campo: [pf-00-resumen.md](pf-00-resumen.md#registro-de-lo-aplicado-en-cada-iteración).
+
+### Iteración 0 — lun 7
+- **Qué quedó funcionando:** se restauró `INFORME.md` (P3), los documentos pasaron al Proyecto Final y se escribieron los planes `pf-*`.
+- **Archivos, commits y PR:**
+- **Decisiones y por qué:**
+- **Configuración hecha:**
+- **Pruebas y valores medidos:**
+- **Evidencias:**
+- **Cambios al contrato o al plan:**
+- **Problemas y pendientes:**
+
+### Iteración 1 — mar 8
+- **Qué quedó funcionando:**
+- **Archivos, commits y PR:**
+- **Decisiones y por qué:**
+- **Configuración hecha:**
+- **Pruebas y valores medidos:**
+- **Evidencias:**
+- **Cambios al contrato o al plan:**
+- **Problemas y pendientes:**
+
+### Iteración 2 — mié 9
+- **Qué quedó funcionando:**
+- **Archivos, commits y PR:**
+- **Decisiones y por qué:**
+- **Configuración hecha:**
+- **Pruebas y valores medidos:**
+- **Evidencias:**
+- **Cambios al contrato o al plan:**
+- **Problemas y pendientes:**
