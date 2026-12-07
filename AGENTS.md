@@ -1,11 +1,12 @@
 # Instrucciones para agentes de IA (Codex, Claude Code, etc.)
 
-Repositorio de la Práctica 4 de SIS-234: **Caja de los Enigmas**, un objeto inteligente con ESP32 integrado con Alexa mediante AWS IoT Core (Device Shadow), AWS Lambda (Python) y DynamoDB.
+Repositorio del Proyecto Final de SIS-234 (continuación de las Prácticas 3 y 4): **Caja de los Enigmas**, un objeto inteligente con ESP32 integrado con Alexa mediante AWS IoT Core (Device Shadow), AWS Lambda (Python) y DynamoDB, con portal cautivo WiFiManager y reportes con datos reales.
 
 ## Reglas del proyecto (tienen prioridad sobre las reglas de AWS de abajo)
 
 - Antes de cambiar el firmware, la Lambda o la skill, leer [docs/contratos.md](docs/contratos.md): nombres del Shadow, temas MQTT, tabla, intents y pines. Si un cambio afecta un contrato, se actualiza ese archivo en el mismo PR.
-- Plan y reparto de tareas: [planificación de la Práctica 4](docs/planificacion/p4-00-resumen.md).
+- Plan y reparto de tareas: [planificación del Proyecto Final](docs/planificacion/pf-00-resumen.md). Cada archivo tiene un solo dueño, indicado en su plan: no cambiar archivos de otro integrante, porque el historial de commits de cada uno es evidencia en la defensa individual.
+- Los informes de la P3 (`INFORME.md`) y de la P4 (`INFORME_P4.md`) ya se entregaron y no se modifican. El del Proyecto Final va en `INFORME_FINAL.md`.
 - Región **us-east-1** para todo; perfil de AWS CLI del grupo: `caja-enigmas` (el usuario IAM de cada integrante).
 - Los recursos de AWS se configuran desde la consola, porque así lo documenta el informe, y sus definiciones se exportan a `config/`. No migrar a CDK ni a CloudFormation salvo que el grupo lo pida.
 - **Nunca** versionar certificados, la clave privada del Thing, credenciales WiFi ni access keys de AWS. Viven en `firmware/include/Configuracion*.h` (sin `.ejemplo`) o en `certificados-privados/`, que están en `.gitignore`.
@@ -46,7 +47,7 @@ Al terminar una revisión, informar qué se comprobó, qué está bien y qué ha
 
 **Excepciones (escrituras que se pueden hacer):** solo si un integrante las pide de forma explícita en la conversación, nombrando la acción. El agente describe antes el comando exacto y el recurso afectado, y espera la confirmación:
 - `iot-data update-thing-shadow` y publicaciones MQTT de prueba sobre los Shadows `caja-enigmas-NN`;
-- `lambda invoke` de `caja-enigmas-skill` con un evento de prueba;
+- `lambda invoke` de `caja-enigmas-skill` o de `caja-enigmas-reportes` (solo lectura) con un evento de prueba;
 - `lambda update-function-code` de `caja-enigmas-skill` con el zip generado desde `lambda/`;
 - poner o borrar ítems de prueba en `CajaEnigmasVinculaciones`.
 
