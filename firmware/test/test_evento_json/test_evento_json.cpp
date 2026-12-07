@@ -88,15 +88,84 @@ void test_cerradura_no_lleva_id_de_partida() {
                              json);
 }
 
-void test_el_evento_mas_largo_entra_en_el_tamano_maximo() {
+// --- Partidas aleatorias: orden y etapa ------------------------------------------------------
+
+void test_partida_iniciada_con_el_orden_sorteado() {
+    EventoCaja evento;
+    evento.tipo = TipoEvento::PartidaIniciada;
+    evento.idPartida = 12;
+    evento.origen = OrigenEvento::Edge;
+    evento.dificultad = Dificultad::Normal;
+    evento.orden[0] = "luz";
+    evento.orden[1] = "memoria";
+    evento.orden[2] = "distancia";
+    char json[EventoJson::TamanoMaximo];
+    escribirEvento(evento, nullptr, json, sizeof(json));
+    TEST_ASSERT_EQUAL_STRING(
+        R"({"tipo":"partida_iniciada","idPartida":12,"origen":"edge","dificultad":"normal",)"
+        R"("orden":["luz","memoria","distancia"]})",
+        json);
+}
+
+void test_orden_incompleto_no_se_publica() {
+    EventoCaja evento;
+    evento.tipo = TipoEvento::PartidaIniciada;
+    evento.idPartida = 12;
+    evento.orden[0] = "luz";  // Faltan los otros dos: no se publica un orden con null.
+    char json[EventoJson::TamanoMaximo];
+    escribirEvento(evento, nullptr, json, sizeof(json));
+    TEST_ASSERT_NULL(strstr(json, "orden"));
+}
+
+void test_desafio_superado_con_etapa() {
     EventoCaja evento;
     evento.tipo = TipoEvento::DesafioSuperado;
-    evento.idPartida = 4294967295UL;
-    evento.desafio = "distancia";
-    evento.duracionMs = DuracionMaximaInformadaMs;
-    evento.intentos = IntentosMaximosInformados;
+    evento.idPartida = 12;
+    evento.desafio = "luz";
+    evento.etapa = 1;
+    evento.duracionMs = 4000;
+    evento.intentos = 1;
     char json[EventoJson::TamanoMaximo];
-    escribirEvento(evento, HoraDePrueba, json, sizeof(json));
+    escribirEvento(evento, nullptr, json, sizeof(json));
+    TEST_ASSERT_EQUAL_STRING(
+        R"({"tipo":"desafio_superado","idPartida":12,"desafio":"luz","etapa":1,)"
+        R"("duracionMs":4000,"intentos":1})",
+        json);
+}
+
+void test_desafio_fallado_con_etapa() {
+    EventoCaja evento;
+    evento.tipo = TipoEvento::DesafioFallado;
+    evento.idPartida = 12;
+    evento.desafio = "memoria";
+    evento.etapa = 2;
+    char json[EventoJson::TamanoMaximo];
+    escribirEvento(evento, nullptr, json, sizeof(json));
+    TEST_ASSERT_EQUAL_STRING(
+        R"({"tipo":"desafio_fallado","idPartida":12,"desafio":"memoria","etapa":2})", json);
+}
+
+// --- Tamano ---------------------------------------------------------------------------------
+
+void test_el_evento_mas_largo_entra_en_el_tamano_maximo() {
+    EventoCaja superado;
+    superado.tipo = TipoEvento::DesafioSuperado;
+    superado.idPartida = 4294967295UL;
+    superado.desafio = "distancia";
+    superado.etapa = CantidadDesafiosPartida;
+    superado.duracionMs = DuracionMaximaInformadaMs;
+    superado.intentos = IntentosMaximosInformados;
+    char json[EventoJson::TamanoMaximo];
+    escribirEvento(superado, HoraDePrueba, json, sizeof(json));
+
+    EventoCaja inicio;
+    inicio.tipo = TipoEvento::PartidaIniciada;
+    inicio.idPartida = 4294967295UL;
+    inicio.dificultad = Dificultad::Dificil;
+    inicio.orden[0] = "distancia";
+    inicio.orden[1] = "memoria";
+    inicio.orden[2] = "luz";
+    escribirEvento(inicio, HoraDePrueba, json, sizeof(json));
 }
 
 void test_evento_que_no_entra_se_rechaza() {
@@ -139,6 +208,10 @@ int main() {
     RUN_TEST(test_desafio_fallado_no_lleva_intentos_ni_duracion);
     RUN_TEST(test_partida_resuelta);
     RUN_TEST(test_cerradura_no_lleva_id_de_partida);
+    RUN_TEST(test_partida_iniciada_con_el_orden_sorteado);
+    RUN_TEST(test_orden_incompleto_no_se_publica);
+    RUN_TEST(test_desafio_superado_con_etapa);
+    RUN_TEST(test_desafio_fallado_con_etapa);
     RUN_TEST(test_el_evento_mas_largo_entra_en_el_tamano_maximo);
     RUN_TEST(test_evento_que_no_entra_se_rechaza);
     RUN_TEST(test_hora_con_el_formato_que_valida_la_lambda);

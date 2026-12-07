@@ -5,23 +5,28 @@
 
 #include "Desafio.h"
 #include "EventoCaja.h"
+#include "GeneradorAleatorio.h"
 #include "ParametrosJuego.h"
 #include "TiposCaja.h"
 
 /**
  * Logica de control del Edge: la partida de tres desafios (docs/contratos.md, seccion 9.2).
  *
- * Recorre esperando -> memoria -> distancia -> luz -> resuelta, cuenta los intentos y la
- * duracion de cada desafio y avisa cada evento al receptor, incluidos los movimientos de la
- * cerradura que decide el juego: cerrar al iniciar y abrir al resolver.
+ * Al iniciar cada partida sortea el orden de los desafios y los recorre en ese orden hasta
+ * resolverla. Cuenta los intentos y la duracion de cada desafio y avisa cada evento al
+ * receptor, incluidos los movimientos de la cerradura que decide el juego: cerrar al iniciar y
+ * abrir al resolver.
  *
- * No usa Arduino: el tiempo llega como parametro, asi se prueba en la PC con desafios falsos
- * (firmware/test/test_partida_enigmas).
+ * No usa Arduino: el tiempo y el azar llegan desde afuera, asi se prueba en la PC con desafios
+ * y un generador falsos (firmware/test/test_partida_enigmas).
  */
 class PartidaEnigmas {
 public:
-    // Los desafios y el receptor deben seguir existiendo durante toda la vida de la partida.
-    PartidaEnigmas(Desafio& memoria, Desafio& distancia, Desafio& luz, ReceptorEventos& receptor);
+    // Los desafios, el receptor y el generador deben seguir existiendo durante toda la vida de
+    // la partida. Sin generador, el orden queda fijo (memoria, distancia, luz), como en la P4:
+    // sirve para los programas de prueba del montaje.
+    PartidaEnigmas(Desafio& memoria, Desafio& distancia, Desafio& luz, ReceptorEventos& receptor,
+                   GeneradorAleatorio* generador = nullptr);
 
     // Contadores guardados en la NVS, al arrancar. No inicia nada ni avisa eventos.
     void restaurarContadores(uint32_t idPartida, uint32_t solicitudPartida);
@@ -48,10 +53,11 @@ public:
     const ConfiguracionJuego& configuracion() const;
 
 private:
-    static constexpr size_t CantidadDesafios = 3;
+    static constexpr size_t CantidadDesafios = CantidadDesafiosPartida;
 
-    Desafio* desafios_[CantidadDesafios];  // En el orden en que se juegan.
+    Desafio* desafios_[CantidadDesafios];  // En el orden en que se juegan en esta partida.
     ReceptorEventos& receptor_;
+    GeneradorAleatorio* generador_;
     ConfiguracionJuego configuracion_;
     EstadoPartida estado_ = EstadoPartida::Esperando;
     size_t indiceDesafio_ = 0;
@@ -62,6 +68,7 @@ private:
     uint32_t inicioDesafioMs_ = 0;  // Primer intento del desafio en curso.
 
     void iniciarPartida(OrigenEvento origen, uint32_t ahoraMs);
+    void sortearOrden();
     void abandonarPartida();
     void empezarDesafio(size_t indice, uint32_t ahoraMs);
     void atenderSuperado(uint32_t ahoraMs);
@@ -70,5 +77,6 @@ private:
 
     Desafio& desafioEnCurso() const;
     EventoCaja eventoDeLaPartida(TipoEvento tipo) const;
+    EventoCaja eventoDelDesafio(TipoEvento tipo) const;
     void avisarCerradura(EstadoCerradura cerradura);
 };

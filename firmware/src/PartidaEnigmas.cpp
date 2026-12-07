@@ -11,8 +11,8 @@ uint32_t duracionInformadaMs(uint32_t desdeMs, uint32_t hastaMs) {
 }  // namespace
 
 PartidaEnigmas::PartidaEnigmas(Desafio& memoria, Desafio& distancia, Desafio& luz,
-                               ReceptorEventos& receptor)
-    : desafios_{&memoria, &distancia, &luz}, receptor_(receptor) {}
+                               ReceptorEventos& receptor, GeneradorAleatorio* generador)
+    : desafios_{&memoria, &distancia, &luz}, receptor_(receptor), generador_(generador) {}
 
 void PartidaEnigmas::restaurarContadores(uint32_t idPartida, uint32_t solicitudPartida) {
     idPartida_ = idPartida;
@@ -91,6 +91,7 @@ void PartidaEnigmas::iniciarPartida(OrigenEvento origen, uint32_t ahoraMs) {
     ++idPartida_;
     estado_ = EstadoPartida::EnCurso;
     inicioPartidaMs_ = ahoraMs;
+    sortearOrden();
     empezarDesafio(0, ahoraMs);
 
     // Se avisa con la partida ya armada, para que el receptor vea el estado nuevo.
@@ -98,7 +99,24 @@ void PartidaEnigmas::iniciarPartida(OrigenEvento origen, uint32_t ahoraMs) {
     EventoCaja inicio = eventoDeLaPartida(TipoEvento::PartidaIniciada);
     inicio.origen = origen;
     inicio.dificultad = configuracion_.dificultad;
+    for (size_t indice = 0; indice < CantidadDesafios; ++indice) {
+        inicio.orden[indice] = desafios_[indice]->nombre();
+    }
     receptor_.recibirEvento(inicio);
+}
+
+// Fisher-Yates: cada uno de los 6 ordenes posibles sale con la misma probabilidad, partiendo
+// de cualquier orden anterior.
+void PartidaEnigmas::sortearOrden() {
+    if (generador_ == nullptr) {
+        return;  // Sin generador, el orden queda fijo.
+    }
+    for (size_t ultimo = CantidadDesafios - 1; ultimo > 0; --ultimo) {
+        const size_t elegido = generador_->numeroMenorQue(static_cast<uint32_t>(ultimo + 1));
+        Desafio* intercambiado = desafios_[ultimo];
+        desafios_[ultimo] = desafios_[elegido];
+        desafios_[elegido] = intercambiado;
+    }
 }
 
 void PartidaEnigmas::abandonarPartida() {
@@ -116,8 +134,7 @@ void PartidaEnigmas::empezarDesafio(size_t indice, uint32_t ahoraMs) {
 }
 
 void PartidaEnigmas::atenderSuperado(uint32_t ahoraMs) {
-    EventoCaja superado = eventoDeLaPartida(TipoEvento::DesafioSuperado);
-    superado.desafio = desafioEnCurso().nombre();
+    EventoCaja superado = eventoDelDesafio(TipoEvento::DesafioSuperado);
     superado.duracionMs = duracionInformadaMs(inicioDesafioMs_, ahoraMs);
     superado.intentos = intentos_;
     receptor_.recibirEvento(superado);
@@ -131,9 +148,7 @@ void PartidaEnigmas::atenderSuperado(uint32_t ahoraMs) {
 }
 
 void PartidaEnigmas::atenderFallo() {
-    EventoCaja fallado = eventoDeLaPartida(TipoEvento::DesafioFallado);
-    fallado.desafio = desafioEnCurso().nombre();
-    receptor_.recibirEvento(fallado);
+    receptor_.recibirEvento(eventoDelDesafio(TipoEvento::DesafioFallado));
 
     if (intentos_ < IntentosMaximosInformados) {
         ++intentos_;
@@ -158,6 +173,13 @@ EventoCaja PartidaEnigmas::eventoDeLaPartida(TipoEvento tipo) const {
     EventoCaja evento;
     evento.tipo = tipo;
     evento.idPartida = idPartida_;
+    return evento;
+}
+
+EventoCaja PartidaEnigmas::eventoDelDesafio(TipoEvento tipo) const {
+    EventoCaja evento = eventoDeLaPartida(tipo);
+    evento.desafio = desafioEnCurso().nombre();
+    evento.etapa = static_cast<uint8_t>(indiceDesafio_ + 1);
     return evento;
 }
 

@@ -1,5 +1,6 @@
 // Caja de los Enigmas - objeto inteligente (contrato v2).
-// - Juego: la partida de tres desafios (PartidaEnigmas) corre en el ESP32 y funciona sin red.
+// - Juego: la partida de tres desafios (PartidaEnigmas), en un orden sorteado en cada partida,
+//   corre en el ESP32 y funciona sin red.
 // - Shadow: aplica el modo, la dificultad, los parametros y el inicio por voz que llegan en el
 //   delta, los guarda en la NVS y reporta el estado completo con las lecturas de los sensores.
 // - Eventos: cada evento del juego y de la cerradura pasa por una cola y se publica en
@@ -22,6 +23,7 @@
 #include "DesafioMemoria.h"
 #include "EstadoShadow.h"
 #include "EventoJson.h"
+#include "GeneradorAleatorioEsp32.h"
 #include "IndicadorLeds.h"
 #include "ParametrosJuego.h"
 #include "PartidaEnigmas.h"
@@ -44,7 +46,7 @@
 
 namespace {
 
-constexpr char VersionFirmware[] = "0.4.1";
+constexpr char VersionFirmware[] = "0.5.0";
 constexpr unsigned long IntervaloReportePeriodicoMs = 60000UL;  // Respaldo (contratos, sec. 3).
 constexpr unsigned long IntervaloMonitorSensoresMs = 1000UL;   // Comando "sensores".
 constexpr size_t TamanoReporte = 512;  // El reporte v2 mas largo ocupa unos 370 bytes.
@@ -157,7 +159,9 @@ public:
 };
 
 ReceptorCaja receptorCaja;
-PartidaEnigmas partida(desafioMemoria, desafioDistancia, desafioLuz, receptorCaja);
+GeneradorAleatorioEsp32 generadorAleatorio;  // Sortea el orden de los desafios de cada partida.
+PartidaEnigmas partida(desafioMemoria, desafioDistancia, desafioLuz, receptorCaja,
+                       &generadorAleatorio);
 
 // --- Configuracion y partida -------------------------------------------------------------------
 

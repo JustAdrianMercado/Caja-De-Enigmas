@@ -110,9 +110,9 @@ Tema: `caja-enigmas/<thingName>/eventos`. Lo publican el ESP32 y, solo para las 
 
 | `tipo` | Lo publica | Campos obligatorios, además de `tipo` |
 |---|---|---|
-| `partida_iniciada` | ESP32 | `idPartida`, `origen` (`edge` = pulsador, `voz` = `solicitudPartida`), `dificultad` |
-| `desafio_superado` | ESP32 | `idPartida`, `desafio`, `duracionMs`, `intentos` |
-| `desafio_fallado` | ESP32 | `idPartida`, `desafio` |
+| `partida_iniciada` | ESP32 | `idPartida`, `origen` (`edge` = pulsador, `voz` = `solicitudPartida`), `dificultad`. Desde el firmware 0.5.0 también `orden`. |
+| `desafio_superado` | ESP32 | `idPartida`, `desafio`, `duracionMs`, `intentos`. Desde el firmware 0.5.0 también `etapa`. |
+| `desafio_fallado` | ESP32 | `idPartida`, `desafio`. Desde el firmware 0.5.0 también `etapa`. |
 | `partida_resuelta` | ESP32 | `idPartida`, `duracionMs` (de toda la partida) |
 | `cerradura` | ESP32 | `cerradura` (`abierta` o `cerrada`), `origen` (`voz`, `edge` o `nube`) |
 | `pista` | Lambda de la skill | `desafio`, `origen` (`voz`) |
@@ -125,9 +125,12 @@ Tema: `caja-enigmas/<thingName>/eventos`. Lo publican el ESP32 y, solo para las 
 | `intentos` | entero | 1–99 |
 | `origen` | string | `voz`, `edge`, `nube` |
 | `dificultad` | string | `facil`, `normal`, `dificil` |
+| `orden` | lista de 3 strings | Los tres IDs de `desafio`, sin repetir, en el orden sorteado para esa partida (sección 9.2). |
+| `etapa` | entero | 1–3: posición del desafío en el `orden` de su partida. |
 | `tsObjeto` | string, ISO-8601 UTC con ms | Hora del ESP32. Se omite si todavía no hay hora NTP (por ejemplo, arrancó sin red). |
 
 - **`duracionMs` de `desafio_superado`** cuenta desde el primer intento de ese desafío, con los reintentos incluidos. `intentos` es 1 más la cantidad de fallos.
+- **`orden` y `etapa`** (partidas aleatorias) son campos nuevos. Hasta que la Lambda de almacenamiento los valide, los descarta sin rechazar el evento, porque solo guarda los campos conocidos.
 - El ESP32 **satura** `duracionMs` en 3 600 000 e `intentos` en 99. Así un evento de una partida muy larga no queda fuera del rango y no se descarta.
 - **`origen` de la cerradura:**
   - `voz` cuando el servo se mueve por un `delta`, porque solo la skill escribe `desired.cerradura`;
@@ -311,17 +314,18 @@ El servo lo pueden mover el juego (al resolver los desafíos) y la voz (RF5). Pa
 ### 9.2 Partida (lógica del Edge)
 
 ```text
-esperando ──(pulsador de inicio o solicitudPartida nueva, en modo juego)──► memoria
-memoria ──superado──► distancia ──superado──► luz ──superado──► resuelta
+esperando ──(pulsador de inicio o solicitudPartida nueva, en modo juego)──► etapa 1
+etapa 1 ──superado──► etapa 2 ──superado──► etapa 3 ──superado──► resuelta
 ```
 
+- **Orden aleatorio** (desde el firmware 0.5.0): al iniciar cada partida, el ESP32 sortea en qué orden se juegan memoria, distancia y luz. Usa Fisher-Yates con el generador por hardware del ESP32 (`esp_random`), así los 6 órdenes posibles son igual de probables. El orden va en `partida_iniciada` (`orden`), y cada evento de desafío lleva su `etapa`. El Shadow sigue informando `desafioActual`, así que la skill y las pistas no cambian.
 - **Al iniciar:**
-  - se incrementa `idPartida` y el servo cierra la cerradura (evento `cerradura` con origen `edge`);
+  - se incrementa `idPartida`, se sortea el orden y el servo cierra la cerradura (evento `cerradura` con origen `edge`);
   - se publica `partida_iniciada`;
-  - pulsar inicio con una partida en curso la reinicia como partida nueva.
-- **Cada desafío superado** publica `desafio_superado`, con su duración y sus intentos.
-- **Un fallo** (solo en memoria) publica `desafio_fallado` y reinicia ese mismo desafío.
-- **Al superar la luz**, el servo abre la cerradura (evento `cerradura` con origen `edge`) y se publica `partida_resuelta`. El estado queda `resuelta` hasta que se inicie otra partida.
+  - pulsar inicio con una partida en curso la reinicia como partida nueva, con un sorteo nuevo.
+- **Cada desafío superado** publica `desafio_superado`, con su etapa, su duración y sus intentos.
+- **Un fallo** (solo en memoria) publica `desafio_fallado` con su etapa y reinicia ese mismo desafío.
+- **Al superar la etapa 3**, sea cual sea el desafío, el servo abre la cerradura (evento `cerradura` con origen `edge`) y se publica `partida_resuelta`. El estado queda `resuelta` hasta que se inicie otra partida.
 
 | Desafío | Se supera cuando | Falla cuando |
 |---|---|---|
@@ -380,6 +384,7 @@ Reglas:
 - **Ningún desafío bloquea `loop()`.** Nada de `delay()`: los tiempos se manejan con `millis()`. `pulseIn` del HC-SR04 tiene un límite de unos 25 ms, y se mide como máximo cada 100 ms.
 - Cada desafío maneja sus propios LEDs. Si la partida se abandona a mitad de un desafío, `PartidaEnigmas` llama a `detener()` para que no quede ningún LED encendido.
 - `Superado` y `Fallado` son finales: el resultado no cambia hasta el próximo `iniciar()`.
+- **Ningún desafío supone qué otro se jugó antes**, porque el orden se sortea en cada partida (sección 9.2). `iniciar()` arranca desde cero, con sus propios LEDs.
 - Después de `Fallado`, `PartidaEnigmas` cuenta el intento y vuelve a llamar a `iniciar()`.
 - `iniciar()` copia los parámetros que necesita. Si cambian por voz durante la partida, se aplican recién en el próximo `iniciar()`.
 - `ParametrosJuego` y la tabla de dificultades son lógica pura, sin Arduino, para probarlas en la PC (`pio test -e pruebas`). La persistencia en NVS va en una clase aparte.

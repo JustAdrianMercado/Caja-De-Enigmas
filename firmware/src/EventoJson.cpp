@@ -7,22 +7,50 @@
 
 namespace {
 
+bool tieneOrden(const EventoCaja& evento) {
+    for (const char* desafio : evento.orden) {
+        if (desafio == nullptr) {
+            return false;
+        }
+    }
+    return true;
+}
+
+// Un evento armado a mano (p. ej., en un test) puede no tener orden ni etapa: se omiten, en
+// lugar de publicar un null o una etapa 0 que la Lambda descartaria.
+void agregarOrden(const EventoCaja& evento, JsonObject json) {
+    if (!tieneOrden(evento)) {
+        return;
+    }
+    JsonArray orden = json["orden"].to<JsonArray>();
+    for (const char* desafio : evento.orden) {
+        orden.add(desafio);
+    }
+}
+
+void agregarDesafio(const EventoCaja& evento, JsonObject json) {
+    json["idPartida"] = evento.idPartida;
+    json["desafio"] = evento.desafio;
+    if (evento.etapa > 0) {
+        json["etapa"] = evento.etapa;
+    }
+}
+
 void agregarInicio(const EventoCaja& evento, JsonObject json) {
     json["idPartida"] = evento.idPartida;
     json["origen"] = EventoJson::textoOrigen(evento.origen);
     json["dificultad"] = ParametrosJuego::textoDificultad(evento.dificultad);
+    agregarOrden(evento, json);
 }
 
 void agregarSuperado(const EventoCaja& evento, JsonObject json) {
-    json["idPartida"] = evento.idPartida;
-    json["desafio"] = evento.desafio;
+    agregarDesafio(evento, json);
     json["duracionMs"] = evento.duracionMs;
     json["intentos"] = evento.intentos;
 }
 
 void agregarFallado(const EventoCaja& evento, JsonObject json) {
-    json["idPartida"] = evento.idPartida;
-    json["desafio"] = evento.desafio;
+    agregarDesafio(evento, json);
 }
 
 void agregarResuelta(const EventoCaja& evento, JsonObject json) {

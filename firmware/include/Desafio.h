@@ -13,6 +13,7 @@ enum class ResultadoDesafio : uint8_t { EnCurso, Superado, Fallado };
  * - Ningun metodo bloquea loop(): nada de delay(). Los tiempos se miden con millis(), y
  *   pulseIn del HC-SR04 tiene un limite de unos 25 ms, con una medicion cada 100 ms como maximo.
  * - Cada desafio maneja sus propios LEDs.
+ * - El orden de los desafios se sortea en cada partida: ninguno supone cual se jugo antes.
  * - Superado y Fallado son finales: el resultado no cambia hasta el proximo iniciar().
  * - Despues de Fallado, PartidaEnigmas cuenta el intento y vuelve a llamar a iniciar().
  */

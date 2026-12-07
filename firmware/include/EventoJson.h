@@ -13,7 +13,8 @@
  */
 class EventoJson {
 public:
-    // El evento mas largo ocupa unos 150 bytes; este tamano deja margen.
+    // El evento mas largo (partida_iniciada con el orden y tsObjeto) ocupa unos 165 bytes; este
+    // tamano deja margen.
     static constexpr size_t TamanoMaximo = 192;
 
     // tsObjeto es la hora del evento en ISO-8601 UTC con ms, o nullptr si no hay hora NTP:

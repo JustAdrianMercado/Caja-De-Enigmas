@@ -5,6 +5,9 @@
 
 #include <stddef.h>
 
+#include <initializer_list>
+
+#include "GeneradorAleatorio.h"
 #include "PartidaEnigmas.h"
 
 namespace {
@@ -53,6 +56,42 @@ public:
     size_t cantidad = 0;
 };
 
+/**
+ * Generador falso: devuelve los valores que fija el test, en orden, y anota los limites que le
+ * piden. Agotados los valores, devuelve limite - 1, que en el sorteo no cambia nada de lugar.
+ */
+class GeneradorGuionado : public GeneradorAleatorio {
+public:
+    static constexpr size_t Capacidad = 8;
+
+    void fijarValores(std::initializer_list<uint32_t> valores) {
+        cantidadValores_ = 0;
+        siguienteValor_ = 0;
+        for (uint32_t valor : valores) {
+            valores_[cantidadValores_] = valor;
+            ++cantidadValores_;
+        }
+    }
+
+    uint32_t numeroMenorQue(uint32_t limite) override {
+        TEST_ASSERT_TRUE_MESSAGE(cantidadLimites < Capacidad, "Demasiados sorteos para el test.");
+        limitesPedidos[cantidadLimites] = limite;
+        ++cantidadLimites;
+        if (siguienteValor_ < cantidadValores_) {
+            return valores_[siguienteValor_++];
+        }
+        return limite - 1;
+    }
+
+    uint32_t limitesPedidos[Capacidad] = {};
+    size_t cantidadLimites = 0;
+
+private:
+    uint32_t valores_[Capacidad] = {};
+    size_t cantidadValores_ = 0;
+    size_t siguienteValor_ = 0;
+};
+
 /** Una caja de prueba: tres desafios falsos, el receptor y la partida que los une. */
 struct Escenario {
     DesafioFalso memoria{"memoria"};
@@ -82,6 +121,32 @@ struct Escenario {
         superar(luz, 30000);
     }
 };
+
+/** Igual que Escenario, pero la partida sortea el orden con un generador que fija el test. */
+struct EscenarioAleatorio {
+    DesafioFalso memoria{"memoria"};
+    DesafioFalso distancia{"distancia"};
+    DesafioFalso luz{"luz"};
+    ReceptorQueAnota receptor;
+    GeneradorGuionado generador;
+    PartidaEnigmas partida{memoria, distancia, luz, receptor, &generador};
+
+    void superar(DesafioFalso& desafio, uint32_t ahoraMs) {
+        desafio.superar();
+        partida.actualizar(ahoraMs);
+    }
+    void fallar(DesafioFalso& desafio, uint32_t ahoraMs) {
+        desafio.fallar();
+        partida.actualizar(ahoraMs);
+    }
+};
+
+void verificarOrden(const char* primero, const char* segundo, const char* tercero,
+                    const EventoCaja& inicio) {
+    TEST_ASSERT_EQUAL_STRING(primero, inicio.orden[0]);
+    TEST_ASSERT_EQUAL_STRING(segundo, inicio.orden[1]);
+    TEST_ASSERT_EQUAL_STRING(tercero, inicio.orden[2]);
+}
 
 void verificarTipo(TipoEvento esperado, const EventoCaja& evento) {
     TEST_ASSERT_EQUAL_INT(static_cast<int>(esperado), static_cast<int>(evento.tipo));
@@ -340,6 +405,92 @@ void test_duracion_soporta_el_desborde_de_millis() {
     TEST_ASSERT_EQUAL_UINT32(0x1FFFUL, caja.receptor.eventos[2].duracionMs);
 }
 
+// --- Orden de los desafios (partidas aleatorias) --------------------------------------------
+
+void test_sin_generador_el_orden_es_fijo_y_va_en_los_eventos() {
+    Escenario caja;
+    caja.jugarPartidaCompleta();
+    verificarOrden("memoria", "distancia", "luz", caja.receptor.eventos[1]);
+    TEST_ASSERT_EQUAL_UINT8(1, caja.receptor.eventos[2].etapa);
+    TEST_ASSERT_EQUAL_UINT8(2, caja.receptor.eventos[3].etapa);
+    TEST_ASSERT_EQUAL_UINT8(3, caja.receptor.eventos[4].etapa);
+}
+
+void test_el_sorteo_pide_un_valor_por_posicion() {
+    EscenarioAleatorio caja;
+    caja.partida.pulsarInicio(0);
+    // Fisher-Yates con 3 desafios: un valor entre 0 y 2 y otro entre 0 y 1.
+    TEST_ASSERT_EQUAL_UINT32(2, caja.generador.cantidadLimites);
+    TEST_ASSERT_EQUAL_UINT32(3, caja.generador.limitesPedidos[0]);
+    TEST_ASSERT_EQUAL_UINT32(2, caja.generador.limitesPedidos[1]);
+}
+
+void test_la_partida_sigue_el_orden_sorteado() {
+    EscenarioAleatorio caja;
+    caja.generador.fijarValores({1, 0});  // memoria, distancia, luz -> luz, memoria, distancia.
+    caja.partida.pulsarInicio(0);
+
+    verificarOrden("luz", "memoria", "distancia", caja.receptor.eventos[1]);
+    TEST_ASSERT_EQUAL_STRING("luz", caja.partida.desafioActual());
+    TEST_ASSERT_EQUAL_INT(1, caja.luz.vecesIniciado);
+    TEST_ASSERT_EQUAL_INT(0, caja.memoria.vecesIniciado);
+
+    caja.superar(caja.luz, 4000);
+    TEST_ASSERT_EQUAL_STRING("memoria", caja.partida.desafioActual());
+    caja.superar(caja.memoria, 9000);
+    TEST_ASSERT_EQUAL_STRING("distancia", caja.partida.desafioActual());
+    caja.superar(caja.distancia, 20000);
+
+    verificarSuperado("luz", 4000, 1, caja.receptor.eventos[2]);
+    TEST_ASSERT_EQUAL_UINT8(1, caja.receptor.eventos[2].etapa);
+    verificarSuperado("memoria", 5000, 1, caja.receptor.eventos[3]);
+    TEST_ASSERT_EQUAL_UINT8(2, caja.receptor.eventos[3].etapa);
+    verificarSuperado("distancia", 11000, 1, caja.receptor.eventos[4]);
+    TEST_ASSERT_EQUAL_UINT8(3, caja.receptor.eventos[4].etapa);
+
+    // Se resuelve al superar la tercera etapa, sea cual sea el desafio.
+    verificarCerradura(EstadoCerradura::Abierta, caja.receptor.eventos[5]);
+    verificarTipo(TipoEvento::PartidaResuelta, caja.receptor.eventos[6]);
+    TEST_ASSERT_TRUE(caja.partida.estado() == EstadoPartida::Resuelta);
+}
+
+void test_el_fallo_informa_la_etapa_del_desafio() {
+    EscenarioAleatorio caja;
+    caja.generador.fijarValores({1, 0});  // La memoria queda en la etapa 2.
+    caja.partida.pulsarInicio(0);
+    caja.superar(caja.luz, 1000);
+    caja.receptor.olvidar();
+
+    caja.fallar(caja.memoria, 2000);
+    const EventoCaja& fallo = caja.receptor.eventos[0];
+    verificarTipo(TipoEvento::DesafioFallado, fallo);
+    TEST_ASSERT_EQUAL_STRING("memoria", fallo.desafio);
+    TEST_ASSERT_EQUAL_UINT8(2, fallo.etapa);
+    TEST_ASSERT_EQUAL_STRING("memoria", caja.partida.desafioActual());
+}
+
+void test_cada_partida_sortea_de_nuevo() {
+    EscenarioAleatorio caja;
+    caja.generador.fijarValores({1, 0});
+    caja.partida.pulsarInicio(0);
+    verificarOrden("luz", "memoria", "distancia", caja.receptor.eventos[1]);
+    caja.receptor.olvidar();
+
+    // Desde luz, memoria, distancia: intercambiar las posiciones 0 y 1 deja memoria primero.
+    caja.generador.fijarValores({2, 0});
+    caja.partida.pulsarInicio(5000);
+    verificarOrden("memoria", "luz", "distancia", caja.receptor.eventos[1]);
+    TEST_ASSERT_EQUAL_STRING("memoria", caja.partida.desafioActual());
+    TEST_ASSERT_EQUAL_INT(1, caja.luz.vecesDetenido);  // La partida anterior estaba en la luz.
+}
+
+void test_el_orden_se_sortea_tambien_al_iniciar_por_voz() {
+    EscenarioAleatorio caja;
+    caja.generador.fijarValores({0, 1});  // Solo intercambia memoria y luz.
+    caja.partida.recibirSolicitudPartida(1, 0);
+    verificarOrden("luz", "distancia", "memoria", caja.receptor.eventos[1]);
+}
+
 int main() {
     UNITY_BEGIN();
     RUN_TEST(test_al_arrancar_espera_sin_desafio);
@@ -362,5 +513,11 @@ int main() {
     RUN_TEST(test_parametros_nuevos_se_aplican_en_el_proximo_iniciar);
     RUN_TEST(test_duracion_se_satura_en_una_hora);
     RUN_TEST(test_duracion_soporta_el_desborde_de_millis);
+    RUN_TEST(test_sin_generador_el_orden_es_fijo_y_va_en_los_eventos);
+    RUN_TEST(test_el_sorteo_pide_un_valor_por_posicion);
+    RUN_TEST(test_la_partida_sigue_el_orden_sorteado);
+    RUN_TEST(test_el_fallo_informa_la_etapa_del_desafio);
+    RUN_TEST(test_cada_partida_sortea_de_nuevo);
+    RUN_TEST(test_el_orden_se_sortea_tambien_al_iniciar_por_voz);
     return UNITY_END();
 }
