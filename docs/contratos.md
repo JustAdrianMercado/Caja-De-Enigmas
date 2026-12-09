@@ -289,10 +289,17 @@ Un resumen por partida terminada, con su score. Lo escribe la Lambda de almacena
 | `motivo`, `desafio`, `etapa` | S, S, N | Solo en las perdidas. |
 | `duracionMs`, `desafiosCompletados`, `errores`, `tiempoRestanteS` | N | El evento. |
 | `score` | N | Calculado por la Lambda (sección 9.4). |
-| `tsFin` | S | `ts` del evento de fin de partida (ISO-8601 UTC con ms). |
+| `tsFin` | S | Fecha del evento de fin, sin el sufijo del histórico. ISO-8601 UTC con ms, de `tsObjeto` o, en su ausencia, de `tsRegla`. |
 | `seq` | N | El del evento de fin de partida. |
 
-**Mateo fija en su PR las claves y los GSI** según los patrones de acceso de la [planificación](planificacion/pf-00-resumen.md#acuerdos-que-fija-el-contrato-v3): P1 partidas de una caja por fecha, P2 partidas de un jugador por fecha, P3 mejores scores de una dificultad y P4 una partida por (`thingName`, `idPartida`).
+La [definición de la tabla](../config/aws/tabla-partidas.json) materializa los cuatro patrones de la [planificación](planificacion/pf-00-resumen.md#acuerdos-que-fija-el-contrato-v3). Los tres GSI proyectan todos los atributos.
+
+| Patrón | Tabla o índice | Partición | Ordenamiento | Operación |
+|---|---|---|---|---|
+| P1 | `partidas-por-caja-fecha` | `thingName` (S) | `tsFin` (S) | `Query` por caja con `tsFin BETWEEN`. |
+| P2 | `partidas-por-jugador-fecha` | `jugador` (S) | `tsFin` (S) | `Query` por jugador con rango opcional. Para el récord se recorren las páginas y se conserva el mayor score. |
+| P3 | `partidas-por-dificultad-score` | `dificultad` (S) | `score` (N) | `Query` descendente. Alexa lee hasta tres partidas entre todas las cajas. Los empates de score ocupan filas separadas. |
+| P4 | `CajaEnigmasPartidas` | `thingName` (S) | `idPartida` (N) | `PutItem` con `attribute_not_exists(thingName)`, evaluado para el par de claves. |
 
 ## 6. Lambdas, reglas de AWS IoT y regla programada
 

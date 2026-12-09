@@ -7,8 +7,9 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 CARPETA = Path(__file__).resolve().parent
 ARCHIVOS = (
-    "lambda_function.py", "validacion.py", "enriquecimiento.py",
+    "lambda_function.py", "validacion.py", "enriquecimiento.py", "puntuacion.py",
     "servicios/__init__.py", "servicios/repositorio_historico.py",
+    "servicios/repositorio_partidas.py",
 )
 DESTINO = CARPETA / "dist" / "caja-enigmas-almacenamiento.zip"
 

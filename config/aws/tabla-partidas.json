@@ -1,0 +1,42 @@
+{
+  "TableName": "CajaEnigmasPartidas",
+  "BillingMode": "PAY_PER_REQUEST",
+  "AttributeDefinitions": [
+    {"AttributeName": "thingName", "AttributeType": "S"},
+    {"AttributeName": "idPartida", "AttributeType": "N"},
+    {"AttributeName": "jugador", "AttributeType": "S"},
+    {"AttributeName": "tsFin", "AttributeType": "S"},
+    {"AttributeName": "dificultad", "AttributeType": "S"},
+    {"AttributeName": "score", "AttributeType": "N"}
+  ],
+  "KeySchema": [
+    {"AttributeName": "thingName", "KeyType": "HASH"},
+    {"AttributeName": "idPartida", "KeyType": "RANGE"}
+  ],
+  "GlobalSecondaryIndexes": [
+    {
+      "IndexName": "partidas-por-caja-fecha",
+      "KeySchema": [
+        {"AttributeName": "thingName", "KeyType": "HASH"},
+        {"AttributeName": "tsFin", "KeyType": "RANGE"}
+      ],
+      "Projection": {"ProjectionType": "ALL"}
+    },
+    {
+      "IndexName": "partidas-por-jugador-fecha",
+      "KeySchema": [
+        {"AttributeName": "jugador", "KeyType": "HASH"},
+        {"AttributeName": "tsFin", "KeyType": "RANGE"}
+      ],
+      "Projection": {"ProjectionType": "ALL"}
+    },
+    {
+      "IndexName": "partidas-por-dificultad-score",
+      "KeySchema": [
+        {"AttributeName": "dificultad", "KeyType": "HASH"},
+        {"AttributeName": "score", "KeyType": "RANGE"}
+      ],
+      "Projection": {"ProjectionType": "ALL"}
+    }
+  ]
+}

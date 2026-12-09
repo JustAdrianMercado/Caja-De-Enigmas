@@ -13,6 +13,9 @@
       "Condition": {
         "ArnLike": {
           "AWS:SourceArn": "arn:aws:iot:us-east-1:<ID_CUENTA>:rule/CajaEnigmasLecturas"
+        },
+        "StringEquals": {
+          "AWS:SourceAccount": "<ID_CUENTA>"
         }
       }
     },
@@ -27,6 +30,9 @@
       "Condition": {
         "ArnLike": {
           "AWS:SourceArn": "arn:aws:iot:us-east-1:<ID_CUENTA>:rule/CajaEnigmasEventos"
+        },
+        "StringEquals": {
+          "AWS:SourceAccount": "<ID_CUENTA>"
         }
       }
     }

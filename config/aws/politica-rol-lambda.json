@@ -2,6 +2,27 @@
   "Version": "2012-10-17",
   "Statement": [
     {
+      "Sid": "ConsultarPartidas",
+      "Effect": "Allow",
+      "Action": "dynamodb:Query",
+      "Resource": [
+        "arn:aws:dynamodb:us-east-1:<ID_CUENTA>:table/CajaEnigmasPartidas/index/partidas-por-jugador-fecha",
+        "arn:aws:dynamodb:us-east-1:<ID_CUENTA>:table/CajaEnigmasPartidas/index/partidas-por-dificultad-score"
+      ]
+    },
+    {
+      "Sid": "CrearGrupoLogsSkill",
+      "Effect": "Allow",
+      "Action": "logs:CreateLogGroup",
+      "Resource": "arn:aws:logs:us-east-1:<ID_CUENTA>:log-group:/aws/lambda/caja-enigmas-skill"
+    },
+    {
+      "Sid": "EscribirLogsSkill",
+      "Effect": "Allow",
+      "Action": ["logs:CreateLogStream", "logs:PutLogEvents"],
+      "Resource": "arn:aws:logs:us-east-1:<ID_CUENTA>:log-group:/aws/lambda/caja-enigmas-skill:*"
+    },
+    {
       "Sid": "AccesoShadow",
       "Effect": "Allow",
       "Action": [
