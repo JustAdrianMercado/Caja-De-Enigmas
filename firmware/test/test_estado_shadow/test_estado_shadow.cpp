@@ -177,8 +177,8 @@ void test_reporte_inicial_tiene_el_formato_del_contrato() {
     escribirReporte(estado, documento, sizeof(documento));
     TEST_ASSERT_EQUAL_STRING(
         R"({"state":{"reported":{"cerradura":"cerrada","modo":"juego","dificultad":"normal",)"
-        R"("distanciaObjetivoCm":20,"umbralLuzPorcentaje":70,"solicitudPartida":0,)"
-        R"("longitudSecuencia":4,"toleranciaCm":4,"estadoPartida":"esperando",)"
+        R"("distanciaObjetivoCm":20,"umbralLuzPorcentaje":40,"solicitudPartida":0,)"
+        R"("longitudSecuencia":5,"toleranciaCm":2,"estadoPartida":"esperando",)"
         R"("desafioActual":"ninguno","idPartida":0,"codigoVinculacion":"4821",)"
         R"("firmware":"0.3.0"}}})",
         documento);
@@ -197,7 +197,7 @@ void test_reporte_refleja_la_configuracion_y_la_partida() {
     TEST_ASSERT_NOT_NULL(strstr(documento, R"("modo":"manual")"));
     TEST_ASSERT_NOT_NULL(strstr(documento, R"("dificultad":"dificil")"));
     TEST_ASSERT_NOT_NULL(strstr(documento, R"("distanciaObjetivoCm":35)"));
-    TEST_ASSERT_NOT_NULL(strstr(documento, R"("longitudSecuencia":6,"toleranciaCm":2)"));
+    TEST_ASSERT_NOT_NULL(strstr(documento, R"("longitudSecuencia":7,"toleranciaCm":2)"));
     TEST_ASSERT_NOT_NULL(strstr(documento, R"("estadoPartida":"en_curso")"));
     TEST_ASSERT_NOT_NULL(strstr(documento, R"("desafioActual":"distancia","idPartida":12)"));
     TEST_ASSERT_NOT_NULL(strstr(documento, R"("solicitudPartida":8)"));
