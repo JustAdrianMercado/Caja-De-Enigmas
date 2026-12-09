@@ -1,0 +1,439 @@
+{
+  "region": "us-east-1",
+  "tabla": "CajaEnigmasPartidasV2",
+  "thingNameDePrueba": "caja-enigmas-99",
+  "origen": "Sintético desde AWS CLI, sin ESP32",
+  "referencia": "lambda-almacenamiento/ejemplos/partida-v3.json",
+  "inicioUtc": "2026-12-09T23:20:41.667Z",
+  "filasDelEnsayoAnteriorEnHistorico": 14,
+  "publicaciones": [
+    {
+      "caso": "victoria",
+      "payload": {
+        "tipo": "partida_resuelta",
+        "idPartida": 4266457147,
+        "seq": 4266457147,
+        "jugador": "pruebavrjqeudxd",
+        "dificultad": "normal",
+        "duracionMs": 135020,
+        "desafiosCompletados": 3,
+        "errores": 2,
+        "tiempoRestanteS": 45,
+        "tsObjeto": "2026-12-09T23:20:41.668Z"
+      },
+      "tema": "caja-enigmas/caja-enigmas-99/eventos",
+      "inicioCliMs": 1796858441668,
+      "finCliMs": 1796858443069,
+      "aceptadoPorApi": true,
+      "error": null
+    },
+    {
+      "caso": "duplicadoExacto",
+      "payload": {
+        "tipo": "partida_resuelta",
+        "idPartida": 4266457147,
+        "seq": 4266457147,
+        "jugador": "pruebavrjqeudxd",
+        "dificultad": "normal",
+        "duracionMs": 135020,
+        "desafiosCompletados": 3,
+        "errores": 2,
+        "tiempoRestanteS": 45,
+        "tsObjeto": "2026-12-09T23:20:41.668Z"
+      },
+      "tema": "caja-enigmas/caja-enigmas-99/eventos",
+      "inicioCliMs": 1796858447686,
+      "finCliMs": 1796858449034,
+      "aceptadoPorApi": true,
+      "error": null
+    },
+    {
+      "caso": "derrota",
+      "payload": {
+        "tipo": "partida_perdida",
+        "idPartida": 4266457148,
+        "seq": 4266457148,
+        "jugador": "pruebavrjqeudxd",
+        "dificultad": "dificil",
+        "duracionMs": 59000,
+        "desafiosCompletados": 1,
+        "errores": 2,
+        "tiempoRestanteS": 121,
+        "tsObjeto": "2026-12-09T23:20:49.034Z",
+        "motivo": "errores",
+        "desafio": "memoria",
+        "etapa": 2
+      },
+      "tema": "caja-enigmas/caja-enigmas-99/eventos",
+      "inicioCliMs": 1796858449035,
+      "finCliMs": 1796858450433,
+      "aceptadoPorApi": true,
+      "error": null
+    },
+    {
+      "caso": "invalido",
+      "payload": {
+        "tipo": "partida_resuelta",
+        "idPartida": 4266457149,
+        "seq": 4266457149,
+        "jugador": "pruebavrjqeudxd",
+        "dificultad": "normal",
+        "duracionMs": 135020,
+        "desafiosCompletados": 3,
+        "errores": 2,
+        "tiempoRestanteS": 181,
+        "tsObjeto": "2026-12-09T23:20:50.433Z"
+      },
+      "tema": "caja-enigmas/caja-enigmas-99/eventos",
+      "inicioCliMs": 1796858450434,
+      "finCliMs": 1796858451883,
+      "aceptadoPorApi": true,
+      "error": null
+    },
+    {
+      "caso": "republicadoSinReloj",
+      "payload": {
+        "tipo": "partida_resuelta",
+        "idPartida": 4266457147,
+        "seq": 4266457147,
+        "jugador": "pruebavrjqeudxd",
+        "dificultad": "normal",
+        "duracionMs": 135020,
+        "desafiosCompletados": 3,
+        "errores": 2,
+        "tiempoRestanteS": 45
+      },
+      "tema": "caja-enigmas/caja-enigmas-99/eventos",
+      "inicioCliMs": 1796858451884,
+      "finCliMs": 1796858453333,
+      "aceptadoPorApi": true,
+      "error": null
+    },
+    {
+      "caso": "latencia-01",
+      "payload": {
+        "tipo": "desafio_superado",
+        "idPartida": 4266457150,
+        "seq": 4266457150,
+        "jugador": "pruebavrjqeudxd",
+        "dificultad": "normal",
+        "desafio": "distancia",
+        "etapa": 1,
+        "duracionMs": 4500,
+        "intentos": 1,
+        "errores": 0,
+        "metricas": {
+          "objetivosLogrados": 2,
+          "errorMedioMm": 5,
+          "tiempoMedioObjetivoMs": 2250,
+          "perdidasEstabilidad": 0
+        },
+        "tsObjeto": "2026-12-09T23:20:53.334Z"
+      },
+      "tema": "caja-enigmas/caja-enigmas-99/eventos",
+      "inicioCliMs": 1796858453334,
+      "finCliMs": 1796858454642,
+      "aceptadoPorApi": true,
+      "error": null
+    },
+    {
+      "caso": "latencia-02",
+      "payload": {
+        "tipo": "desafio_superado",
+        "idPartida": 4266457151,
+        "seq": 4266457151,
+        "jugador": "pruebavrjqeudxd",
+        "dificultad": "normal",
+        "desafio": "distancia",
+        "etapa": 1,
+        "duracionMs": 4500,
+        "intentos": 1,
+        "errores": 0,
+        "metricas": {
+          "objetivosLogrados": 2,
+          "errorMedioMm": 5,
+          "tiempoMedioObjetivoMs": 2250,
+          "perdidasEstabilidad": 0
+        },
+        "tsObjeto": "2026-12-09T23:20:54.643Z"
+      },
+      "tema": "caja-enigmas/caja-enigmas-99/eventos",
+      "inicioCliMs": 1796858454643,
+      "finCliMs": 1796858455935,
+      "aceptadoPorApi": true,
+      "error": null
+    },
+    {
+      "caso": "latencia-03",
+      "payload": {
+        "tipo": "desafio_superado",
+        "idPartida": 4266457152,
+        "seq": 4266457152,
+        "jugador": "pruebavrjqeudxd",
+        "dificultad": "normal",
+        "desafio": "distancia",
+        "etapa": 1,
+        "duracionMs": 4500,
+        "intentos": 1,
+        "errores": 0,
+        "metricas": {
+          "objetivosLogrados": 2,
+          "errorMedioMm": 5,
+          "tiempoMedioObjetivoMs": 2250,
+          "perdidasEstabilidad": 0
+        },
+        "tsObjeto": "2026-12-09T23:20:55.935Z"
+      },
+      "tema": "caja-enigmas/caja-enigmas-99/eventos",
+      "inicioCliMs": 1796858455936,
+      "finCliMs": 1796858457353,
+      "aceptadoPorApi": true,
+      "error": null
+    },
+    {
+      "caso": "latencia-04",
+      "payload": {
+        "tipo": "desafio_superado",
+        "idPartida": 4266457153,
+        "seq": 4266457153,
+        "jugador": "pruebavrjqeudxd",
+        "dificultad": "normal",
+        "desafio": "distancia",
+        "etapa": 1,
+        "duracionMs": 4500,
+        "intentos": 1,
+        "errores": 0,
+        "metricas": {
+          "objetivosLogrados": 2,
+          "errorMedioMm": 5,
+          "tiempoMedioObjetivoMs": 2250,
+          "perdidasEstabilidad": 0
+        },
+        "tsObjeto": "2026-12-09T23:20:57.354Z"
+      },
+      "tema": "caja-enigmas/caja-enigmas-99/eventos",
+      "inicioCliMs": 1796858457354,
+      "finCliMs": 1796858458824,
+      "aceptadoPorApi": true,
+      "error": null
+    },
+    {
+      "caso": "latencia-05",
+      "payload": {
+        "tipo": "desafio_superado",
+        "idPartida": 4266457154,
+        "seq": 4266457154,
+        "jugador": "pruebavrjqeudxd",
+        "dificultad": "normal",
+        "desafio": "distancia",
+        "etapa": 1,
+        "duracionMs": 4500,
+        "intentos": 1,
+        "errores": 0,
+        "metricas": {
+          "objetivosLogrados": 2,
+          "errorMedioMm": 5,
+          "tiempoMedioObjetivoMs": 2250,
+          "perdidasEstabilidad": 0
+        },
+        "tsObjeto": "2026-12-09T23:20:58.825Z"
+      },
+      "tema": "caja-enigmas/caja-enigmas-99/eventos",
+      "inicioCliMs": 1796858458825,
+      "finCliMs": 1796858460274,
+      "aceptadoPorApi": true,
+      "error": null
+    },
+    {
+      "caso": "latencia-06",
+      "payload": {
+        "tipo": "desafio_superado",
+        "idPartida": 4266457155,
+        "seq": 4266457155,
+        "jugador": "pruebavrjqeudxd",
+        "dificultad": "normal",
+        "desafio": "distancia",
+        "etapa": 1,
+        "duracionMs": 4500,
+        "intentos": 1,
+        "errores": 0,
+        "metricas": {
+          "objetivosLogrados": 2,
+          "errorMedioMm": 5,
+          "tiempoMedioObjetivoMs": 2250,
+          "perdidasEstabilidad": 0
+        },
+        "tsObjeto": "2026-12-09T23:21:00.276Z"
+      },
+      "tema": "caja-enigmas/caja-enigmas-99/eventos",
+      "inicioCliMs": 1796858460276,
+      "finCliMs": 1796858461734,
+      "aceptadoPorApi": true,
+      "error": null
+    },
+    {
+      "caso": "latencia-07",
+      "payload": {
+        "tipo": "desafio_superado",
+        "idPartida": 4266457156,
+        "seq": 4266457156,
+        "jugador": "pruebavrjqeudxd",
+        "dificultad": "normal",
+        "desafio": "distancia",
+        "etapa": 1,
+        "duracionMs": 4500,
+        "intentos": 1,
+        "errores": 0,
+        "metricas": {
+          "objetivosLogrados": 2,
+          "errorMedioMm": 5,
+          "tiempoMedioObjetivoMs": 2250,
+          "perdidasEstabilidad": 0
+        },
+        "tsObjeto": "2026-12-09T23:21:01.735Z"
+      },
+      "tema": "caja-enigmas/caja-enigmas-99/eventos",
+      "inicioCliMs": 1796858461735,
+      "finCliMs": 1796858463030,
+      "aceptadoPorApi": true,
+      "error": null
+    },
+    {
+      "caso": "latencia-08",
+      "payload": {
+        "tipo": "desafio_superado",
+        "idPartida": 4266457157,
+        "seq": 4266457157,
+        "jugador": "pruebavrjqeudxd",
+        "dificultad": "normal",
+        "desafio": "distancia",
+        "etapa": 1,
+        "duracionMs": 4500,
+        "intentos": 1,
+        "errores": 0,
+        "metricas": {
+          "objetivosLogrados": 2,
+          "errorMedioMm": 5,
+          "tiempoMedioObjetivoMs": 2250,
+          "perdidasEstabilidad": 0
+        },
+        "tsObjeto": "2026-12-09T23:21:03.031Z"
+      },
+      "tema": "caja-enigmas/caja-enigmas-99/eventos",
+      "inicioCliMs": 1796858463031,
+      "finCliMs": 1796858464503,
+      "aceptadoPorApi": true,
+      "error": null
+    },
+    {
+      "caso": "latencia-09",
+      "payload": {
+        "tipo": "desafio_superado",
+        "idPartida": 4266457158,
+        "seq": 4266457158,
+        "jugador": "pruebavrjqeudxd",
+        "dificultad": "normal",
+        "desafio": "distancia",
+        "etapa": 1,
+        "duracionMs": 4500,
+        "intentos": 1,
+        "errores": 0,
+        "metricas": {
+          "objetivosLogrados": 2,
+          "errorMedioMm": 5,
+          "tiempoMedioObjetivoMs": 2250,
+          "perdidasEstabilidad": 0
+        },
+        "tsObjeto": "2026-12-09T23:21:04.505Z"
+      },
+      "tema": "caja-enigmas/caja-enigmas-99/eventos",
+      "inicioCliMs": 1796858464505,
+      "finCliMs": 1796858465932,
+      "aceptadoPorApi": true,
+      "error": null
+    },
+    {
+      "caso": "latencia-10",
+      "payload": {
+        "tipo": "desafio_superado",
+        "idPartida": 4266457159,
+        "seq": 4266457159,
+        "jugador": "pruebavrjqeudxd",
+        "dificultad": "normal",
+        "desafio": "distancia",
+        "etapa": 1,
+        "duracionMs": 4500,
+        "intentos": 1,
+        "errores": 0,
+        "metricas": {
+          "objetivosLogrados": 2,
+          "errorMedioMm": 5,
+          "tiempoMedioObjetivoMs": 2250,
+          "perdidasEstabilidad": 0
+        },
+        "tsObjeto": "2026-12-09T23:21:05.933Z"
+      },
+      "tema": "caja-enigmas/caja-enigmas-99/eventos",
+      "inicioCliMs": 1796858465933,
+      "finCliMs": 1796858467503,
+      "aceptadoPorApi": true,
+      "error": null
+    },
+    {
+      "caso": "lecturaBasicIngest",
+      "payload": {
+        "state": {
+          "reported": {
+            "distanciaCm": 24,
+            "luzPorcentaje": 31,
+            "seq": 4266457160
+          }
+        }
+      },
+      "tema": "$aws/rules/CajaEnigmasLecturas/$aws/things/caja-enigmas-99/shadow/update/accepted",
+      "inicioCliMs": 1796858467504,
+      "finCliMs": 1796858468972,
+      "aceptadoPorApi": true,
+      "error": null
+    }
+  ],
+  "resumenAntesDelDuplicado": {
+    "thingName": {
+      "S": "caja-enigmas-99"
+    },
+    "jugador": {
+      "S": "pruebavrjqeudxd"
+    },
+    "duracionMs": {
+      "N": "135020"
+    },
+    "tsFin": {
+      "S": "2026-12-09T23:20:41.668Z"
+    },
+    "tiempoRestanteS": {
+      "N": "45"
+    },
+    "score": {
+      "N": "563"
+    },
+    "dificultad": {
+      "S": "normal"
+    },
+    "resultado": {
+      "S": "ganada"
+    },
+    "desafiosCompletados": {
+      "N": "3"
+    },
+    "errores": {
+      "N": "2"
+    },
+    "seq": {
+      "N": "4266457147"
+    },
+    "idPartida": {
+      "N": "4266457147"
+    }
+  },
+  "finUtc": "2026-12-09T23:21:08.974Z"
+}

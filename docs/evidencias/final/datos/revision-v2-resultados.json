@@ -1,0 +1,1444 @@
+{
+  "fechaUtc": "2026-12-09T23:23:14.775Z",
+  "region": "us-east-1",
+  "thingName": "caja-enigmas-99",
+  "tabla": "CajaEnigmasPartidasV2",
+  "historicoEventos": [
+    {
+      "thingName": {
+        "S": "caja-enigmas-99"
+      },
+      "duracionMs": {
+        "N": "135020"
+      },
+      "desafiosCompletados": {
+        "N": "3"
+      },
+      "errores": {
+        "N": "2"
+      },
+      "tsRegla": {
+        "N": "1796858442840"
+      },
+      "tipo": {
+        "S": "evento"
+      },
+      "idPartida": {
+        "N": "4266457147"
+      },
+      "jugador": {
+        "S": "pruebavrjqeudxd"
+      },
+      "tsGuardado": {
+        "N": "1796858446261"
+      },
+      "tsObjeto": {
+        "S": "2026-12-09T23:20:41.668Z"
+      },
+      "evento": {
+        "S": "partida_resuelta"
+      },
+      "tiempoRestanteS": {
+        "N": "45"
+      },
+      "dificultad": {
+        "S": "normal"
+      },
+      "seq": {
+        "N": "4266457147"
+      },
+      "ts": {
+        "S": "2026-12-09T23:20:41.668Z#partida_resuelta"
+      }
+    },
+    {
+      "thingName": {
+        "S": "caja-enigmas-99"
+      },
+      "duracionMs": {
+        "N": "59000"
+      },
+      "motivo": {
+        "S": "errores"
+      },
+      "desafiosCompletados": {
+        "N": "1"
+      },
+      "errores": {
+        "N": "2"
+      },
+      "tsRegla": {
+        "N": "1796858450281"
+      },
+      "tipo": {
+        "S": "evento"
+      },
+      "idPartida": {
+        "N": "4266457148"
+      },
+      "jugador": {
+        "S": "pruebavrjqeudxd"
+      },
+      "tsGuardado": {
+        "N": "1796858450407"
+      },
+      "desafio": {
+        "S": "memoria"
+      },
+      "tsObjeto": {
+        "S": "2026-12-09T23:20:49.034Z"
+      },
+      "etapa": {
+        "N": "2"
+      },
+      "tiempoRestanteS": {
+        "N": "121"
+      },
+      "evento": {
+        "S": "partida_perdida"
+      },
+      "dificultad": {
+        "S": "dificil"
+      },
+      "seq": {
+        "N": "4266457148"
+      },
+      "ts": {
+        "S": "2026-12-09T23:20:49.034Z#partida_perdida"
+      }
+    },
+    {
+      "thingName": {
+        "S": "caja-enigmas-99"
+      },
+      "duracionMs": {
+        "N": "135020"
+      },
+      "desafiosCompletados": {
+        "N": "3"
+      },
+      "errores": {
+        "N": "2"
+      },
+      "tsRegla": {
+        "N": "1796858453109"
+      },
+      "tipo": {
+        "S": "evento"
+      },
+      "idPartida": {
+        "N": "4266457147"
+      },
+      "jugador": {
+        "S": "pruebavrjqeudxd"
+      },
+      "tsGuardado": {
+        "N": "1796858453204"
+      },
+      "tiempoRestanteS": {
+        "N": "45"
+      },
+      "evento": {
+        "S": "partida_resuelta"
+      },
+      "dificultad": {
+        "S": "normal"
+      },
+      "seq": {
+        "N": "4266457147"
+      },
+      "ts": {
+        "S": "2026-12-09T23:20:53.109Z#partida_resuelta"
+      }
+    },
+    {
+      "metricas": {
+        "M": {
+          "errorMedioMm": {
+            "N": "5"
+          },
+          "objetivosLogrados": {
+            "N": "2"
+          },
+          "perdidasEstabilidad": {
+            "N": "0"
+          },
+          "tiempoMedioObjetivoMs": {
+            "N": "2250"
+          }
+        }
+      },
+      "thingName": {
+        "S": "caja-enigmas-99"
+      },
+      "intentos": {
+        "N": "1"
+      },
+      "duracionMs": {
+        "N": "4500"
+      },
+      "errores": {
+        "N": "0"
+      },
+      "tsRegla": {
+        "N": "1796858454485"
+      },
+      "tipo": {
+        "S": "evento"
+      },
+      "idPartida": {
+        "N": "4266457150"
+      },
+      "jugador": {
+        "S": "pruebavrjqeudxd"
+      },
+      "tsGuardado": {
+        "N": "1796858454594"
+      },
+      "tsObjeto": {
+        "S": "2026-12-09T23:20:53.334Z"
+      },
+      "desafio": {
+        "S": "distancia"
+      },
+      "evento": {
+        "S": "desafio_superado"
+      },
+      "etapa": {
+        "N": "1"
+      },
+      "dificultad": {
+        "S": "normal"
+      },
+      "seq": {
+        "N": "4266457150"
+      },
+      "ts": {
+        "S": "2026-12-09T23:20:53.334Z#desafio_superado"
+      }
+    },
+    {
+      "metricas": {
+        "M": {
+          "errorMedioMm": {
+            "N": "5"
+          },
+          "objetivosLogrados": {
+            "N": "2"
+          },
+          "perdidasEstabilidad": {
+            "N": "0"
+          },
+          "tiempoMedioObjetivoMs": {
+            "N": "2250"
+          }
+        }
+      },
+      "thingName": {
+        "S": "caja-enigmas-99"
+      },
+      "intentos": {
+        "N": "1"
+      },
+      "duracionMs": {
+        "N": "4500"
+      },
+      "errores": {
+        "N": "0"
+      },
+      "tsRegla": {
+        "N": "1796858455768"
+      },
+      "tipo": {
+        "S": "evento"
+      },
+      "idPartida": {
+        "N": "4266457151"
+      },
+      "jugador": {
+        "S": "pruebavrjqeudxd"
+      },
+      "tsGuardado": {
+        "N": "1796858455889"
+      },
+      "desafio": {
+        "S": "distancia"
+      },
+      "tsObjeto": {
+        "S": "2026-12-09T23:20:54.643Z"
+      },
+      "etapa": {
+        "N": "1"
+      },
+      "evento": {
+        "S": "desafio_superado"
+      },
+      "dificultad": {
+        "S": "normal"
+      },
+      "seq": {
+        "N": "4266457151"
+      },
+      "ts": {
+        "S": "2026-12-09T23:20:54.643Z#desafio_superado"
+      }
+    },
+    {
+      "metricas": {
+        "M": {
+          "errorMedioMm": {
+            "N": "5"
+          },
+          "objetivosLogrados": {
+            "N": "2"
+          },
+          "perdidasEstabilidad": {
+            "N": "0"
+          },
+          "tiempoMedioObjetivoMs": {
+            "N": "2250"
+          }
+        }
+      },
+      "thingName": {
+        "S": "caja-enigmas-99"
+      },
+      "intentos": {
+        "N": "1"
+      },
+      "duracionMs": {
+        "N": "4500"
+      },
+      "errores": {
+        "N": "0"
+      },
+      "tsRegla": {
+        "N": "1796858457201"
+      },
+      "tipo": {
+        "S": "evento"
+      },
+      "idPartida": {
+        "N": "4266457152"
+      },
+      "jugador": {
+        "S": "pruebavrjqeudxd"
+      },
+      "tsGuardado": {
+        "N": "1796858457375"
+      },
+      "desafio": {
+        "S": "distancia"
+      },
+      "tsObjeto": {
+        "S": "2026-12-09T23:20:55.935Z"
+      },
+      "evento": {
+        "S": "desafio_superado"
+      },
+      "etapa": {
+        "N": "1"
+      },
+      "dificultad": {
+        "S": "normal"
+      },
+      "seq": {
+        "N": "4266457152"
+      },
+      "ts": {
+        "S": "2026-12-09T23:20:55.935Z#desafio_superado"
+      }
+    },
+    {
+      "metricas": {
+        "M": {
+          "errorMedioMm": {
+            "N": "5"
+          },
+          "objetivosLogrados": {
+            "N": "2"
+          },
+          "perdidasEstabilidad": {
+            "N": "0"
+          },
+          "tiempoMedioObjetivoMs": {
+            "N": "2250"
+          }
+        }
+      },
+      "thingName": {
+        "S": "caja-enigmas-99"
+      },
+      "intentos": {
+        "N": "1"
+      },
+      "duracionMs": {
+        "N": "4500"
+      },
+      "errores": {
+        "N": "0"
+      },
+      "tsRegla": {
+        "N": "1796858458653"
+      },
+      "tipo": {
+        "S": "evento"
+      },
+      "idPartida": {
+        "N": "4266457153"
+      },
+      "jugador": {
+        "S": "pruebavrjqeudxd"
+      },
+      "tsGuardado": {
+        "N": "1796858458800"
+      },
+      "tsObjeto": {
+        "S": "2026-12-09T23:20:57.354Z"
+      },
+      "desafio": {
+        "S": "distancia"
+      },
+      "etapa": {
+        "N": "1"
+      },
+      "evento": {
+        "S": "desafio_superado"
+      },
+      "dificultad": {
+        "S": "normal"
+      },
+      "seq": {
+        "N": "4266457153"
+      },
+      "ts": {
+        "S": "2026-12-09T23:20:57.354Z#desafio_superado"
+      }
+    },
+    {
+      "metricas": {
+        "M": {
+          "errorMedioMm": {
+            "N": "5"
+          },
+          "objetivosLogrados": {
+            "N": "2"
+          },
+          "perdidasEstabilidad": {
+            "N": "0"
+          },
+          "tiempoMedioObjetivoMs": {
+            "N": "2250"
+          }
+        }
+      },
+      "thingName": {
+        "S": "caja-enigmas-99"
+      },
+      "intentos": {
+        "N": "1"
+      },
+      "duracionMs": {
+        "N": "4500"
+      },
+      "errores": {
+        "N": "0"
+      },
+      "tsRegla": {
+        "N": "1796858460113"
+      },
+      "tipo": {
+        "S": "evento"
+      },
+      "idPartida": {
+        "N": "4266457154"
+      },
+      "jugador": {
+        "S": "pruebavrjqeudxd"
+      },
+      "tsGuardado": {
+        "N": "1796858460220"
+      },
+      "desafio": {
+        "S": "distancia"
+      },
+      "tsObjeto": {
+        "S": "2026-12-09T23:20:58.825Z"
+      },
+      "etapa": {
+        "N": "1"
+      },
+      "evento": {
+        "S": "desafio_superado"
+      },
+      "dificultad": {
+        "S": "normal"
+      },
+      "seq": {
+        "N": "4266457154"
+      },
+      "ts": {
+        "S": "2026-12-09T23:20:58.825Z#desafio_superado"
+      }
+    },
+    {
+      "metricas": {
+        "M": {
+          "errorMedioMm": {
+            "N": "5"
+          },
+          "objetivosLogrados": {
+            "N": "2"
+          },
+          "perdidasEstabilidad": {
+            "N": "0"
+          },
+          "tiempoMedioObjetivoMs": {
+            "N": "2250"
+          }
+        }
+      },
+      "thingName": {
+        "S": "caja-enigmas-99"
+      },
+      "intentos": {
+        "N": "1"
+      },
+      "duracionMs": {
+        "N": "4500"
+      },
+      "errores": {
+        "N": "0"
+      },
+      "tsRegla": {
+        "N": "1796858461568"
+      },
+      "tipo": {
+        "S": "evento"
+      },
+      "idPartida": {
+        "N": "4266457155"
+      },
+      "jugador": {
+        "S": "pruebavrjqeudxd"
+      },
+      "tsGuardado": {
+        "N": "1796858461672"
+      },
+      "tsObjeto": {
+        "S": "2026-12-09T23:21:00.276Z"
+      },
+      "desafio": {
+        "S": "distancia"
+      },
+      "etapa": {
+        "N": "1"
+      },
+      "evento": {
+        "S": "desafio_superado"
+      },
+      "dificultad": {
+        "S": "normal"
+      },
+      "seq": {
+        "N": "4266457155"
+      },
+      "ts": {
+        "S": "2026-12-09T23:21:00.276Z#desafio_superado"
+      }
+    },
+    {
+      "metricas": {
+        "M": {
+          "errorMedioMm": {
+            "N": "5"
+          },
+          "objetivosLogrados": {
+            "N": "2"
+          },
+          "perdidasEstabilidad": {
+            "N": "0"
+          },
+          "tiempoMedioObjetivoMs": {
+            "N": "2250"
+          }
+        }
+      },
+      "thingName": {
+        "S": "caja-enigmas-99"
+      },
+      "intentos": {
+        "N": "1"
+      },
+      "duracionMs": {
+        "N": "4500"
+      },
+      "errores": {
+        "N": "0"
+      },
+      "tsRegla": {
+        "N": "1796858462872"
+      },
+      "tipo": {
+        "S": "evento"
+      },
+      "idPartida": {
+        "N": "4266457156"
+      },
+      "jugador": {
+        "S": "pruebavrjqeudxd"
+      },
+      "tsGuardado": {
+        "N": "1796858462986"
+      },
+      "desafio": {
+        "S": "distancia"
+      },
+      "tsObjeto": {
+        "S": "2026-12-09T23:21:01.735Z"
+      },
+      "etapa": {
+        "N": "1"
+      },
+      "evento": {
+        "S": "desafio_superado"
+      },
+      "dificultad": {
+        "S": "normal"
+      },
+      "seq": {
+        "N": "4266457156"
+      },
+      "ts": {
+        "S": "2026-12-09T23:21:01.735Z#desafio_superado"
+      }
+    },
+    {
+      "metricas": {
+        "M": {
+          "errorMedioMm": {
+            "N": "5"
+          },
+          "objetivosLogrados": {
+            "N": "2"
+          },
+          "perdidasEstabilidad": {
+            "N": "0"
+          },
+          "tiempoMedioObjetivoMs": {
+            "N": "2250"
+          }
+        }
+      },
+      "thingName": {
+        "S": "caja-enigmas-99"
+      },
+      "intentos": {
+        "N": "1"
+      },
+      "duracionMs": {
+        "N": "4500"
+      },
+      "errores": {
+        "N": "0"
+      },
+      "tsRegla": {
+        "N": "1796858464337"
+      },
+      "tipo": {
+        "S": "evento"
+      },
+      "idPartida": {
+        "N": "4266457157"
+      },
+      "jugador": {
+        "S": "pruebavrjqeudxd"
+      },
+      "tsGuardado": {
+        "N": "1796858464478"
+      },
+      "desafio": {
+        "S": "distancia"
+      },
+      "tsObjeto": {
+        "S": "2026-12-09T23:21:03.031Z"
+      },
+      "etapa": {
+        "N": "1"
+      },
+      "evento": {
+        "S": "desafio_superado"
+      },
+      "dificultad": {
+        "S": "normal"
+      },
+      "seq": {
+        "N": "4266457157"
+      },
+      "ts": {
+        "S": "2026-12-09T23:21:03.031Z#desafio_superado"
+      }
+    },
+    {
+      "metricas": {
+        "M": {
+          "errorMedioMm": {
+            "N": "5"
+          },
+          "objetivosLogrados": {
+            "N": "2"
+          },
+          "perdidasEstabilidad": {
+            "N": "0"
+          },
+          "tiempoMedioObjetivoMs": {
+            "N": "2250"
+          }
+        }
+      },
+      "thingName": {
+        "S": "caja-enigmas-99"
+      },
+      "intentos": {
+        "N": "1"
+      },
+      "duracionMs": {
+        "N": "4500"
+      },
+      "errores": {
+        "N": "0"
+      },
+      "tsRegla": {
+        "N": "1796858465756"
+      },
+      "tipo": {
+        "S": "evento"
+      },
+      "idPartida": {
+        "N": "4266457158"
+      },
+      "jugador": {
+        "S": "pruebavrjqeudxd"
+      },
+      "tsGuardado": {
+        "N": "1796858465875"
+      },
+      "tsObjeto": {
+        "S": "2026-12-09T23:21:04.505Z"
+      },
+      "desafio": {
+        "S": "distancia"
+      },
+      "etapa": {
+        "N": "1"
+      },
+      "evento": {
+        "S": "desafio_superado"
+      },
+      "dificultad": {
+        "S": "normal"
+      },
+      "seq": {
+        "N": "4266457158"
+      },
+      "ts": {
+        "S": "2026-12-09T23:21:04.505Z#desafio_superado"
+      }
+    },
+    {
+      "metricas": {
+        "M": {
+          "errorMedioMm": {
+            "N": "5"
+          },
+          "objetivosLogrados": {
+            "N": "2"
+          },
+          "perdidasEstabilidad": {
+            "N": "0"
+          },
+          "tiempoMedioObjetivoMs": {
+            "N": "2250"
+          }
+        }
+      },
+      "thingName": {
+        "S": "caja-enigmas-99"
+      },
+      "intentos": {
+        "N": "1"
+      },
+      "duracionMs": {
+        "N": "4500"
+      },
+      "errores": {
+        "N": "0"
+      },
+      "tsRegla": {
+        "N": "1796858467341"
+      },
+      "tipo": {
+        "S": "evento"
+      },
+      "idPartida": {
+        "N": "4266457159"
+      },
+      "jugador": {
+        "S": "pruebavrjqeudxd"
+      },
+      "tsGuardado": {
+        "N": "1796858467448"
+      },
+      "desafio": {
+        "S": "distancia"
+      },
+      "tsObjeto": {
+        "S": "2026-12-09T23:21:05.933Z"
+      },
+      "etapa": {
+        "N": "1"
+      },
+      "evento": {
+        "S": "desafio_superado"
+      },
+      "dificultad": {
+        "S": "normal"
+      },
+      "seq": {
+        "N": "4266457159"
+      },
+      "ts": {
+        "S": "2026-12-09T23:21:05.933Z#desafio_superado"
+      }
+    }
+  ],
+  "historicoLecturas": [
+    {
+      "tipo": {
+        "S": "lectura"
+      },
+      "thingName": {
+        "S": "caja-enigmas-99"
+      },
+      "distanciaCm": {
+        "N": "24"
+      },
+      "tsGuardado": {
+        "N": "1796858468855"
+      },
+      "expiraEn": {
+        "N": "1799450468"
+      },
+      "seq": {
+        "N": "4266457160"
+      },
+      "tsRegla": {
+        "N": "1796858468750"
+      },
+      "luzPorcentaje": {
+        "N": "31"
+      },
+      "ts": {
+        "S": "2026-12-09T23:21:08.750Z#lectura"
+      }
+    }
+  ],
+  "partidas": [
+    {
+      "thingName": {
+        "S": "caja-enigmas-99"
+      },
+      "jugador": {
+        "S": "pruebavrjqeudxd"
+      },
+      "duracionMs": {
+        "N": "135020"
+      },
+      "tsFin": {
+        "S": "2026-12-09T23:20:41.668Z"
+      },
+      "tiempoRestanteS": {
+        "N": "45"
+      },
+      "score": {
+        "N": "563"
+      },
+      "dificultad": {
+        "S": "normal"
+      },
+      "resultado": {
+        "S": "ganada"
+      },
+      "desafiosCompletados": {
+        "N": "3"
+      },
+      "errores": {
+        "N": "2"
+      },
+      "seq": {
+        "N": "4266457147"
+      },
+      "idPartida": {
+        "N": "4266457147"
+      }
+    },
+    {
+      "thingName": {
+        "S": "caja-enigmas-99"
+      },
+      "duracionMs": {
+        "N": "59000"
+      },
+      "tsFin": {
+        "S": "2026-12-09T23:20:49.034Z"
+      },
+      "motivo": {
+        "S": "errores"
+      },
+      "score": {
+        "N": "160"
+      },
+      "desafiosCompletados": {
+        "N": "1"
+      },
+      "errores": {
+        "N": "2"
+      },
+      "jugador": {
+        "S": "pruebavrjqeudxd"
+      },
+      "desafio": {
+        "S": "memoria"
+      },
+      "tiempoRestanteS": {
+        "N": "121"
+      },
+      "etapa": {
+        "N": "2"
+      },
+      "dificultad": {
+        "S": "dificil"
+      },
+      "resultado": {
+        "S": "perdida"
+      },
+      "seq": {
+        "N": "4266457148"
+      },
+      "idPartida": {
+        "N": "4266457148"
+      }
+    }
+  ],
+  "correlacion": {
+    "casos": [
+      {
+        "caso": "victoria",
+        "seq": 4266457147,
+        "idPartida": 4266457147,
+        "filasHistoricoCoincidentes": 1,
+        "claveHistorico": [
+          "2026-12-09T23:20:41.668Z#partida_resuelta"
+        ],
+        "resumenEncontrado": true,
+        "score": 563
+      },
+      {
+        "caso": "duplicadoExacto",
+        "seq": 4266457147,
+        "idPartida": 4266457147,
+        "filasHistoricoCoincidentes": 1,
+        "claveHistorico": [
+          "2026-12-09T23:20:41.668Z#partida_resuelta"
+        ],
+        "resumenEncontrado": true,
+        "score": 563
+      },
+      {
+        "caso": "derrota",
+        "seq": 4266457148,
+        "idPartida": 4266457148,
+        "filasHistoricoCoincidentes": 1,
+        "claveHistorico": [
+          "2026-12-09T23:20:49.034Z#partida_perdida"
+        ],
+        "resumenEncontrado": true,
+        "score": 160
+      },
+      {
+        "caso": "invalido",
+        "seq": 4266457149,
+        "idPartida": 4266457149,
+        "filasHistoricoCoincidentes": 0,
+        "claveHistorico": [],
+        "resumenEncontrado": false
+      },
+      {
+        "caso": "republicadoSinReloj",
+        "seq": 4266457147,
+        "idPartida": 4266457147,
+        "filasHistoricoCoincidentes": 1,
+        "claveHistorico": [
+          "2026-12-09T23:20:53.109Z#partida_resuelta"
+        ],
+        "resumenEncontrado": true,
+        "score": 563
+      },
+      {
+        "caso": "latencia-01",
+        "seq": 4266457150,
+        "idPartida": 4266457150,
+        "filasHistoricoCoincidentes": 1,
+        "claveHistorico": [
+          "2026-12-09T23:20:53.334Z#desafio_superado"
+        ],
+        "resumenEncontrado": false
+      },
+      {
+        "caso": "latencia-02",
+        "seq": 4266457151,
+        "idPartida": 4266457151,
+        "filasHistoricoCoincidentes": 1,
+        "claveHistorico": [
+          "2026-12-09T23:20:54.643Z#desafio_superado"
+        ],
+        "resumenEncontrado": false
+      },
+      {
+        "caso": "latencia-03",
+        "seq": 4266457152,
+        "idPartida": 4266457152,
+        "filasHistoricoCoincidentes": 1,
+        "claveHistorico": [
+          "2026-12-09T23:20:55.935Z#desafio_superado"
+        ],
+        "resumenEncontrado": false
+      },
+      {
+        "caso": "latencia-04",
+        "seq": 4266457153,
+        "idPartida": 4266457153,
+        "filasHistoricoCoincidentes": 1,
+        "claveHistorico": [
+          "2026-12-09T23:20:57.354Z#desafio_superado"
+        ],
+        "resumenEncontrado": false
+      },
+      {
+        "caso": "latencia-05",
+        "seq": 4266457154,
+        "idPartida": 4266457154,
+        "filasHistoricoCoincidentes": 1,
+        "claveHistorico": [
+          "2026-12-09T23:20:58.825Z#desafio_superado"
+        ],
+        "resumenEncontrado": false
+      },
+      {
+        "caso": "latencia-06",
+        "seq": 4266457155,
+        "idPartida": 4266457155,
+        "filasHistoricoCoincidentes": 1,
+        "claveHistorico": [
+          "2026-12-09T23:21:00.276Z#desafio_superado"
+        ],
+        "resumenEncontrado": false
+      },
+      {
+        "caso": "latencia-07",
+        "seq": 4266457156,
+        "idPartida": 4266457156,
+        "filasHistoricoCoincidentes": 1,
+        "claveHistorico": [
+          "2026-12-09T23:21:01.735Z#desafio_superado"
+        ],
+        "resumenEncontrado": false
+      },
+      {
+        "caso": "latencia-08",
+        "seq": 4266457157,
+        "idPartida": 4266457157,
+        "filasHistoricoCoincidentes": 1,
+        "claveHistorico": [
+          "2026-12-09T23:21:03.031Z#desafio_superado"
+        ],
+        "resumenEncontrado": false
+      },
+      {
+        "caso": "latencia-09",
+        "seq": 4266457158,
+        "idPartida": 4266457158,
+        "filasHistoricoCoincidentes": 1,
+        "claveHistorico": [
+          "2026-12-09T23:21:04.505Z#desafio_superado"
+        ],
+        "resumenEncontrado": false
+      },
+      {
+        "caso": "latencia-10",
+        "seq": 4266457159,
+        "idPartida": 4266457159,
+        "filasHistoricoCoincidentes": 1,
+        "claveHistorico": [
+          "2026-12-09T23:21:05.933Z#desafio_superado"
+        ],
+        "resumenEncontrado": false
+      }
+    ],
+    "registrosPorSeq": {
+      "4266457147": 2,
+      "4266457148": 1,
+      "4266457150": 1,
+      "4266457151": 1,
+      "4266457152": 1,
+      "4266457153": 1,
+      "4266457154": 1,
+      "4266457155": 1,
+      "4266457156": 1,
+      "4266457157": 1,
+      "4266457158": 1,
+      "4266457159": 1
+    },
+    "seqValidosEsperados": 12,
+    "seqValidosEncontrados": 12,
+    "seqFaltantes": [],
+    "seqInesperados": [],
+    "seqInvalidosPersistidos": [],
+    "latenciaSinteticaHistorico": {
+      "medicion": "Marca del cliente AWS CLI y marca de la regla hasta tsGuardado antes del PutItem",
+      "muestras": [
+        {
+          "caso": "latencia-01",
+          "seq": 4266457150,
+          "tsObjeto": "2026-12-09T23:20:53.334Z",
+          "tsRegla": 1796858454485,
+          "tsGuardado": 1796858454594,
+          "objetoSinteticoAPrePutItemMs": 1260,
+          "reglaAPrePutItemMs": 109
+        },
+        {
+          "caso": "latencia-02",
+          "seq": 4266457151,
+          "tsObjeto": "2026-12-09T23:20:54.643Z",
+          "tsRegla": 1796858455768,
+          "tsGuardado": 1796858455889,
+          "objetoSinteticoAPrePutItemMs": 1246,
+          "reglaAPrePutItemMs": 121
+        },
+        {
+          "caso": "latencia-03",
+          "seq": 4266457152,
+          "tsObjeto": "2026-12-09T23:20:55.935Z",
+          "tsRegla": 1796858457201,
+          "tsGuardado": 1796858457375,
+          "objetoSinteticoAPrePutItemMs": 1440,
+          "reglaAPrePutItemMs": 174
+        },
+        {
+          "caso": "latencia-04",
+          "seq": 4266457153,
+          "tsObjeto": "2026-12-09T23:20:57.354Z",
+          "tsRegla": 1796858458653,
+          "tsGuardado": 1796858458800,
+          "objetoSinteticoAPrePutItemMs": 1446,
+          "reglaAPrePutItemMs": 147
+        },
+        {
+          "caso": "latencia-05",
+          "seq": 4266457154,
+          "tsObjeto": "2026-12-09T23:20:58.825Z",
+          "tsRegla": 1796858460113,
+          "tsGuardado": 1796858460220,
+          "objetoSinteticoAPrePutItemMs": 1395,
+          "reglaAPrePutItemMs": 107
+        },
+        {
+          "caso": "latencia-06",
+          "seq": 4266457155,
+          "tsObjeto": "2026-12-09T23:21:00.276Z",
+          "tsRegla": 1796858461568,
+          "tsGuardado": 1796858461672,
+          "objetoSinteticoAPrePutItemMs": 1396,
+          "reglaAPrePutItemMs": 104
+        },
+        {
+          "caso": "latencia-07",
+          "seq": 4266457156,
+          "tsObjeto": "2026-12-09T23:21:01.735Z",
+          "tsRegla": 1796858462872,
+          "tsGuardado": 1796858462986,
+          "objetoSinteticoAPrePutItemMs": 1251,
+          "reglaAPrePutItemMs": 114
+        },
+        {
+          "caso": "latencia-08",
+          "seq": 4266457157,
+          "tsObjeto": "2026-12-09T23:21:03.031Z",
+          "tsRegla": 1796858464337,
+          "tsGuardado": 1796858464478,
+          "objetoSinteticoAPrePutItemMs": 1447,
+          "reglaAPrePutItemMs": 141
+        },
+        {
+          "caso": "latencia-09",
+          "seq": 4266457158,
+          "tsObjeto": "2026-12-09T23:21:04.505Z",
+          "tsRegla": 1796858465756,
+          "tsGuardado": 1796858465875,
+          "objetoSinteticoAPrePutItemMs": 1370,
+          "reglaAPrePutItemMs": 119
+        },
+        {
+          "caso": "latencia-10",
+          "seq": 4266457159,
+          "tsObjeto": "2026-12-09T23:21:05.933Z",
+          "tsRegla": 1796858467341,
+          "tsGuardado": 1796858467448,
+          "objetoSinteticoAPrePutItemMs": 1515,
+          "reglaAPrePutItemMs": 107
+        }
+      ],
+      "objetoSinteticoAPrePutItem": {
+        "muestras": 10,
+        "minMs": 1246,
+        "mediaMs": 1376.6,
+        "medianaMs": 1395.5,
+        "maxMs": 1515,
+        "mayoresDe5000Ms": 0
+      },
+      "reglaAPrePutItem": {
+        "muestras": 10,
+        "minMs": 104,
+        "mediaMs": 124.3,
+        "medianaMs": 116.5,
+        "maxMs": 174,
+        "mayoresDe5000Ms": 0
+      }
+    }
+  },
+  "consultasGsi": {
+    "porCajaFecha": [
+      {
+        "thingName": {
+          "S": "caja-enigmas-99"
+        },
+        "idPartida": {
+          "N": "4266457148"
+        },
+        "score": {
+          "N": "160"
+        },
+        "tsFin": {
+          "S": "2026-12-09T23:20:49.034Z"
+        },
+        "dificultad": {
+          "S": "dificil"
+        },
+        "seq": {
+          "N": "4266457148"
+        },
+        "resultado": {
+          "S": "perdida"
+        }
+      },
+      {
+        "thingName": {
+          "S": "caja-enigmas-99"
+        },
+        "idPartida": {
+          "N": "4266457147"
+        },
+        "score": {
+          "N": "563"
+        },
+        "tsFin": {
+          "S": "2026-12-09T23:20:41.668Z"
+        },
+        "dificultad": {
+          "S": "normal"
+        },
+        "seq": {
+          "N": "4266457147"
+        },
+        "resultado": {
+          "S": "ganada"
+        }
+      }
+    ],
+    "porJugadorFecha": [
+      {
+        "thingName": {
+          "S": "caja-enigmas-99"
+        },
+        "idPartida": {
+          "N": "4266457148"
+        },
+        "score": {
+          "N": "160"
+        },
+        "tsFin": {
+          "S": "2026-12-09T23:20:49.034Z"
+        },
+        "dificultad": {
+          "S": "dificil"
+        },
+        "seq": {
+          "N": "4266457148"
+        },
+        "resultado": {
+          "S": "perdida"
+        }
+      },
+      {
+        "thingName": {
+          "S": "caja-enigmas-99"
+        },
+        "idPartida": {
+          "N": "4266457147"
+        },
+        "score": {
+          "N": "563"
+        },
+        "tsFin": {
+          "S": "2026-12-09T23:20:41.668Z"
+        },
+        "dificultad": {
+          "S": "normal"
+        },
+        "seq": {
+          "N": "4266457147"
+        },
+        "resultado": {
+          "S": "ganada"
+        }
+      }
+    ],
+    "rankingNormal": [
+      {
+        "thingName": {
+          "S": "caja-enigmas-99"
+        },
+        "idPartida": {
+          "N": "4266457147"
+        },
+        "score": {
+          "N": "563"
+        },
+        "tsFin": {
+          "S": "2026-12-09T23:20:41.668Z"
+        },
+        "dificultad": {
+          "S": "normal"
+        },
+        "seq": {
+          "N": "4266457147"
+        },
+        "resultado": {
+          "S": "ganada"
+        }
+      }
+    ],
+    "rankingDificil": [
+      {
+        "thingName": {
+          "S": "caja-enigmas-99"
+        },
+        "idPartida": {
+          "N": "4266457148"
+        },
+        "score": {
+          "N": "160"
+        },
+        "tsFin": {
+          "S": "2026-12-09T23:20:49.034Z"
+        },
+        "dificultad": {
+          "S": "dificil"
+        },
+        "seq": {
+          "N": "4266457148"
+        },
+        "resultado": {
+          "S": "perdida"
+        }
+      }
+    ],
+    "verificacion": {
+      "cajaContieneAmbos": true,
+      "recordScore": 563,
+      "victoriaEnRankingNormal": true,
+      "derrotaEnRankingDificil": true,
+      "ordenPorScore": true
+    }
+  },
+  "verificaciones": {
+    "dosResumenesUnoPorId": true,
+    "resumenVictoriaSinCambios": true,
+    "scoreVictoria": 563,
+    "scoreDerrota": 160,
+    "invalidoDescartado": true,
+    "secuenciasEventosSinFaltantes": true,
+    "lecturaConSeqYExpiracion": true,
+    "resumenesInsertadosCloudWatch": 2,
+    "resumenesRepetidosCloudWatch": 2,
+    "memoriasCloudWatch": {
+      "256": 16
+    },
+    "reportesConInitDuration": [
+      {
+        "requestId": "0baafca5-9d24-4613-b183-577efc91e1f6",
+        "tsCloudWatchMs": 1796858446566,
+        "Duration": 3375.49,
+        "Billed Duration": 3453.0,
+        "Memory Size": 256.0,
+        "Max Memory Used": 91.0,
+        "Init Duration": 76.69
+      }
+    ]
+  },
+  "comparacionLatenciaSintetica": {
+    "objetoSinteticoAPrePutItem": {
+      "128Mb": {
+        "muestras": 10,
+        "minMs": 2292,
+        "mediaMs": 2591.6,
+        "medianaMs": 2495.5,
+        "maxMs": 3148,
+        "mayoresDe5000Ms": 0
+      },
+      "256Mb": {
+        "muestras": 10,
+        "minMs": 1246,
+        "mediaMs": 1376.6,
+        "medianaMs": 1395.5,
+        "maxMs": 1515,
+        "mayoresDe5000Ms": 0
+      },
+      "diferenciaMediaMs": -1215.0
+    },
+    "reglaAPrePutItem": {
+      "128Mb": {
+        "muestras": 10,
+        "minMs": 98,
+        "mediaMs": 108.3,
+        "medianaMs": 107.0,
+        "maxMs": 122,
+        "mayoresDe5000Ms": 0
+      },
+      "256Mb": {
+        "muestras": 10,
+        "minMs": 104,
+        "mediaMs": 124.3,
+        "medianaMs": 116.5,
+        "maxMs": 174,
+        "mayoresDe5000Ms": 0
+      },
+      "diferenciaMediaMs": 16.0
+    }
+  },
+  "primeraVictoria": {
+    "tsObjeto": "2026-12-09T23:20:41.668Z",
+    "reglaAPrePutItemMs": 3421,
+    "objetoSinteticoAPrePutItemMs": 4593
+  }
+}

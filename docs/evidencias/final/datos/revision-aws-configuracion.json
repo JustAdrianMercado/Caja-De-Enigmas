@@ -1,0 +1,234 @@
+{
+  "fechaUtc": "2026-12-09T23:01:43.319Z",
+  "region": "us-east-1",
+  "perfil": "caja-enigmas",
+  "stsValidado": true,
+  "tabla": {
+    "TableName": "CajaEnigmasPartidas",
+    "TableStatus": "ACTIVE",
+    "KeySchema": [
+      {
+        "AttributeName": "thingName",
+        "KeyType": "HASH"
+      },
+      {
+        "AttributeName": "idPartida",
+        "KeyType": "RANGE"
+      }
+    ],
+    "AttributeDefinitions": [
+      {
+        "AttributeName": "dificultad",
+        "AttributeType": "S"
+      },
+      {
+        "AttributeName": "idPartida",
+        "AttributeType": "S"
+      },
+      {
+        "AttributeName": "jugador",
+        "AttributeType": "S"
+      },
+      {
+        "AttributeName": "score",
+        "AttributeType": "N"
+      },
+      {
+        "AttributeName": "thingName",
+        "AttributeType": "S"
+      },
+      {
+        "AttributeName": "tsFin",
+        "AttributeType": "S"
+      }
+    ],
+    "BillingMode": "PAY_PER_REQUEST",
+    "GlobalSecondaryIndexes": [
+      {
+        "IndexName": "partidas-por-dificultad-score",
+        "IndexStatus": "ACTIVE",
+        "KeySchema": [
+          {
+            "AttributeName": "dificultad",
+            "KeyType": "HASH"
+          },
+          {
+            "AttributeName": "score",
+            "KeyType": "RANGE"
+          }
+        ],
+        "Projection": {
+          "ProjectionType": "ALL"
+        }
+      },
+      {
+        "IndexName": "partidas-por-jugador-fecha",
+        "IndexStatus": "ACTIVE",
+        "KeySchema": [
+          {
+            "AttributeName": "jugador",
+            "KeyType": "HASH"
+          },
+          {
+            "AttributeName": "tsFin",
+            "KeyType": "RANGE"
+          }
+        ],
+        "Projection": {
+          "ProjectionType": "ALL"
+        }
+      },
+      {
+        "IndexName": "partidas-por-caja-fecha",
+        "IndexStatus": "ACTIVE",
+        "KeySchema": [
+          {
+            "AttributeName": "thingName",
+            "KeyType": "HASH"
+          },
+          {
+            "AttributeName": "tsFin",
+            "KeyType": "RANGE"
+          }
+        ],
+        "Projection": {
+          "ProjectionType": "ALL"
+        }
+      }
+    ],
+    "esquemaTablaCoincide": false,
+    "cantidadIndicesEsperada": true,
+    "verificacionIndices": {
+      "partidas-por-caja-fecha": true,
+      "partidas-por-jugador-fecha": true,
+      "partidas-por-dificultad-score": true
+    }
+  },
+  "almacenamiento": {
+    "FunctionName": "caja-enigmas-almacenamiento",
+    "FunctionArn": "arn:aws:lambda:us-east-1:<CUENTA_DEL_GRUPO>:function:caja-enigmas-almacenamiento",
+    "Role": "arn:aws:iam::<CUENTA_DEL_GRUPO>:role/service-role/caja-enigmas-almacenamiento-role-l861lr23",
+    "Version": "$LATEST",
+    "Runtime": "python3.12",
+    "Handler": "lambda_function.lambda_handler",
+    "Architectures": [
+      "x86_64"
+    ],
+    "State": "Active",
+    "LastUpdateStatus": "Successful",
+    "LastModified": "2026-12-09T20:37:24.000+0000",
+    "CodeSha256": "e2DtxxIrtrsqyr+Lf1bxWwHM9oWWNaDR3tAYu+RA32c=",
+    "MemorySize": 128,
+    "Timeout": 15,
+    "TABLA_HISTORICO": "CajaEnigmasHistorico",
+    "TABLA_PARTIDAS": "CajaEnigmasPartidas",
+    "TABLA_VINCULACIONES": null,
+    "DIAS_RETENCION_LECTURAS": "30",
+    "PREFIJO_THING": null,
+    "tieneIotEndpoint": false,
+    "sha256Local": "e2DtxxIrtrsqyr+Lf1bxWwHM9oWWNaDR3tAYu+RA32c=",
+    "archivoLocal": "lambda-almacenamiento/dist/caja-enigmas-almacenamiento.zip",
+    "zipCoincide": true
+  },
+  "skill": {
+    "FunctionName": "caja-enigmas-skill",
+    "FunctionArn": "arn:aws:lambda:us-east-1:<CUENTA_DEL_GRUPO>:function:caja-enigmas-skill",
+    "Role": "arn:aws:iam::<CUENTA_DEL_GRUPO>:role/caja-enigmas-lambda-rol",
+    "Version": "$LATEST",
+    "Runtime": "python3.12",
+    "Handler": "lambda_function.lambda_handler",
+    "Architectures": [
+      "x86_64"
+    ],
+    "State": "Active",
+    "LastUpdateStatus": "Successful",
+    "LastModified": "2026-12-09T22:16:58.000+0000",
+    "CodeSha256": "vs+soV31/hRNU1YS0yb1bDdTbZSAcMXMqFdNxc91pqg=",
+    "MemorySize": 128,
+    "Timeout": 10,
+    "TABLA_HISTORICO": null,
+    "TABLA_PARTIDAS": "CajaEnigmasPartidas",
+    "TABLA_VINCULACIONES": "CajaEnigmasVinculaciones",
+    "DIAS_RETENCION_LECTURAS": null,
+    "PREFIJO_THING": "caja-enigmas-",
+    "tieneIotEndpoint": true,
+    "sha256Local": "vs+soV31/hRNU1YS0yb1bDdTbZSAcMXMqFdNxc91pqg=",
+    "archivoLocal": "lambda/paquete/caja-enigmas-skill-v3.zip",
+    "zipCoincide": true
+  },
+  "reglaLecturas": {
+    "ruleArn": "arn:aws:iot:us-east-1:<CUENTA_DEL_GRUPO>:rule/CajaEnigmasLecturas",
+    "sql": "SELECT state.reported.distanciaCm AS distanciaCm,\n       state.reported.luzPorcentaje AS luzPorcentaje,\n       state.reported.seq AS seq,\n       'lectura' AS tipo,\n       topic(3) AS thingName,\n       timestamp() AS tsRegla\nFROM '$aws/things/+/shadow/update/accepted'\nWHERE NOT isUndefined(state.reported.distanciaCm)\n   OR NOT isUndefined(state.reported.luzPorcentaje)",
+    "version": "2016-03-23",
+    "deshabilitada": false,
+    "accionesLambda": [
+      "arn:aws:lambda:us-east-1:<CUENTA_DEL_GRUPO>:function:caja-enigmas-almacenamiento"
+    ],
+    "sqlCoincide": true,
+    "proyectaSeq": true
+  },
+  "reglaEventos": {
+    "ruleArn": "arn:aws:iot:us-east-1:<CUENTA_DEL_GRUPO>:rule/CajaEnigmasEventos",
+    "sql": "SELECT *, 'evento' AS tipoMensaje,\n       topic(2) AS thingName,\n       timestamp() AS tsRegla\nFROM 'caja-enigmas/+/eventos'",
+    "version": "2016-03-23",
+    "deshabilitada": false,
+    "accionesLambda": [
+      "arn:aws:lambda:us-east-1:<CUENTA_DEL_GRUPO>:function:caja-enigmas-almacenamiento"
+    ],
+    "sqlCoincide": true,
+    "proyectaSeq": false
+  },
+  "permisoAlmacenamiento": [
+    {
+      "sid": "CajaEnigmasLecturas",
+      "servicio": "iot.amazonaws.com",
+      "efecto": "Allow",
+      "accion": "lambda:InvokeFunction",
+      "recurso": "arn:aws:lambda:us-east-1:<CUENTA_DEL_GRUPO>:function:caja-enigmas-almacenamiento",
+      "origenArn": "arn:aws:iot:us-east-1:<CUENTA_DEL_GRUPO>:rule/CajaEnigmasLecturas",
+      "origenCuenta": null,
+      "skillRestringida": false,
+      "clavesCondicion": [
+        "aws:sourcearn"
+      ]
+    },
+    {
+      "sid": "CajaEnigmasEventos",
+      "servicio": "iot.amazonaws.com",
+      "efecto": "Allow",
+      "accion": "lambda:InvokeFunction",
+      "recurso": "arn:aws:lambda:us-east-1:<CUENTA_DEL_GRUPO>:function:caja-enigmas-almacenamiento",
+      "origenArn": "arn:aws:iot:us-east-1:<CUENTA_DEL_GRUPO>:rule/CajaEnigmasEventos",
+      "origenCuenta": null,
+      "skillRestringida": false,
+      "clavesCondicion": [
+        "aws:sourcearn"
+      ]
+    }
+  ],
+  "permisoSkill": [
+    {
+      "sid": "lambda-f1df99ee-7167-4f4e-ae2f-13a326d5bb57",
+      "servicio": "alexa-appkit.amazon.com",
+      "efecto": "Allow",
+      "accion": "lambda:InvokeFunction",
+      "recurso": "arn:aws:lambda:us-east-1:<CUENTA_DEL_GRUPO>:function:caja-enigmas-skill",
+      "origenArn": null,
+      "origenCuenta": null,
+      "skillRestringida": true,
+      "clavesCondicion": [
+        "lambda:eventsourcetoken"
+      ]
+    }
+  ],
+  "things": [
+    "caja-enigmas-02",
+    "caja-enigmas-01"
+  ],
+  "rankingNormalAntes": [],
+  "rankingDificilAntes": [],
+  "ttlHistorico": {
+    "TimeToLiveStatus": "ENABLED",
+    "AttributeName": "expiraEn"
+  }
+}

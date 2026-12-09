@@ -10,7 +10,7 @@ flowchart LR
   E --> A["Lambda de almacenamiento"]
   L --> A
   A --> H["CajaEnigmasHistorico"]
-  A -->|score y PutItem condicional| P["CajaEnigmasPartidas"]
+  A -->|score y PutItem condicional| P["CajaEnigmasPartidasV2"]
   P -->|Query por jugador o dificultad| V["Lambda de Alexa"]
   V -->|desired.jugador| S
   V -->|récord, ranking y progreso| U["Jugador"]
@@ -36,7 +36,7 @@ cronómetro durante distancia, el fin identifica la etapa y el desafío.
 El histórico mantiene su clave por caja, fecha y tipo de la P4. El resumen
 usa caja e ID de partida y tres GSI para fecha por caja, fecha por jugador y
 score por dificultad. El modelo P1–P4 y los JSON están en el
-[contrato §5.3](../../../contratos.md#53-cajaenigmaspartidas-nueva).
+[contrato §5.3](../../../contratos.md#53-cajaenigmaspartidasv2).
 Una réplica del fin o un fallo entre escrituras conserva un resumen. El
 histórico puede contener una repetición de `seq` si una republicación carece
 de `tsObjeto` y la regla le asigna un nuevo tiempo. El cruce identifica esos
@@ -60,7 +60,7 @@ python -m zipfile -t lambda/paquete/caja-enigmas-skill-v3.zip
 El ZIP debe tener `lambda_function.py` en su raíz. Empaquetar desde la rama
 que contiene el catálogo de pistas que se va a usar en la demo.
 
-1. **DynamoDB → Tables → Create table.** Crear `CajaEnigmasPartidas` con
+1. **DynamoDB → Tables → Create table.** Crear `CajaEnigmasPartidasV2` con
    `thingName` (String) de partición e `idPartida` (Number) de orden.
    Personalizar la tabla con capacidad On-demand. En **Indexes**, crear los
    tres GSI de [tabla-partidas.json](../../../../config/aws/tabla-partidas.json),
@@ -81,7 +81,7 @@ que contiene el catálogo de pistas que se va a usar en la demo.
    [configuración objetivo](../../../../config/aws/configuracion-lambda-almacenamiento.json).
    En **General configuration** fijar **256 MB** y conservar el timeout de
    P4 si sigue en 15 s. En **Environment variables** fijar
-   `TABLA_HISTORICO=CajaEnigmasHistorico`, `TABLA_PARTIDAS=CajaEnigmasPartidas`
+   `TABLA_HISTORICO=CajaEnigmasHistorico`, `TABLA_PARTIDAS=CajaEnigmasPartidasV2`
    y `DIAS_RETENCION_LECTURAS=30`. En **Code → Upload from → .zip file** subir
    `lambda-almacenamiento/dist/caja-enigmas-almacenamiento.zip`. Verificar
    runtime Python 3.12 y handler `lambda_function.lambda_handler`.
@@ -95,14 +95,14 @@ que contiene el catálogo de pistas que se va a usar en la demo.
    [Acción Lambda de AWS IoT](https://docs.aws.amazon.com/iot/latest/developerguide/lambda-rule-action.html).
 5. **Lambda → caja-enigmas-skill.** Cargar `lambda/paquete/caja-enigmas-skill-v3.zip`,
    comprobar Python 3.12 x86_64 y handler `lambda_function.lambda_handler`.
-   Añadir `TABLA_PARTIDAS` y conservar las variables de vinculación y el
+   Fijar `TABLA_PARTIDAS=CajaEnigmasPartidasV2` y conservar las variables de vinculación y el
    endpoint existentes. Verificar el disparador de Alexa con su Skill ID.
    Lucía compila el modelo es-US con los tres intents y sus slots de §7.
 
 Comprobaciones de solo lectura con el perfil del grupo después del cambio:
 
 ```powershell
-aws dynamodb describe-table --table-name CajaEnigmasPartidas --region us-east-1 --profile caja-enigmas
+aws dynamodb describe-table --table-name CajaEnigmasPartidasV2 --region us-east-1 --profile caja-enigmas
 aws iot get-topic-rule --rule-name CajaEnigmasLecturas --region us-east-1 --profile caja-enigmas
 aws iot get-topic-rule --rule-name CajaEnigmasEventos --region us-east-1 --profile caja-enigmas
 aws lambda get-function-configuration --function-name caja-enigmas-almacenamiento --region us-east-1 --profile caja-enigmas --query '{Memoria:MemorySize,Runtime:Runtime,Handler:Handler,Rol:Role,Estado:LastUpdateStatus}'
@@ -112,6 +112,24 @@ aws logs tail /aws/lambda/caja-enigmas-almacenamiento --since 30m --region us-ea
 
 Exportar las configuraciones aplicadas y evidencias reales tras revisar que
 no incluyan credenciales, códigos de vinculación o tokens.
+
+### Verificación de cuenta de origen
+
+Revisar la política basada en recursos de `caja-enigmas-almacenamiento`
+para el destino exacto de cada acción IoT. Las declaraciones para
+`CajaEnigmasLecturas` y `CajaEnigmasEventos` deben permitir
+`lambda:InvokeFunction` a `iot.amazonaws.com`. Cada una debe tener el ARN
+exacto de su regla en `AWS:SourceArn` y el ID de la cuenta propietaria
+de esa regla en `AWS:SourceAccount`.
+[Configuración objetivo](../../../../config/aws/permiso-invocacion-almacenamiento.json),
+[documentación de AWS IoT](https://docs.aws.amazon.com/iot/latest/developerguide/lambda-rule-action.html).
+
+En **Lambda → Configuration → Permissions → Resource-based policy**,
+verificar `StringEquals` con `AWS:SourceAccount` en las dos declaraciones
+de IoT y el ARN exacto de cada regla. En un reemplazo, crear las nuevas
+declaraciones con ambas condiciones y verificarlas antes de retirar las
+anteriores. La ejecución autorizada por CLI siguió ese orden.
+[Política aplicada y verificación](revision-v2-migracion.json).
 
 ## Pruebas de banco y de integración física
 
@@ -175,6 +193,147 @@ Una demora negativa indica que hace falta revisar la sincronización de relojes.
 
 ## Estado de la evidencia
 
+### Revisión AWS inicial del 9 de diciembre de 2026
+
+STS validó el perfil `caja-enigmas` en `us-east-1` tras habilitar la sesión.
+La comprobación anterior al inicio de sesión queda en el
+[diagnóstico local](revision-aws-cli-local.json).
+
+| Comprobación real | Resultado observado |
+|---|---|
+| DynamoDB | Tabla y tres GSI `ACTIVE`. Los índices, proyecciones y capacidad on-demand coinciden. La clave de orden `idPartida` es `S` (String) y el contrato exige `N` (Number). Una lectura con clave numérica devolvió `ValidationException` con «The provided key element does not match the schema». El escaneo completo de la tabla devolvió 0 ítems en esta revisión. |
+| Lambdas | Ambos `CodeSha256` coinciden con los ZIP locales. Las reglas apuntan a almacenamiento sin calificador y se revisaron ambas funciones en `$LATEST`. Runtime Python 3.12, handler y variables esperadas comprobados. Almacenamiento figura con `MemorySize = 128` en la configuración y los `REPORT`, frente a los 256 MB del objetivo. |
+| IAM | Las políticas activas y el simulador confirman `PutItem` de almacenamiento en ambas tablas, `DescribeTable` denegado y logs limitados al grupo propio. Alexa tiene `Query` en los GSI de voz, las acciones previstas para Shadow y vinculaciones, y logs acotados. El disparador tiene condición de Skill ID. |
+| Reglas de IoT | Ambas habilitadas, con SQL conforme y acción hacia `caja-enigmas-almacenamiento`. Las dos declaraciones tienen `AWS:SourceArn` exacto y carecen de `AWS:SourceAccount`. El ajuste está preparado en la sección de verificación de cuenta de origen. |
+| Regla de lecturas | Basic Ingest entregó a la regla una lectura sintética con forma de Shadow aceptado, sin modificar ningún Shadow. El histórico guardó `seq=4098587986`, distancia 24 cm, luz 31 % y TTL de 30 días. Falta comprobar la emisión del ESP32. |
+| Eventos | AWS IoT Data Plane aceptó 15 publicaciones en el tema de eventos de `caja-enigmas-99`. Antes de publicar se comprobó que la caja no estaba registrada y que su partición estaba vacía en ambas tablas. Se usaron IDs reservados, jugador sintético y QoS 1. |
+| Victoria, derrota y repetición | Los fines válidos llegaron al histórico. Dos publicaciones idénticas dejaron una fila con la hora del objeto. La republicación sin reloj conservó el mismo `seq` y dejó una segunda fila mediante `tsRegla`. CloudWatch registró `Fallo de resumen` y la partición de partidas quedó vacía. La función de score local produjo 563 y 160 al leer los datos del histórico exportado de AWS. Falta confirmar los puntajes y la unicidad en la tabla de resúmenes. |
+| Descarte e integridad | El fin con `tiempoRestanteS=181` no dejó ítem. CloudWatch registró el descarte por entero fuera de rango en la ventana de ese envío. Se encontraron 12 de 12 secuencias válidas de eventos, 0 faltantes y 13 filas por la republicación sin reloj. |
+
+Evidencias de [configuración y reglas](revision-aws-configuracion.json),
+[IAM y lecturas recientes](revision-aws-iam-y-lecturas.json),
+[publicaciones MQTT](revision-aws-publicaciones.json),
+[DynamoDB e integridad](revision-aws-dynamodb-sintetica.json),
+[CloudWatch](revision-aws-cloudwatch-sintetica.json) y
+[lectura por Basic Ingest](revision-aws-lectura-sintetica.json).
+
+#### Latencia sintética del histórico con 128 MB
+
+| Tramo | Muestras | Media | Máximo | Más de 5 s |
+|---|---:|---:|---:|---:|
+| Marca del cliente AWS CLI a `tsGuardado` | 10 | 2591,6 ms | 3148 ms | 0 |
+| `tsRegla` a `tsGuardado` | 10 | 108,3 ms | 122 ms | 0 |
+
+Las 10 muestras son eventos `desafio_superado`. El primer tramo incluye
+el arranque de AWS CLI y la red del cliente. `tsGuardado` se toma antes del
+`PutItem`. En el caso separado de la primera victoria, el tramo desde la
+regla fue 6764 ms y su `REPORT` registró `Init Duration = 97,72 ms`.
+La latencia del resumen, las mediciones de RNF-7 con la placa y la repetición
+con 256 MB siguen pendientes.
+
+### Migración autorizada a CajaEnigmasPartidasV2
+
+`CajaEnigmasPartidasV2` quedó `ACTIVE` con `thingName` String, `idPartida`
+Number, capacidad on-demand y los tres GSI de proyección `ALL` activos.
+`CajaEnigmasPartidas` se conserva. Los dos roles obtuvieron los accesos a
+V2 antes de cambiar `TABLA_PARTIDAS`. Tras verificar ambas Lambdas, se
+retiraron los permisos sobre la tabla anterior de esos roles. Las demás
+variables, runtime, arquitectura, timeout y código desplegado se
+conservaron. Almacenamiento quedó en **256 MB**. Ambos permisos nuevos de
+IoT con `AWS:SourceAccount` y `AWS:SourceArn` se verificaron antes de retirar
+los anteriores.
+[Esquema en AWS](revision-v2-tabla.json) · [Cambios aplicados](revision-v2-migracion.json) ·
+[Verificación final](revision-v2-cierre.json).
+
+| Prueba sintética en AWS | Resultado |
+|---|---|
+| Victoria y republicación exacta | `idPartida=4266457147` guardó **563**. El resumen leído antes del duplicado coincide con el leído al finalizar. |
+| Derrota | `idPartida=4266457148` guardó **160**. La caja de ensayo tiene exactamente un resumen por cada uno de los dos IDs. |
+| Republicación sin reloj | El resumen original se conservó. El histórico guardó una segunda fila con `seq=4266457147`, usando `tsRegla` como fecha. |
+| Evento inválido | `tiempoRestanteS=181` se descartó. No quedó un registro histórico ni un resumen del ID inválido. |
+| Integridad | 15 publicaciones de eventos aceptadas. **12 de 12** secuencias de eventos válidos, 0 faltantes y 13 filas del histórico por el caso sin reloj. |
+| Lecturas | Una publicación adicional por Basic Ingest entregó la lectura directamente a la regla. Se guardaron `seq=4266457160`, distancia 24 cm, luz 31 % y TTL de 30 días. |
+| CloudWatch | Dos inserciones y dos resúmenes ya existentes. Los 16 `REPORT` correlacionados muestran `Memory Size = 256`. |
+| GSI | P1 devolvió ambas partidas. P2 devolvió el récord de **563**. P3 devolvió **563** en normal y **160** en difícil, en orden descendente. |
+| Handlers de Alexa en AWS | Las dos invocaciones de solo lectura con identidad sintética sin vinculación ejecutaron `$LATEST`, devolvieron HTTP 200 sin `FunctionError` y ofrecieron vincular la caja. La respuesta audible del récord y ranking con una caja vinculada se verifica con el modelo de voz. |
+
+La serie usó IDs distintos del ensayo anterior y un jugador sintético en
+`caja-enigmas-99`. Los dos resúmenes permanecen en la tabla y pueden
+aparecer en el ranking global de su dificultad.
+[Publicaciones](revision-v2-publicaciones.json) ·
+[DynamoDB y GSI](revision-v2-resultados.json) · [CloudWatch](revision-v2-cloudwatch.json) ·
+[Alexa](revision-v2-alexa.json).
+
+#### Partidas sintéticas durante la demo
+
+| Tabla | Caja | ID numérico | Jugador sintético | Dificultad | Score |
+|---|---|---:|---|---|---:|
+| `CajaEnigmasPartidasV2` | `caja-enigmas-99` | 4266457147 | `pruebavrjqeudxd` | `normal` | 563 |
+| `CajaEnigmasPartidasV2` | `caja-enigmas-99` | 4266457148 | `pruebavrjqeudxd` | `dificil` | 160 |
+
+Para ver partidas reales en el panel, seleccionar la caja física
+`caja-enigmas-01`. En un reporte global, excluir `caja-enigmas-99`
+antes de calcular los puestos. Si el reporte lee el índice por dificultad
+y score, continuar paginando hasta reunir los puestos reales que se
+mostrarán, o hasta agotar el índice. Quitar las filas de prueba solo de
+la primera página podría dejar posiciones vacías.
+
+El ranking de Alexa consulta todas las cajas. Mientras los resúmenes de
+prueba sigan entre sus primeros puestos, presentar `pruebavrjqeudxd` como
+jugador de ensayo. Si el grupo autoriza retirar esos registros después,
+abrir **DynamoDB → Explore table items → CajaEnigmasPartidasV2** en
+`us-east-1`. Consultar la partición `caja-enigmas-99` y comprobar por clave
+ambos IDs, jugador, dificultad y score antes de eliminar exclusivamente
+las dos filas de la tabla base. Confirmar luego que ya no estén en la tabla
+y volver a consultar los GSI tras su propagación. Conservar los JSON
+exportados y los eventos del histórico como evidencia. El ensayo anterior
+de 128 MB dejó eventos en el histórico y ningún resumen para el ranking.
+[Filas verificadas](revision-v2-resultados.json).
+
+#### Comparación sintética de latencia
+
+Cada serie contiene 10 eventos `desafio_superado`. Las columnas muestran
+media y máximo hasta `tsGuardado`, que se toma antes del `PutItem`.
+
+| Tramo | 128 MB | 256 MB |
+|---|---:|---:|
+| Marca del cliente AWS CLI a `tsGuardado` | 2591,6 / 3148 ms | 1376,6 / 1515 ms |
+| `tsRegla` a `tsGuardado` | 108,3 / 122 ms | 124,3 / 174 ms |
+
+La media del tramo que incluye cliente y red bajó 1215 ms. La media del
+tramo en AWS subió 16 ms. Las series se ejecutaron en momentos distintos,
+por lo que la diferencia observada carece de una atribución aislada a
+la memoria. Ninguna de las 20 muestras de desafío superó 5 s.
+
+Se observó un arranque en frío separado en la primera victoria de cada
+ensayo. Con 128 MB, `Init Duration` fue 97,72 ms y el tramo regla a
+`tsGuardado` fue 6764 ms. Con 256 MB fueron 76,69 ms y 3421 ms,
+respectivamente. `Init Duration` registra solo la inicialización de
+Lambda. Pendientes la latencia desde el ESP32 y la prueba física de RNF-7.
+[Comparación y muestras](revision-v2-resultados.json).
+
+#### Integración pendiente con el equipo
+
+- **Lucía** debe usar `TABLA_PARTIDAS=CajaEnigmasPartidasV2` para los
+  reportes y ajustar `dynamodb:Query` al ARN de la nueva tabla y a sus tres
+  GSI según el patrón que consuma. `caja-enigmas-reportes` devolvió
+  `ResourceNotFoundException` al consultar ese nombre exacto en
+  `us-east-1`. Los índices mantienen nombre, claves y proyecciones.
+  Coordinar la actualización de sus referencias al nombre anterior en
+  `pf-04-lucia-reportes-informe.md` y del modelo de voz es-US.
+- **Adrián y el equipo** deben actualizar en su integración las
+  referencias del plan general y del plan de firmware a la tabla nueva.
+  El firmware conserva tópicos, eventos y campos. Quedan placa, pruebas
+  físicas de integridad, latencia, WiFi y reconexión y voz con una caja
+  vinculada.
+- Los dos ZIP comparados siguen desplegados. El valor de respaldo de
+  `TABLA_PARTIDAS` en el código fuente se actualizó para futuros paquetes.
+  En AWS, el valor efectivo viene de la variable de entorno ya aplicada.
+  La regresión local posterior pasó 168 pruebas de Alexa, 36 de almacenamiento
+  y 20 de vigilancia.
+
+### Verificaciones locales del código
+
 | Verificación local | Resultado |
 |---|---|
 | Skill con unittest y ASK SDK, incluida la prueba del recorrido de un fin | 168 aprobadas |
@@ -203,5 +362,5 @@ distancia en el Edge y los handlers de voz. RF19 tiene las políticas y la
 corrección del artículo preparadas. Para certificar RF17 se necesitan los
 reportes de Lucía con datos reales. Integridad, latencia, reconexión,
 exactitud y estabilidad en la caja se declaran **No verificado** hasta
-incorporar las evidencias de AWS y ESP32. Las muestras de los ejemplos son
-datos sintéticos de prueba.
+incorporar las evidencias físicas del ESP32. Las pruebas AWS de esta
+sección usaron mensajes sintéticos.

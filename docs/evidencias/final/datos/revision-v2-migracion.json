@@ -1,0 +1,198 @@
+{
+  "inicioUtc": "2026-12-09T23:19:11.236Z",
+  "region": "us-east-1",
+  "tabla": "CajaEnigmasPartidasV2",
+  "IAM": {
+    "caja-enigmas-almacenamiento": {
+      "rol": "caja-enigmas-almacenamiento-role-l861lr23",
+      "politica": "CajaEnigmasHistoricoEscritura",
+      "permisoPrevioAlCambio": {
+        "arn:aws:dynamodb:us-east-1:<CUENTA_DEL_GRUPO>:table/CajaEnigmasPartidasV2": "allowed"
+      },
+      "politicaFinal": {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Effect": "Allow",
+            "Action": "dynamodb:PutItem",
+            "Resource": [
+              "arn:aws:dynamodb:us-east-1:<CUENTA_DEL_GRUPO>:table/CajaEnigmasHistorico",
+              "arn:aws:dynamodb:us-east-1:<CUENTA_DEL_GRUPO>:table/CajaEnigmasPartidasV2"
+            ]
+          }
+        ]
+      },
+      "permisosFinales": {
+        "arn:aws:dynamodb:us-east-1:<CUENTA_DEL_GRUPO>:table/CajaEnigmasPartidas": "implicitDeny",
+        "arn:aws:dynamodb:us-east-1:<CUENTA_DEL_GRUPO>:table/CajaEnigmasPartidasV2": "allowed"
+      }
+    },
+    "caja-enigmas-skill": {
+      "rol": "caja-enigmas-lambda-rol",
+      "politica": "caja-enigmas-permisos",
+      "permisoPrevioAlCambio": {
+        "arn:aws:dynamodb:us-east-1:<CUENTA_DEL_GRUPO>:table/CajaEnigmasPartidasV2/index/partidas-por-jugador-fecha": "allowed",
+        "arn:aws:dynamodb:us-east-1:<CUENTA_DEL_GRUPO>:table/CajaEnigmasPartidasV2/index/partidas-por-dificultad-score": "allowed"
+      },
+      "politicaFinal": {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Sid": "ConsultarPartidas",
+            "Effect": "Allow",
+            "Action": "dynamodb:Query",
+            "Resource": [
+              "arn:aws:dynamodb:us-east-1:<CUENTA_DEL_GRUPO>:table/CajaEnigmasPartidasV2/index/partidas-por-jugador-fecha",
+              "arn:aws:dynamodb:us-east-1:<CUENTA_DEL_GRUPO>:table/CajaEnigmasPartidasV2/index/partidas-por-dificultad-score"
+            ]
+          },
+          {
+            "Sid": "CrearGrupoLogsSkill",
+            "Effect": "Allow",
+            "Action": "logs:CreateLogGroup",
+            "Resource": "arn:aws:logs:us-east-1:<CUENTA_DEL_GRUPO>:log-group:/aws/lambda/caja-enigmas-skill"
+          },
+          {
+            "Sid": "EscribirLogsSkill",
+            "Effect": "Allow",
+            "Action": [
+              "logs:CreateLogStream",
+              "logs:PutLogEvents"
+            ],
+            "Resource": "arn:aws:logs:us-east-1:<CUENTA_DEL_GRUPO>:log-group:/aws/lambda/caja-enigmas-skill:*"
+          },
+          {
+            "Sid": "AccesoShadow",
+            "Effect": "Allow",
+            "Action": [
+              "iot:GetThingShadow",
+              "iot:UpdateThingShadow",
+              "iot:DescribeThing"
+            ],
+            "Resource": "arn:aws:iot:us-east-1:<CUENTA_DEL_GRUPO>:thing/caja-enigmas-*"
+          },
+          {
+            "Sid": "AccesoDynamoDB",
+            "Effect": "Allow",
+            "Action": [
+              "dynamodb:GetItem",
+              "dynamodb:PutItem",
+              "dynamodb:DeleteItem"
+            ],
+            "Resource": "arn:aws:dynamodb:us-east-1:<CUENTA_DEL_GRUPO>:table/CajaEnigmasVinculaciones"
+          },
+          {
+            "Sid": "PublicarEventosPistas",
+            "Effect": "Allow",
+            "Action": "iot:Publish",
+            "Resource": "arn:aws:iot:us-east-1:<CUENTA_DEL_GRUPO>:topic/caja-enigmas/caja-enigmas-*/eventos"
+          }
+        ]
+      },
+      "permisosFinales": {
+        "arn:aws:dynamodb:us-east-1:<CUENTA_DEL_GRUPO>:table/CajaEnigmasPartidas/index/partidas-por-jugador-fecha": "implicitDeny",
+        "arn:aws:dynamodb:us-east-1:<CUENTA_DEL_GRUPO>:table/CajaEnigmasPartidas/index/partidas-por-dificultad-score": "implicitDeny",
+        "arn:aws:dynamodb:us-east-1:<CUENTA_DEL_GRUPO>:table/CajaEnigmasPartidasV2/index/partidas-por-jugador-fecha": "allowed",
+        "arn:aws:dynamodb:us-east-1:<CUENTA_DEL_GRUPO>:table/CajaEnigmasPartidasV2/index/partidas-por-dificultad-score": "allowed"
+      }
+    }
+  },
+  "Lambda": {
+    "caja-enigmas-almacenamiento": {
+      "estado": "Active",
+      "actualizacion": "Successful",
+      "memoriaAntesMb": 128,
+      "memoriaDespuesMb": 256,
+      "tablaAntes": "CajaEnigmasPartidas",
+      "tablaDespues": "CajaEnigmasPartidasV2",
+      "otrasVariablesIguales": true,
+      "clavesVariables": [
+        "DIAS_RETENCION_LECTURAS",
+        "TABLA_HISTORICO",
+        "TABLA_PARTIDAS"
+      ],
+      "otrasConfiguracionesIguales": true,
+      "runtime": "python3.12",
+      "timeoutS": 15,
+      "arquitecturas": [
+        "x86_64"
+      ],
+      "role": "arn:aws:iam::<CUENTA_DEL_GRUPO>:role/service-role/caja-enigmas-almacenamiento-role-l861lr23",
+      "handler": "lambda_function.lambda_handler",
+      "codeSha256": "e2DtxxIrtrsqyr+Lf1bxWwHM9oWWNaDR3tAYu+RA32c="
+    },
+    "caja-enigmas-skill": {
+      "estado": "Active",
+      "actualizacion": "Successful",
+      "memoriaAntesMb": 128,
+      "memoriaDespuesMb": 128,
+      "tablaAntes": "CajaEnigmasPartidas",
+      "tablaDespues": "CajaEnigmasPartidasV2",
+      "otrasVariablesIguales": true,
+      "clavesVariables": [
+        "IOT_ENDPOINT",
+        "PREFIJO_THING",
+        "TABLA_PARTIDAS",
+        "TABLA_VINCULACIONES"
+      ],
+      "otrasConfiguracionesIguales": true,
+      "runtime": "python3.12",
+      "timeoutS": 10,
+      "arquitecturas": [
+        "x86_64"
+      ],
+      "role": "arn:aws:iam::<CUENTA_DEL_GRUPO>:role/caja-enigmas-lambda-rol",
+      "handler": "lambda_function.lambda_handler",
+      "codeSha256": "vs+soV31/hRNU1YS0yb1bDdTbZSAcMXMqFdNxc91pqg="
+    }
+  },
+  "permisosIoT": {
+    "nuevosVerificadosAntesDeRetirarUtc": "2026-12-09T23:19:59.734Z",
+    "retirados": [
+      "CajaEnigmasLecturas",
+      "CajaEnigmasEventos"
+    ],
+    "finales": [
+      {
+        "Sid": "CajaEnigmasLecturasCuentaOrigen",
+        "Effect": "Allow",
+        "Principal": {
+          "Service": "iot.amazonaws.com"
+        },
+        "Action": "lambda:InvokeFunction",
+        "Resource": "arn:aws:lambda:us-east-1:<CUENTA_DEL_GRUPO>:function:caja-enigmas-almacenamiento",
+        "Condition": {
+          "StringEquals": {
+            "AWS:SourceAccount": "<CUENTA_DEL_GRUPO>"
+          },
+          "ArnLike": {
+            "AWS:SourceArn": "arn:aws:iot:us-east-1:<CUENTA_DEL_GRUPO>:rule/CajaEnigmasLecturas"
+          }
+        }
+      },
+      {
+        "Sid": "CajaEnigmasEventosCuentaOrigen",
+        "Effect": "Allow",
+        "Principal": {
+          "Service": "iot.amazonaws.com"
+        },
+        "Action": "lambda:InvokeFunction",
+        "Resource": "arn:aws:lambda:us-east-1:<CUENTA_DEL_GRUPO>:function:caja-enigmas-almacenamiento",
+        "Condition": {
+          "StringEquals": {
+            "AWS:SourceAccount": "<CUENTA_DEL_GRUPO>"
+          },
+          "ArnLike": {
+            "AWS:SourceArn": "arn:aws:iot:us-east-1:<CUENTA_DEL_GRUPO>:rule/CajaEnigmasEventos"
+          }
+        }
+      }
+    ]
+  },
+  "reportes": {
+    "error": "ResourceNotFoundException",
+    "operacion": "lambda get-function-configuration",
+    "codigoSalida": 254
+  },
+  "finUtc": "2026-12-09T23:20:07.562Z"
+}

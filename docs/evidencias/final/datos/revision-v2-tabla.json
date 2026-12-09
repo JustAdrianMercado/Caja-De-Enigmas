@@ -1,0 +1,199 @@
+{
+  "inicioUtc": "2026-12-09T23:16:55.415Z",
+  "verificacionUtc": "2026-12-09T23:17:24.423Z",
+  "region": "us-east-1",
+  "creadaEnEstaEjecucion": true,
+  "esquemaExacto": true,
+  "anteriorConservada": {
+    "TableName": "CajaEnigmasPartidas",
+    "TableStatus": "ACTIVE",
+    "TableArn": "arn:aws:dynamodb:us-east-1:<CUENTA_DEL_GRUPO>:table/CajaEnigmasPartidas",
+    "KeySchema": [
+      {
+        "AttributeName": "thingName",
+        "KeyType": "HASH"
+      },
+      {
+        "AttributeName": "idPartida",
+        "KeyType": "RANGE"
+      }
+    ],
+    "AttributeDefinitions": [
+      {
+        "AttributeName": "dificultad",
+        "AttributeType": "S"
+      },
+      {
+        "AttributeName": "idPartida",
+        "AttributeType": "S"
+      },
+      {
+        "AttributeName": "jugador",
+        "AttributeType": "S"
+      },
+      {
+        "AttributeName": "score",
+        "AttributeType": "N"
+      },
+      {
+        "AttributeName": "thingName",
+        "AttributeType": "S"
+      },
+      {
+        "AttributeName": "tsFin",
+        "AttributeType": "S"
+      }
+    ],
+    "BillingMode": "PAY_PER_REQUEST",
+    "ItemCount": 0,
+    "GlobalSecondaryIndexes": [
+      {
+        "IndexName": "partidas-por-dificultad-score",
+        "IndexStatus": "ACTIVE",
+        "KeySchema": [
+          {
+            "AttributeName": "dificultad",
+            "KeyType": "HASH"
+          },
+          {
+            "AttributeName": "score",
+            "KeyType": "RANGE"
+          }
+        ],
+        "Projection": {
+          "ProjectionType": "ALL"
+        }
+      },
+      {
+        "IndexName": "partidas-por-jugador-fecha",
+        "IndexStatus": "ACTIVE",
+        "KeySchema": [
+          {
+            "AttributeName": "jugador",
+            "KeyType": "HASH"
+          },
+          {
+            "AttributeName": "tsFin",
+            "KeyType": "RANGE"
+          }
+        ],
+        "Projection": {
+          "ProjectionType": "ALL"
+        }
+      },
+      {
+        "IndexName": "partidas-por-caja-fecha",
+        "IndexStatus": "ACTIVE",
+        "KeySchema": [
+          {
+            "AttributeName": "thingName",
+            "KeyType": "HASH"
+          },
+          {
+            "AttributeName": "tsFin",
+            "KeyType": "RANGE"
+          }
+        ],
+        "Projection": {
+          "ProjectionType": "ALL"
+        }
+      }
+    ]
+  },
+  "reemplazo": {
+    "TableName": "CajaEnigmasPartidasV2",
+    "TableStatus": "ACTIVE",
+    "TableArn": "arn:aws:dynamodb:us-east-1:<CUENTA_DEL_GRUPO>:table/CajaEnigmasPartidasV2",
+    "KeySchema": [
+      {
+        "AttributeName": "thingName",
+        "KeyType": "HASH"
+      },
+      {
+        "AttributeName": "idPartida",
+        "KeyType": "RANGE"
+      }
+    ],
+    "AttributeDefinitions": [
+      {
+        "AttributeName": "dificultad",
+        "AttributeType": "S"
+      },
+      {
+        "AttributeName": "idPartida",
+        "AttributeType": "N"
+      },
+      {
+        "AttributeName": "jugador",
+        "AttributeType": "S"
+      },
+      {
+        "AttributeName": "score",
+        "AttributeType": "N"
+      },
+      {
+        "AttributeName": "thingName",
+        "AttributeType": "S"
+      },
+      {
+        "AttributeName": "tsFin",
+        "AttributeType": "S"
+      }
+    ],
+    "BillingMode": "PAY_PER_REQUEST",
+    "ItemCount": 0,
+    "GlobalSecondaryIndexes": [
+      {
+        "IndexName": "partidas-por-dificultad-score",
+        "IndexStatus": "ACTIVE",
+        "KeySchema": [
+          {
+            "AttributeName": "dificultad",
+            "KeyType": "HASH"
+          },
+          {
+            "AttributeName": "score",
+            "KeyType": "RANGE"
+          }
+        ],
+        "Projection": {
+          "ProjectionType": "ALL"
+        }
+      },
+      {
+        "IndexName": "partidas-por-jugador-fecha",
+        "IndexStatus": "ACTIVE",
+        "KeySchema": [
+          {
+            "AttributeName": "jugador",
+            "KeyType": "HASH"
+          },
+          {
+            "AttributeName": "tsFin",
+            "KeyType": "RANGE"
+          }
+        ],
+        "Projection": {
+          "ProjectionType": "ALL"
+        }
+      },
+      {
+        "IndexName": "partidas-por-caja-fecha",
+        "IndexStatus": "ACTIVE",
+        "KeySchema": [
+          {
+            "AttributeName": "thingName",
+            "KeyType": "HASH"
+          },
+          {
+            "AttributeName": "tsFin",
+            "KeyType": "RANGE"
+          }
+        ],
+        "Projection": {
+          "ProjectionType": "ALL"
+        }
+      }
+    ]
+  }
+}
