@@ -100,31 +100,41 @@ Para eso revisás el PR de la partida v3 de Adrián y hacés las pruebas sin con
 Llenar al cerrar cada iteración, con lo que **de verdad** quedó hecho. Si un campo no aplica, "—". Qué va en cada campo: [pf-00-resumen.md](pf-00-resumen.md#registro-de-lo-aplicado-en-cada-iteración).
 
 ### Iteración 0 — lun 7
-- **Qué quedó funcionando:**
-- **Archivos, commits y PR:**
-- **Decisiones y por qué:**
-- **Configuración hecha:**
-- **Pruebas y valores medidos:**
-- **Evidencias:**
-- **Cambios al contrato o al plan:**
-- **Problemas y pendientes:**
+- **Qué quedó funcionando:** contrato v3 revisado y esquema de `CajaEnigmasPartidas` definido para P1–P4.
+- **Archivos, commits y PR:** `docs/contratos.md` §5.3 y `config/aws/tabla-partidas.json` en `68cd850`. PR pendiente.
+- **Decisiones y por qué:** clave de tabla por caja e ID para la condición de unicidad. Índices por caja/fecha, jugador/fecha y dificultad/score para consultas `Query`.
+- **Configuración hecha:** definición local on-demand con tres GSI.
+- **Pruebas y valores medidos:** revisión de las consultas contra el esquema y lectura local de la definición JSON.
+- **Evidencias:** [flujo y despliegue](../evidencias/final/datos/README.md).
+- **Cambios al contrato o al plan:** §5.3 agrega GSI y precisa el origen UTC de `tsFin`, según la asignación de Mateo.
+- **Problemas y pendientes:** crear la tabla en consola y confirmar el esquema con Lucía para sus reportes.
 
 ### Iteración 1 — mar 8
-- **Qué quedó funcionando:**
-- **Archivos, commits y PR:**
-- **Decisiones y por qué:**
-- **Configuración hecha:**
-- **Pruebas y valores medidos:**
-- **Evidencias:**
-- **Cambios al contrato o al plan:**
-- **Problemas y pendientes:**
+- **Qué quedó funcionando:** distancia v2 con guía LED, objetivos, mediana, estabilidad y métricas (RF13 Edge). La ingesta conserva `seq`, valida eventos v3 y guarda histórico y resumen con score (RF10–RF13 Nube). Alexa permite elegir jugador, consultar récord y ranking, y escuchar el tiempo restante. Se corrigió «El umbral de luz» (RF14 y RF19).
+- **Archivos, commits y PR:** código de almacenamiento, score y políticas en `68cd850`. Manejadores de Alexa, repositorio de consulta y pruebas en `0a9834f`. `DesafioDistancia.*` y banco de distancia en `b23340b`. PR pendiente.
+- **Decisiones y por qué:** pérdida de estabilidad es métrica y los errores del juego quedan en cero. Una victoria puntúa con el redondeo del contrato. El resumen se inserta por condición de clave y en un reintento se intentan ambos destinos. Se conserva la compatibilidad con los mensajes P4.
+- **Configuración hecha:** plantillas locales de tabla, regla, permisos y 256 MB. Los dos ZIP se construyeron y verificaron en local.
+- **Pruebas y valores medidos:** 224 pruebas Python, 124 pruebas PlatformIO nativas y 8 casos de distancia con ecos simulados. El score del ejemplo quedó en 563. Compilan el firmware integrado y el banco Serial. La compilación `caja` usó 21,2 % de RAM y 82,0 % de flash.
+- **Evidencias:** [procedimientos, resultados locales y defensa](../evidencias/final/datos/README.md).
+- **Cambios al contrato o al plan:** el banco propio `distancia_v2` queda bajo `firmware/pruebas/distancia/`; el entorno de diagnóstico P4 sigue disponible. El modelo de Alexa pertenece a Lucía.
+- **Problemas y pendientes:** la skill admitía solo parámetros reportados de P4, ya admite v3. Pendientes la prueba Serial física, los cambios desde consola AWS y el modelo de Lucía.
 
 ### Iteración 2 — mié 9
-- **Qué quedó funcionando:**
-- **Archivos, commits y PR:**
-- **Decisiones y por qué:**
-- **Configuración hecha:**
-- **Pruebas y valores medidos:**
-- **Evidencias:**
-- **Cambios al contrato o al plan:**
-- **Problemas y pendientes:**
+- **Qué quedó funcionando:** prueba local de la regla de eventos con una entrada v3, histórico y resumen simulados y respuestas del SDK de Alexa. Comparador de integridad por `seq` y latencia con comprobación sintética.
+- **Archivos, commits y PR:** `lambda/tests/test_flujo_partida_v3.py`, `lambda-almacenamiento/ejemplos/partida-v3.json` y `docs/evidencias/final/datos/`. PR pendiente.
+- **Decisiones y por qué:** se separan mediciones en línea y eventos encolados. Los mensajes sin hora de objeto solo sirven para la latencia desde la regla. El histórico conserva la clave P4, por lo que el comparador detecta eventuales duplicados con diferente `tsRegla`.
+- **Configuración hecha:** —.
+- **Pruebas y valores medidos:** comprobación sintética de faltantes, duplicados, registros sin correspondencia y latencia. Exactitud física, reconexión ×10, latencia ×10, integridad física y paso por AWS **No verificado**.
+- **Evidencias:** [guía de la sesión, consultas y comparador](../evidencias/final/datos/README.md).
+- **Cambios al contrato o al plan:** —.
+- **Problemas y pendientes:** Adrián integra y prueba la placa y la reconexión. Santiago aporta montaje y mediciones del HC-SR04. Lucía compila el modelo v3 y consume los índices. Mateo aplica la configuración en consola y registra las mediciones con el grupo.
+
+### Iteración 3 — jue 10
+- **Qué quedó funcionando:** material de informe y defensa sobre arquitectura, modelo de datos, reglas, permisos, score, firmware y voz.
+- **Archivos, commits y PR:** [anexo de datos](../evidencias/final/datos/README.md) y registro de este plan. PR pendiente.
+- **Decisiones y por qué:** el anexo aporta el texto para incorporar a `INFORME_FINAL.md` cuando Lucía cree el esqueleto.
+- **Configuración hecha:** —.
+- **Pruebas y valores medidos:** resultados locales documentados en el anexo. Mediciones reales pendientes.
+- **Evidencias:** [anexo de datos e integración](../evidencias/final/datos/README.md).
+- **Cambios al contrato o al plan:** —.
+- **Problemas y pendientes:** integrar los aportes al informe compartido, adjuntar exportaciones reales y ensayar la demo.

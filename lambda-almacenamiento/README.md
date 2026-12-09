@@ -1,6 +1,6 @@
-# Almacenamiento: iteración 1 local
+# Almacenamiento de lecturas, eventos y partidas
 
-Responsable: Mateo. Contrato: [v2](../docs/contratos.md), §§2, 3.2, 5.2 y 6.
+Responsable: Mateo. Contrato: [v3](../docs/contratos.md), §§2, 3.2, 5, 6 y 9.4.
 Runtime: Python 3.12; handler: `lambda_function.lambda_handler`.
 
 ## Archivos y flujo
@@ -8,15 +8,17 @@ Runtime: Python 3.12; handler: `lambda_function.lambda_handler`.
 - `validacion.py`: reconoce las dos salidas de IoT Rules, valida tipos,
   rangos, fechas y campos obligatorios específicos de cada evento.
 - `enriquecimiento.py`: construye el ítem con los campos permitidos.
+- `puntuacion.py`: aplica la fórmula pura de score y `ROUND_HALF_UP`.
 - `servicios/repositorio_historico.py`: recibe un objeto con interfaz
   `DynamoDB.Table.put_item(Item=...)`; no usa `DescribeTable`.
+- `servicios/repositorio_partidas.py`: conserva el primer resumen por caja e ID.
 - `lambda_function.py`: compone y procesa; `procesar_mensaje` permite inyectar
   repositorio y reloj sin crear clientes AWS.
 - `tests/test_recepcion.py`: usa tabla, repositorio y reloj falsos.
 - `preparar_paquete.py`: crea el ZIP con una lista explícita de fuentes.
 
-El módulo se importa sin boto3 ni búsqueda de credenciales. Solo al procesar
-un mensaje válido sin repositorio inyectado se inicializa boto3 en us-east-1.
+La importación no crea clientes ni consulta credenciales. Los repositorios de
+producción se inicializan bajo demanda en `us-east-1`.
 No invocar el handler de producción localmente con un mensaje válido salvo
 que se sustituya la fábrica del repositorio, como hacen las pruebas.
 
@@ -32,7 +34,7 @@ luz (0–100 %) o ambas. Si un sensor está presente con valor inválido se
 rechaza el mensaje completo. Cada lectura válida provoca un PutItem aunque
 sus valores no cambien.
 
-Eventos: `tipoMensaje = evento`, manteniendo el nombre del evento en `tipo`.
+Eventos de P4: `tipoMensaje = evento`, con el nombre del evento en `tipo`.
 
 | Evento | Campos obligatorios |
 |---|---|
@@ -49,6 +51,14 @@ se validan también; no se exige `idPartida` a pista ni cerradura.
 Los campos desconocidos se omiten, incluidos datos privados y atributos que
 intenten reemplazar claves o metadatos calculados por la Lambda.
 `tsObjeto`, si viene, debe ser una fecha real UTC con tres decimales y Z.
+
+En v3, `seq` debe estar entre 1 y 4 294 967 295. Su presencia o la de otro
+campo exclusivo de v3 activa los campos obligatorios de partida de §3.2.
+`orden` es una permutación de los tres desafíos. `metricas` acepta las claves
+del desafío con sus valores enteros y admite el objeto vacío de los juegos P4.
+En una derrota, la etapa es la siguiente a los desafíos completados y una
+derrota por tiempo reporta cero segundos restantes. Las lecturas y
+cerraduras P4 pueden llegar sin contador. La skill publica las pistas sin él.
 
 ## Ítems, tiempos y TTL
 
@@ -68,13 +78,21 @@ No se inventa `tsObjeto` ni se calcula una latencia objeto–guardado cuando
 falta. Para esas muestras solo es posible estudiar regla–guardado. Comparar
 objeto–guardado requiere además considerar la sincronización del reloj NTP.
 
-**Riesgo de colisión conservado:** misma caja, fecha con ms y mismo tipo de
-lectura o evento producen la misma PK/SK. PutItem reemplaza el ítem anterior,
-incluso en reintentos. Las pruebas demuestran esa pérdida potencial y que
-los eventos de distinto tipo no colisionan. No se añaden UUID, sufijos ni
-condiciones nuevas: una solución necesita acuerdo del equipo y contrato
-actualizado. Enviar lecturas iguales con fechas distintas sí crea ítems
-distintos. Ver [semántica de PutItem](https://docs.aws.amazon.com/boto3/latest/reference/services/dynamodb/table/put_item.html).
+La misma caja, fecha y tipo producen la misma clave histórica. En v3 se
+conserva el primer ítem de esa clave con un `PutItem` condicional y se
+registra la coincidencia. P4 conserva su escritura anterior. Al republicar
+sin `tsObjeto` puede cambiar `tsRegla` y quedar más de una fila histórica
+con el mismo `seq`. Dos mensajes distintos con igual clave histórica también
+pueden colisionar. El cruce por `seq` muestra ambos casos sin alterar el esquema
+histórico. [Escrituras condicionales de DynamoDB](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Expressions.ConditionExpressions.html).
+
+Cada fin v3 escribe además un resumen en `CajaEnigmasPartidas` por
+`thingName` e `idPartida`. El fin es autosuficiente y puede llegar antes
+del inicio. `seq` se conserva sin usarlo como marca de avance, porque
+las invocaciones pueden llegar fuera de orden. Si falla el resumen tras
+persistir el histórico, el reintento intenta ambas operaciones de nuevo.
+Una repetición, incluso con otro `tsRegla`, conserva un solo resumen.
+Los fines P4 siguen almacenándose en el histórico.
 
 ## Respuestas y logging seguro
 
@@ -83,8 +101,9 @@ distintos. Ver [semántica de PutItem](https://docs.aws.amazon.com/boto3/latest/
 `recibido` indica si la entrada era un objeto JSON. No hay escrituras para
 inválidos. Un fallo de persistencia lanza una excepción de texto fijo y no
 confirma éxito; permite que la invocación falle y AWS gestione sus reintentos.
-Una escritura fallida o con respuesta perdida no permite asegurar que no
-exista ya un ítem; los reintentos pueden reemplazarlo con la clave actual.
+Para un fin v3, el éxito incluye el resumen insertado o ya existente.
+CloudWatch recibe el tipo de operación, la caja y, cuando están disponibles,
+el ID de partida y la secuencia.
 
 Solo se registran identidad y tipos validados, recepción y persistencia.
 Los descartes contienen motivos controlados. No se vuelca payload, contexto,
@@ -115,6 +134,9 @@ Referencia: [paquetes Python Lambda](https://docs.aws.amazon.com/lambda/latest/d
 
 Las verificaciones locales del ZIP no acreditan una ejecución en AWS.
 
+El procedimiento del Proyecto Final está en
+[despliegue y mediciones](../docs/evidencias/final/datos/README.md).
+
 ## Ejemplos MQTT y SQL del contrato
 
 `ejemplos/mensajes.json` conserva seis eventos y dos lecturas, incluida solo
@@ -131,6 +153,7 @@ SQL versión **2016-03-23**, prevalece sobre el fragmento antiguo del plan:
 -- CajaEnigmasLecturas
 SELECT state.reported.distanciaCm AS distanciaCm,
        state.reported.luzPorcentaje AS luzPorcentaje,
+       state.reported.seq AS seq,
        'lectura' AS tipo, topic(3) AS thingName, timestamp() AS tsRegla
 FROM '$aws/things/+/shadow/update/accepted'
 WHERE NOT isUndefined(state.reported.distanciaCm)
@@ -141,27 +164,6 @@ SELECT *, 'evento' AS tipoMensaje, topic(2) AS thingName, timestamp() AS tsRegla
 FROM 'caja-enigmas/+/eventos'
 ```
 
-## Pendiente manual en AWS
-
-La infraestructura y la recepción mínima de iteración 0 fueron reportadas por
-Mateo; este trabajo local no las vuelve a verificar ni despliega iteración 1.
-
-1. Obtener las exportaciones JSON reales de tabla, reglas y rol pendientes.
-   Contrastar SQL, permisos de invocación por regla y esquema del contrato.
-2. Revisar manualmente el rol: logs y `dynamodb:PutItem` exclusivamente sobre
-   `CajaEnigmasHistorico`. El permiso `DescribeTable` reportado no es usado
-   por este código; justificarlo o ajustarlo manualmente.
-3. Cargar el ZIP manualmente en `caja-enigmas-almacenamiento`, Python 3.12,
-   handler `lambda_function.lambda_handler`, en us-east-1.
-4. Configurar `TABLA_HISTORICO=CajaEnigmasHistorico` y
-   `DIAS_RETENCION_LECTURAS=30` (entero positivo); mantener logs INFO.
-5. Publicar válidos de cada tipo y lecturas de cada sensor; comprobar ítems,
-   tipos, timestamps y TTL solo en lecturas. Coordinar los reportes ficticios
-   de Shadow con Adrián para no interferir con la caja.
-6. Publicar inválidos identificables y comprobar motivo de descarte y ausencia
-   de escrituras; recopilar evidencias reales. Las pruebas unitarias no
-   prueban permisos efectivos ni el recorrido IoT–Lambda–DynamoDB.
-7. Registrar resultados y enlaces a evidencias en el plan de Mateo cuando
-   corresponda. Medir integridad y latencia es trabajo de iteración 3.
-
-No se han hecho despliegues ni cambios a recursos, Alexa, firmware o vigilancia.
+El mensaje de [fin v3](ejemplos/partida-v3.json) es el que usa la prueba local
+de integración con la skill. La comprobación en consola y las mediciones del
+Proyecto Final están en el [procedimiento de evidencias](../docs/evidencias/final/datos/README.md).
