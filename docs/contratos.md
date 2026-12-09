@@ -525,7 +525,7 @@ Implementado en `ConexionWifi` (Adrián) con la biblioteca `tzapu/WiFiManager` e
 
 | Elemento | Valor |
 |---|---|
-| Credenciales | Las guarda el ESP32 en su NVS (configuración WiFi del sistema) al configurarlas en el portal. **Ya no están en el código** ni en `ConfiguracionWifi.h`, que se elimina. |
+| Credenciales | Las guarda el ESP32 en su NVS (configuración WiFi del sistema) al configurarlas en el portal. **Ya no están en el código:** el firmware no incluye `ConfiguracionWifi.h`. La plantilla `ConfiguracionWifi.ejemplo.h` se conserva marcada como obsoleta, solo porque los informes entregados de la P3 y la P4 la enlazan. |
 | Punto de acceso del portal | Nombre igual al del Thing (`caja-enigmas-01`), abierto, en `192.168.4.1`. El celular muestra el portal cautivo al conectarse. |
 | Qué muestra el portal | Las redes cercanas, el formulario de red y contraseña, y el **código de vinculación** de la caja (solo lectura). No muestra la página de información ni la de actualización. |
 | Duración del portal | **180 s.** Al vencer sin configurar, la caja vuelve a probar las credenciales guardadas. |

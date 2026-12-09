@@ -54,7 +54,7 @@ Sos el responsable de que el objeto se conecte (portal WiFi), se sincronice con 
   - se reabre con el **pulsador de inicio mantenido ≥3 s al encender**;
   - el LED amarillo parpadea con el portal activo;
   - el **código de vinculación** aparece en el portal como parámetro informativo.
-  - Se borran `ConfiguracionWifi.ejemplo.h` y su uso, y se actualizan las instrucciones del `README.md`.
+  - Se quita el uso de `ConfiguracionWifi.h` y se actualizan las instrucciones del `README.md`. La plantilla `ConfiguracionWifi.ejemplo.h` no se borra: queda marcada como obsoleta porque `INFORME.md` e `INFORME_P4.md` la enlazan (recomendación 1 de la revisión).
 - **`ConsolaSerial`:** `abrir`/`cerrar` solo en modo `manual` (observación menor de la revisión).
 
 **Listo cuando:**
@@ -103,24 +103,32 @@ Para eso revisás el PR del montaje de Santiago. Además, de Mateo: el score y l
 Llenar al cerrar cada iteración, con lo que **de verdad** quedó hecho. Si un campo no aplica, "—". Qué va en cada campo: [pf-00-resumen.md](pf-00-resumen.md#registro-de-lo-aplicado-en-cada-iteración).
 
 ### Iteración 0 — lun 7
-- **Qué quedó funcionando:** se restauró `INFORME.md` (P3), los documentos pasaron al Proyecto Final y se escribieron los planes `pf-*`.
-- **Archivos, commits y PR:**
-- **Decisiones y por qué:**
-- **Configuración hecha:**
-- **Pruebas y valores medidos:**
-- **Evidencias:**
-- **Cambios al contrato o al plan:**
-- **Problemas y pendientes:**
+- **Qué quedó funcionando:** se restauró `INFORME.md` (P3), los documentos pasaron al Proyecto Final y se escribieron los planes `pf-*`. El contrato v3 se terminó el mié 9, con un día de atraso.
+- **Archivos, commits y PR:** planificación en la PR #19 (mergeada). Contrato v3, `Desafio.h` v3 y `ParametrosJuego` v3 en la PR #21 (commits `7f89011` y `3c4b81d`).
+- **Decisiones y por qué:** `Desafio` v3 agrega `errores()` y `escribirMetricas()` con implementación por defecto, así los juegos de la P4 siguen compilando y sirven de respaldo en el punto de corte.
+- **Configuración hecha:** —
+- **Pruebas y valores medidos:** 94 tests nativos con la tabla de dificultades v3.
+- **Evidencias:** —
+- **Cambios al contrato o al plan:** el contrato v3 completo.
+- **Problemas y pendientes:** falta la aprobación de los cuatro en la PR #21.
 
-### Iteración 1 — mar 8
+### Iteración 1 — mar 8 (hecha el mié 9)
 - **Qué quedó funcionando:**
-- **Archivos, commits y PR:**
+  - `PartidaEnigmas` v3: orden aleatorio, límite de 180 s, partida perdida por errores o por tiempo, jugador y dificultad fijos durante la partida, métricas, `etapa` y `orden` en los eventos.
+  - `seq` único para eventos y reportes, guardado en la NVS (`ContadorSeq`).
+  - `jugador` y `tiempoRestanteS` en el Shadow, y el estado `perdida`.
+  - Portal cautivo con WiFiManager, no bloqueante: credenciales en la NVS, reapertura con el pulsador de inicio mantenido 3 s al encender o con el comando `portal`, LED amarillo y código de vinculación en el portal.
+  - `abrir` y `cerrar` de la consola solo en modo manual.
+- **Archivos, commits y PR:** rama `feat/firmware-red-final`, PR apilada sobre la #21.
 - **Decisiones y por qué:**
-- **Configuración hecha:**
-- **Pruebas y valores medidos:**
-- **Evidencias:**
-- **Cambios al contrato o al plan:**
-- **Problemas y pendientes:**
+  - `ConfiguracionWifi.ejemplo.h` no se borra, se marca como obsoleta: `INFORME.md` e `INFORME_P4.md` la enlazan (recomendación 1 de la revisión).
+  - El contador de `seq` se separó en `ContadorSeq`, con el almacenamiento detrás de una interfaz, para probar en la PC que sigue creciendo después de un reinicio.
+  - Las líneas de red del monitor serie llevan `a los N ms`, para medir el tiempo de configuración sin cronómetro.
+- **Configuración hecha:** —
+- **Pruebas y valores medidos:** 124 tests nativos pasan (`pio test -e pruebas`). Compilan `pio run -e caja` (RAM 21,2 %, flash 82,2 %) y `firmware/pruebas` (`pio run -e desafios`).
+- **Evidencias:** —
+- **Cambios al contrato o al plan:** sección 11: la plantilla WiFi se conserva marcada como obsoleta.
+- **Problemas y pendientes:** **no se probó en la placa.** Falta comprobar que el portal se abre, guarda la red y se reconecta sola, y jugar partidas con el orden sorteado.
 
 ### Iteración 2 — mié 9
 - **Qué quedó funcionando:**

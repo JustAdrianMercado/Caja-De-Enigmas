@@ -1,9 +1,12 @@
-// Caja de los Enigmas - objeto inteligente (contrato v2).
-// - Juego: la partida de tres desafios (PartidaEnigmas) corre en el ESP32 y funciona sin red.
-// - Shadow: aplica el modo, la dificultad, los parametros y el inicio por voz que llegan en el
-//   delta, los guarda en la NVS y reporta el estado completo con las lecturas de los sensores.
+// Caja de los Enigmas - objeto inteligente (contrato v3).
+// - Red: portal cautivo WiFiManager; las credenciales viven en la NVS, no en el codigo.
+// - Juego: la partida de tres desafios en orden aleatorio, con 180 s y errores permitidos
+//   (PartidaEnigmas), corre en el ESP32 y funciona sin red.
+// - Shadow: aplica el modo, la dificultad, el jugador, los parametros y el inicio por voz que
+//   llegan en el delta, los guarda en la NVS y reporta el estado completo con las lecturas.
 // - Eventos: cada evento del juego y de la cerradura pasa por una cola y se publica en
 //   caja-enigmas/<thing>/eventos; sin conexion se guardan hasta 20.
+// - Cada mensaje publicado lleva un seq unico y creciente para medir la integridad.
 // Por Serial acepta comandos de prueba (escribir "ayuda").
 
 #include <Arduino.h>
@@ -17,11 +20,13 @@
 #include "ConexionWifi.h"
 #include "ConfiguracionHardware.h"
 #include "ConsolaSerial.h"
+#include "ContadorSeq.h"
 #include "DesafioDistancia.h"
 #include "DesafioLuz.h"
 #include "DesafioMemoria.h"
 #include "EstadoShadow.h"
 #include "EventoJson.h"
+#include "GeneradorAleatorioEsp32.h"
 #include "IndicadorLeds.h"
 #include "ParametrosJuego.h"
 #include "PartidaEnigmas.h"
@@ -29,12 +34,6 @@
 #include "RelojUtc.h"
 #include "SensorDistancia.h"
 #include "SensorLuz.h"
-
-#if __has_include("ConfiguracionWifi.h")
-#include "ConfiguracionWifi.h"
-#else
-#include "ConfiguracionWifi.ejemplo.h"
-#endif
 
 #if __has_include("ConfiguracionAws.h")
 #include "ConfiguracionAws.h"
@@ -44,19 +43,26 @@
 
 namespace {
 
-constexpr char VersionFirmware[] = "0.4.1";
+constexpr char VersionFirmware[] = "0.5.0";
 constexpr unsigned long IntervaloReportePeriodicoMs = 60000UL;  // Respaldo (contratos, sec. 3).
 constexpr unsigned long IntervaloMonitorSensoresMs = 1000UL;   // Comando "sensores".
-constexpr size_t TamanoReporte = 512;  // El reporte v2 mas largo ocupa unos 370 bytes.
+
+// Portal WiFi (contratos, secciones 8 y 11).
+constexpr unsigned long TiempoPulsadoParaPortalMs = 3000UL;
+constexpr unsigned long PausaLecturaPulsadorMs = 10UL;
+constexpr unsigned long PeriodoIndicadorPortalMs = 1000UL;  // 0,5 s encendido y 0,5 s apagado.
+constexpr unsigned long EncendidoIndicadorPortalMs = PeriodoIndicadorPortalMs / 2;
 
 // --- Conexion, Shadow y persistencia ---------------------------------------------------------
 
-ConexionWifi conexionWifi(NombreRedWifi, ClaveRedWifi);
+// Primero el codigo: ConexionWifi lo muestra en el portal.
+CodigoVinculacion codigoVinculacion;
+ConexionWifi conexionWifi(NombreThing, codigoVinculacion.texto());
 ConexionAwsIot conexionAws(conexionWifi, EndpointAwsIot, PuertoAwsIot, NombreThing,
                            CertificadoCaAmazon, CertificadoDispositivo, ClavePrivadaDispositivo);
-CodigoVinculacion codigoVinculacion;
 EstadoShadow estadoShadow(codigoVinculacion.texto(), VersionFirmware);
 AlmacenParametros almacenParametros;
+ContadorSeq contadorSeq(almacenParametros);
 ColaEventos colaEventos;
 ConsolaSerial consola;
 
@@ -64,6 +70,7 @@ ConexionAwsIot::MensajeShadow mensajeRecibido;  // Global: 3 KB fuera de la pila
 unsigned long ultimoReporteMs = 0;
 bool estaMonitoreandoSensores = false;
 unsigned long ultimoMonitorSensoresMs = 0;
+unsigned long ultimoDestelloPortalMs = 0;
 
 // --- Hardware (docs/contratos.md, seccion 8) y desafios ---------------------------------------
 
@@ -80,17 +87,20 @@ SensorLuz sensorLuz(PinLdr);
 DesafioMemoria desafioMemoria(leds, pulsadorRojo, pulsadorAmarillo, pulsadorVerde);
 DesafioDistancia desafioDistancia(sensorDistancia, leds);
 DesafioLuz desafioLuz(sensorLuz, leds);
+GeneradorAleatorioEsp32 generadorAleatorio;
 
 // --- Eventos ---------------------------------------------------------------------------------
 
-// Se convierte a JSON en el momento, para que tsObjeto sea la hora del evento y no la de
+// Se convierte a JSON en el momento, para que seq y tsObjeto sean los del evento y no los de la
 // publicacion. Sin hora NTP (arranque sin red) se publica sin tsObjeto.
 void encolarEvento(const EventoCaja& evento) {
     char tsObjeto[RelojUtc::TamanoTexto];
     const bool hayHora = RelojUtc::escribirAhora(tsObjeto, sizeof(tsObjeto));
     char json[EventoJson::TamanoMaximo];
-    if (!EventoJson::escribir(evento, hayHora ? tsObjeto : nullptr, json, sizeof(json))) {
-        Serial.println(F("Eventos: el evento no entra en el buffer; se pierde."));
+    const uint32_t seq = contadorSeq.tomar();  // Uno solo para eventos y reportes.
+    if (!EventoJson::escribir(evento, seq, hayHora ? tsObjeto : nullptr, json, sizeof(json))) {
+        Serial.print(F("Eventos: el evento no entra en el buffer; se pierde el seq "));
+        Serial.println(seq);
         return;
     }
     colaEventos.agregar(json);  // Con la cola llena se pierde el mas viejo, y se cuenta.
@@ -157,7 +167,8 @@ public:
 };
 
 ReceptorCaja receptorCaja;
-PartidaEnigmas partida(desafioMemoria, desafioDistancia, desafioLuz, receptorCaja);
+PartidaEnigmas partida(desafioMemoria, desafioDistancia, desafioLuz, receptorCaja,
+                       &generadorAleatorio);
 
 // --- Configuracion y partida -------------------------------------------------------------------
 
@@ -167,6 +178,8 @@ void mostrarConfiguracion() {
     Serial.print(EstadoShadow::textoModo(configuracion.modo));
     Serial.print(F(" dificultad="));
     Serial.print(ParametrosJuego::textoDificultad(configuracion.dificultad));
+    Serial.print(F(" jugador="));
+    Serial.print(configuracion.jugador.texto());
     Serial.print(F(" distanciaObjetivoCm="));
     Serial.print(configuracion.distanciaObjetivoCm);
     Serial.print(F(" umbralLuzPorcentaje="));
@@ -182,6 +195,7 @@ void cargarEstadoGuardado() {
     partida.establecerConfiguracion(almacenParametros.cargarConfiguracion());
     partida.restaurarContadores(almacenParametros.cargarIdPartida(),
                                 almacenParametros.cargarSolicitudPartida());
+    contadorSeq.restaurar();
     estadoShadow.establecerConfiguracion(partida.configuracion());
     sincronizarPartidaConShadow();
     mostrarConfiguracion();
@@ -278,17 +292,21 @@ void tomarLecturas() {
     estadoShadow.actualizarLecturas(distanciaCm, sensorLuz.luzPorcentaje());
 }
 
+// El seq se usa recien al publicar: si la publicacion falla, el proximo reporte reusa el mismo
+// numero, asi un reporte que nunca salio no cuenta como perdido (contratos, seccion 3.4).
 void publicarReporteSiHaceFalta() {
     if (!estadoShadow.hayCambiosSinReportar() || !conexionAws.estaConectada()) {
         return;
     }
     tomarLecturas();
-    char documento[TamanoReporte];
-    if (!estadoShadow.escribirReporte(documento, sizeof(documento))) {
+    estadoShadow.actualizarTiempoRestante(partida.tiempoRestanteS(millis()));
+    char documento[EstadoShadow::TamanoMaximoReporte];
+    if (!estadoShadow.escribirReporte(contadorSeq.siguiente(), documento, sizeof(documento))) {
         Serial.println(F("Shadow: el reporte no entra en el buffer."));
         return;
     }
     if (conexionAws.publicarActualizacion(documento)) {
+        contadorSeq.tomar();
         estadoShadow.confirmarReporte();
         ultimoReporteMs = millis();
         Serial.print(F("Shadow: reportado "));
@@ -303,13 +321,43 @@ void solicitarReportePeriodico() {
     }
 }
 
+// --- Indicador del portal WiFi (contratos, seccion 11) ------------------------------------------
+
+// Durante una partida los LEDs son del juego. Fuera de ella, un destello amarillo por segundo.
+// Se usa parpadear() con un solo destello: si un juego empieza, sus LEDs lo reemplazan y el
+// amarillo no queda encendido.
+void indicarPortal() {
+    if (!conexionWifi.hayPortalActivo() || partida.estado() == EstadoPartida::EnCurso) {
+        return;
+    }
+    if (millis() - ultimoDestelloPortalMs < PeriodoIndicadorPortalMs) {
+        return;
+    }
+    ultimoDestelloPortalMs = millis();
+    leds.parpadear(ColorLed::Amarillo, 1, EncendidoIndicadorPortalMs);
+}
+
+// Solo en setup(), antes de que empiece el juego: espera como maximo 3 s mientras el pulsador
+// de inicio sigue apretado.
+bool seMantuvoElInicioAlEncender() {
+    const unsigned long inicioMs = millis();
+    while (digitalRead(PinPulsadorInicio) == LOW) {
+        if (millis() - inicioMs >= TiempoPulsadoParaPortalMs) {
+            return true;
+        }
+        delay(PausaLecturaPulsadorMs);
+    }
+    return false;
+}
+
 // --- Consola de prueba -----------------------------------------------------------------------
 
 void mostrarAyuda() {
-    Serial.println(F("Comandos: iniciar, abrir, cerrar, estado, codigo, sensores, ayuda."));
+    Serial.println(F("Comandos: iniciar, abrir, cerrar, estado, codigo, sensores, portal, ayuda."));
     Serial.println(F("iniciar equivale al pulsador de inicio (solo en modo juego)."));
-    Serial.println(F("abrir y cerrar mueven el servo en cualquier modo, para probar el montaje."));
+    Serial.println(F("abrir y cerrar mueven el servo solo en modo manual, para probar el montaje."));
     Serial.println(F("sensores muestra cada 1 s la distancia, la luz y los botones; otra vez, lo detiene."));
+    Serial.println(F("portal abre el portal WiFi durante 180 s."));
 }
 
 // Lee el pin directamente (no el antirrebote del juego) para revisar el cableado: con
@@ -372,6 +420,8 @@ void atenderMonitorSensores() {
 void mostrarEstado() {
     Serial.print(F("Estado: cerradura="));
     Serial.print(EstadoShadow::textoCerradura(estadoShadow.cerradura()));
+    Serial.print(F(" wifi="));
+    Serial.print(conexionWifi.textoEstado());
     Serial.print(F(" aws="));
     Serial.println(conexionAws.estaConectada() ? F("conectado") : F("desconectado"));
     Serial.print(F("Partida: "));
@@ -379,21 +429,35 @@ void mostrarEstado() {
     Serial.print(F(" desafio="));
     Serial.print(partida.desafioActual());
     Serial.print(F(" idPartida="));
-    Serial.println(partida.idPartida());
+    Serial.print(partida.idPartida());
+    Serial.print(F(" tiempoRestanteS="));
+    Serial.println(partida.tiempoRestanteS(millis()));
     Serial.print(F("Eventos: en cola="));
     Serial.print(colaEventos.cantidad());
     Serial.print(F(" descartados="));
-    Serial.println(colaEventos.descartados());
+    Serial.print(colaEventos.descartados());
+    Serial.print(F(" ultimoSeq="));
+    Serial.println(contadorSeq.ultimo());
     mostrarConfiguracion();
+}
+
+// Revision de la P4 (observacion menor): los comandos de banco respetan la seccion 9.1 y no
+// mueven el servo en modo juego.
+void moverServoDesdeConsola(EstadoCerradura estadoPedido) {
+    if (!partida.configuracion().aceptaOrdenesDeCerradura()) {
+        Serial.println(F("Consola: abrir y cerrar solo funcionan en modo manual."));
+        return;
+    }
+    moverServo(estadoPedido);
 }
 
 void ejecutarComando(const char* comando) {
     if (strcmp(comando, "iniciar") == 0) {
         partida.pulsarInicio(millis());
     } else if (strcmp(comando, "abrir") == 0) {
-        moverServo(EstadoCerradura::Abierta);
+        moverServoDesdeConsola(EstadoCerradura::Abierta);
     } else if (strcmp(comando, "cerrar") == 0) {
-        moverServo(EstadoCerradura::Cerrada);
+        moverServoDesdeConsola(EstadoCerradura::Cerrada);
     } else if (strcmp(comando, "estado") == 0) {
         mostrarEstado();
     } else if (strcmp(comando, "codigo") == 0) {
@@ -401,6 +465,8 @@ void ejecutarComando(const char* comando) {
         Serial.println(codigoVinculacion.texto());
     } else if (strcmp(comando, "sensores") == 0) {
         alternarMonitorSensores();
+    } else if (strcmp(comando, "portal") == 0) {
+        conexionWifi.abrirPortal();
     } else {
         mostrarAyuda();
     }
@@ -432,13 +498,15 @@ void setup() {
     Serial.println(VersionFirmware);
 
     iniciarHardwareDelJuego();
+    // Pulsador::iniciar() ya leyo el boton apretado: soltarlo no inicia una partida.
+    const bool pideAbrirPortal = seMantuvoElInicioAlEncender();
     cargarEstadoGuardado();
 
     codigoVinculacion.iniciar();
     Serial.print(F("Vinculacion: codigo de esta caja = "));
     Serial.println(codigoVinculacion.texto());
 
-    conexionWifi.iniciar();
+    conexionWifi.iniciar(pideAbrirPortal);
     conexionAws.iniciar();
     mostrarAyuda();
 }
@@ -457,6 +525,7 @@ void loop() {
     // El juego corre en cada vuelta, haya red o no.
     atenderPulsadorInicio();
     partida.actualizar(millis());
+    indicarPortal();
     leds.actualizar();
     sincronizarPartidaConShadow();
 

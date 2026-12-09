@@ -173,7 +173,9 @@ void ConexionAwsIot::intentarConectar() {
 
     lista_ = true;
     conexionNueva_ = true;
-    Serial.println(F("AWS IoT: conectado; Shadow suscrito y documento solicitado."));
+    Serial.print(F("AWS IoT: conectado; Shadow suscrito y documento solicitado a los "));
+    Serial.print(millis());
+    Serial.println(F(" ms."));
 }
 
 bool ConexionAwsIot::estaConectada() {
