@@ -1,0 +1,12 @@
+{
+  "tipo": "partida_resuelta",
+  "idPartida": 13,
+  "seq": 1602,
+  "jugador": "lucia",
+  "dificultad": "normal",
+  "duracionMs": 135020,
+  "desafiosCompletados": 3,
+  "errores": 2,
+  "tiempoRestanteS": 45,
+  "tsObjeto": "2026-12-09T15:30:10.310Z"
+}

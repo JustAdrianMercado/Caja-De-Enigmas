@@ -10,8 +10,25 @@ Punto de entrada: `lambda_function.lambda_handler`; runtime objetivo Python 3.12
 - [requirements-despliegue.txt](requirements-despliegue.txt): versiones fijadas
   del paquete verificado.
 
-Variables: `TABLA_VINCULACIONES`, `PREFIJO_THING` e `IOT_ENDPOINT`.
+Variables: `TABLA_VINCULACIONES`, `TABLA_PARTIDAS`, `PREFIJO_THING` e `IOT_ENDPOINT`.
 El backend usa el rol de ejecución; no se incluyen credenciales personales.
+
+## Jugador, récord y ranking del Proyecto Final
+
+- `SeleccionarJugadorIntent` normaliza el slot `nombre` y escribe
+  `desired.jugador` de la caja vinculada. La ESP32 aplica la elección al
+  iniciar su próxima partida.
+- `ConsultarRecordIntent` toma el jugador de `reported` y busca su mejor
+  score en el índice `partidas-por-jugador-fecha`. Informa dificultad y fecha UTC.
+- `ConsultarRankingIntent` resuelve el ID del slot opcional `dificultad`.
+  Sin slot usa la dificultad reportada y consulta los tres mayores scores
+  de todas las cajas en `partidas-por-dificultad-score`.
+- `ConsultarProgresoIntent` anuncia el tiempo restante del último reporte
+  válido y reconoce una partida perdida.
+
+Los tres intents nuevos requieren que Lucía compile el modelo v3. El
+[procedimiento del Proyecto Final](../docs/evidencias/final/datos/README.md)
+incluye los comandos de empaquetado y las pruebas de voz.
 
 ## RF4: consultar sensores de la caja vinculada
 
