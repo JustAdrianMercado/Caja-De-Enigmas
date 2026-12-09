@@ -9,6 +9,7 @@ namespace {
 constexpr char ClaveCerradura[] = "cerradura";
 constexpr char ClaveModo[] = "modo";
 constexpr char ClaveDificultad[] = "dificultad";
+constexpr char ClaveJugador[] = "jugador";
 constexpr char ClaveDistanciaObjetivo[] = "distanciaObjetivoCm";
 constexpr char ClaveUmbralLuz[] = "umbralLuzPorcentaje";
 constexpr char ClaveSolicitudPartida[] = "solicitudPartida";
@@ -20,6 +21,7 @@ constexpr char TextoManual[] = "manual";
 constexpr char TextoEsperando[] = "esperando";
 constexpr char TextoEnCurso[] = "en_curso";
 constexpr char TextoResuelta[] = "resuelta";
+constexpr char TextoPerdida[] = "perdida";
 
 // Rangos de las lecturas en el contrato. Fuera de ellos la lectura no se reporta.
 constexpr int32_t DistanciaMinimaReportableCm = 2;
@@ -63,6 +65,11 @@ bool leerModo(JsonVariantConst valor, ModoCaja& modo) {
 
 bool leerDificultad(JsonVariantConst valor, Dificultad& dificultad) {
     return ParametrosJuego::leerDificultad(valor.as<const char*>(), dificultad);
+}
+
+// La skill ya lo normaliza (seccion 2): aca solo se acepta un nombre valido tal como llega.
+bool leerJugador(JsonVariantConst valor, NombreJugador& jugador) {
+    return jugador.cambiar(valor.as<const char*>());
 }
 
 // is<int32_t>() rechaza el texto, los decimales y los numeros que no entran en 32 bits.
@@ -116,6 +123,7 @@ OrdenesShadow interpretarOrdenes(JsonObjectConst atributos) {
     ordenes.cerradura = interpretar(atributos[ClaveCerradura], leerCerradura);
     ordenes.modo = interpretar(atributos[ClaveModo], leerModo);
     ordenes.dificultad = interpretar(atributos[ClaveDificultad], leerDificultad);
+    ordenes.jugador = interpretar(atributos[ClaveJugador], leerJugador);
     ordenes.distanciaObjetivoCm =
         interpretar(atributos[ClaveDistanciaObjetivo], leerDistanciaObjetivo);
     ordenes.umbralLuzPorcentaje = interpretar(atributos[ClaveUmbralLuz], leerUmbralLuz);
@@ -130,6 +138,7 @@ void agregarAtributosAlFiltro(JsonObject filtro) {
     filtro[ClaveCerradura] = true;
     filtro[ClaveModo] = true;
     filtro[ClaveDificultad] = true;
+    filtro[ClaveJugador] = true;
     filtro[ClaveDistanciaObjetivo] = true;
     filtro[ClaveUmbralLuz] = true;
     filtro[ClaveSolicitudPartida] = true;
@@ -165,13 +174,13 @@ bool esLuzReportable(int32_t luzPorcentaje) {
 
 bool OrdenesShadow::hayAlgunaPresente() const {
     return cerradura.estaPresente || modo.estaPresente || dificultad.estaPresente ||
-           distanciaObjetivoCm.estaPresente || umbralLuzPorcentaje.estaPresente ||
+           jugador.estaPresente || distanciaObjetivoCm.estaPresente || umbralLuzPorcentaje.estaPresente ||
            solicitudPartida.estaPresente;
 }
 
 bool OrdenesShadow::hayAlgunaInvalida() const {
     return esInvalida(cerradura) || esInvalida(modo) || esInvalida(dificultad) ||
-           esInvalida(distanciaObjetivoCm) || esInvalida(umbralLuzPorcentaje) ||
+           esInvalida(jugador) || esInvalida(distanciaObjetivoCm) || esInvalida(umbralLuzPorcentaje) ||
            esInvalida(solicitudPartida);
 }
 
@@ -182,6 +191,9 @@ ConfiguracionJuego OrdenesShadow::aplicarA(const ConfiguracionJuego& actual) con
     }
     if (dificultad.esValida) {
         nueva.dificultad = dificultad.valorPedido;
+    }
+    if (jugador.esValida) {
+        nueva.jugador = jugador.valorPedido;
     }
     if (distanciaObjetivoCm.esValida) {
         nueva.distanciaObjetivoCm = distanciaObjetivoCm.valorPedido;
@@ -240,6 +252,10 @@ void EstadoShadow::actualizarLecturas(int32_t distanciaCm, int32_t luzPorcentaje
     luzPorcentaje_ = luzPorcentaje;
 }
 
+void EstadoShadow::actualizarTiempoRestante(uint16_t tiempoRestanteS) {
+    tiempoRestanteS_ = tiempoRestanteS;
+}
+
 void EstadoShadow::solicitarReporte() {
     hayCambiosSinReportar_ = true;
 }
@@ -252,7 +268,7 @@ void EstadoShadow::confirmarReporte() {
     hayCambiosSinReportar_ = false;
 }
 
-bool EstadoShadow::escribirReporte(char* destino, size_t capacidad) const {
+bool EstadoShadow::escribirReporte(uint32_t seq, char* destino, size_t capacidad) const {
     if (destino == nullptr || capacidad == 0) {
         return false;
     }
@@ -264,6 +280,7 @@ bool EstadoShadow::escribirReporte(char* destino, size_t capacidad) const {
     reportado[ClaveCerradura] = textoCerradura(cerradura_);
     reportado[ClaveModo] = textoModo(configuracion_.modo);
     reportado[ClaveDificultad] = ParametrosJuego::textoDificultad(configuracion_.dificultad);
+    reportado[ClaveJugador] = configuracion_.jugador.texto();
     reportado[ClaveDistanciaObjetivo] = configuracion_.distanciaObjetivoCm;
     reportado[ClaveUmbralLuz] = configuracion_.umbralLuzPorcentaje;
     reportado[ClaveSolicitudPartida] = solicitudPartida_;
@@ -272,6 +289,7 @@ bool EstadoShadow::escribirReporte(char* destino, size_t capacidad) const {
     reportado["estadoPartida"] = textoEstadoPartida(estadoPartida_);
     reportado["desafioActual"] = desafioActual_;
     reportado["idPartida"] = idPartida_;
+    reportado["tiempoRestanteS"] = tiempoRestanteS_;
     if (esDistanciaReportable(distanciaCm_)) {
         reportado["distanciaCm"] = distanciaCm_;
     }
@@ -280,6 +298,7 @@ bool EstadoShadow::escribirReporte(char* destino, size_t capacidad) const {
     }
     reportado["codigoVinculacion"] = codigoVinculacion_;
     reportado["firmware"] = versionFirmware_;
+    reportado["seq"] = seq;
 
     // measureJson no cuenta el terminador: hace falta un byte mas.
     if (measureJson(documento) >= capacidad) {
@@ -325,6 +344,8 @@ const char* EstadoShadow::textoEstadoPartida(EstadoPartida estado) {
             return TextoEnCurso;
         case EstadoPartida::Resuelta:
             return TextoResuelta;
+        case EstadoPartida::Perdida:
+            return TextoPerdida;
         case EstadoPartida::Esperando:
         default:
             return TextoEsperando;

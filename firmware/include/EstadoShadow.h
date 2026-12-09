@@ -22,6 +22,7 @@ struct OrdenesShadow {
     Orden<EstadoCerradura> cerradura;
     Orden<ModoCaja> modo;
     Orden<Dificultad> dificultad;
+    Orden<NombreJugador> jugador;
     Orden<uint8_t> distanciaObjetivoCm;
     Orden<uint8_t> umbralLuzPorcentaje;
     Orden<uint32_t> solicitudPartida;
@@ -60,12 +61,20 @@ public:
     // desafio (seccion 3.3). SinLectura, o un valor fuera del rango del contrato, no se reporta.
     void actualizarLecturas(int32_t distanciaCm, int32_t luzPorcentaje);
 
+    // Igual que las lecturas: se toma justo antes de cada reporte y no pide uno propio, porque
+    // la skill calcula el tiempo actual con la hora del reporte (seccion 2).
+    void actualizarTiempoRestante(uint16_t tiempoRestanteS);
+
     // Pide reportar aunque nada haya cambiado: al reconectar, cada 60 s o tras una orden.
     void solicitarReporte();
     bool hayCambiosSinReportar() const;
 
-    // Escribe {"state":{"reported":{...}}}. Devuelve false si el documento no entra en el destino.
-    bool escribirReporte(char* destino, size_t capacidad) const;
+    // El reporte mas largo posible ocupa unos 560 bytes (lo verifica el test nativo).
+    static constexpr size_t TamanoMaximoReporte = 640;
+
+    // Escribe {"state":{"reported":{...}}} con el seq de este reporte (seccion 3.4).
+    // Devuelve false si el documento no entra en el destino.
+    bool escribirReporte(uint32_t seq, char* destino, size_t capacidad) const;
 
     // Llamar solo cuando el reporte se publico con exito.
     void confirmarReporte();
@@ -91,5 +100,6 @@ private:
     uint32_t solicitudPartida_ = 0;
     int32_t distanciaCm_ = SinLectura;
     int32_t luzPorcentaje_ = SinLectura;
+    uint16_t tiempoRestanteS_ = LimitePartidaS;
     bool hayCambiosSinReportar_ = true;  // El primer reporte siempre se envia.
 };

@@ -45,7 +45,7 @@ El plan y el reparto están en la [planificación del Proyecto Final](docs/plani
 | Políticas de los roles IAM | [skill](config/aws/politica-rol-lambda.json), [almacenamiento](config/aws/politica-rol-almacenamiento.json) y [vigilancia](config/aws/politica-rol-vigilancia.json) |
 | Regla programada de EventBridge | [config/aws/regla-vigilancia.json](config/aws/regla-vigilancia.json) |
 | Tablas de DynamoDB | [vinculaciones](config/aws/tabla-vinculaciones.json) e [histórico](config/aws/tabla-historico.json) |
-| Plantillas de configuración del objeto, sin secretos | [ConfiguracionAws.ejemplo.h](firmware/include/ConfiguracionAws.ejemplo.h) y [ConfiguracionWifi.ejemplo.h](firmware/include/ConfiguracionWifi.ejemplo.h) |
+| Plantilla de configuración del objeto, sin secretos | [ConfiguracionAws.ejemplo.h](firmware/include/ConfiguracionAws.ejemplo.h). El WiFi se configura en el portal cautivo (ver [Firmware](#firmware)). |
 | Mockups de reportes | [docs/mockups/](docs/mockups/README.md) |
 | Anexos: diagramas, fotos y evidencias | [docs/diagramas/](docs/diagramas/), [docs/evidencias/p4/](docs/evidencias/p4/) y la [hoja de pruebas en PDF](docs/evidencias/p4/pruebas/Hoja_Pruebas_P4_Caja_Enigmas.pdf) |
 
@@ -75,26 +75,30 @@ INFORME_P4.md            Informe técnico de la P4
 
 Requisitos: PlatformIO (extensión de VS Code o `pio` en la terminal).
 
-1. Crear las configuraciones locales, que Git ignora:
+1. Crear la configuración local de AWS, que Git ignora:
 
    ```powershell
-   Copy-Item firmware/include/ConfiguracionWifi.ejemplo.h firmware/include/ConfiguracionWifi.h
    Copy-Item firmware/include/ConfiguracionAws.ejemplo.h firmware/include/ConfiguracionAws.h
    ```
 
-2. Completar el SSID y la contraseña del WiFi (2.4 GHz), el endpoint de AWS IoT, el nombre del Thing y los tres certificados. Las instrucciones están en cada archivo.
+2. Completar el endpoint de AWS IoT, el nombre del Thing y los tres certificados. Las instrucciones están en el archivo.
 3. Compilar, cargar y abrir el monitor desde `firmware/`:
 
    ```powershell
    cd firmware
-   pio run
-   pio run -t upload --upload-port COMx
+   pio run -e caja
+   pio run -e caja -t upload --upload-port COMx
    pio device monitor
    ```
 
-Sin las copias locales, el proyecto compila con las plantillas vacías y no intenta conectarse.
+4. Configurar el WiFi en el portal cautivo (RF16):
+   - La primera vez, o si la red guardada no conecta en 20 s, la caja abre la red WiFi `caja-enigmas-NN` (el nombre del Thing). Mientras el portal está activo, el LED amarillo destella una vez por segundo.
+   - Conectarse a esa red desde el celular, elegir la red de 2.4 GHz y escribir la contraseña. El portal también muestra el código de vinculación para Alexa.
+   - La caja guarda la red en su memoria y se reconecta sola en cada arranque. Para cambiarla, encender la caja con el **pulsador de inicio apretado 3 s**, o escribir `portal` en el monitor serie.
 
-Pruebas en la PC de la lógica del Shadow (`EstadoShadow`), sin placa. Requieren `g++` en el PATH (por ejemplo, MinGW):
+Sin la copia local de AWS, el proyecto compila con la plantilla vacía y no intenta conectarse a AWS.
+
+Pruebas en la PC de la lógica del objeto (Shadow, partida, eventos, cola y parámetros), sin placa. Requieren `g++` en el PATH (por ejemplo, MinGW):
 
 ```powershell
 cd firmware
@@ -103,6 +107,6 @@ pio test -e pruebas
 
 ## Seguridad
 
-- Los certificados, la clave privada del Thing y la contraseña del WiFi **no se versionan**: viven en `firmware/include/Configuracion*.h` o en `certificados-privados/`, ambos excluidos por `.gitignore`.
+- Los certificados y la clave privada del Thing **no se versionan**: viven en `firmware/include/ConfiguracionAws.h` o en `certificados-privados/`, ambos excluidos por `.gitignore`. La contraseña del WiFi tampoco: se escribe en el portal cautivo y queda solo en la memoria del ESP32.
 - No se usan access keys de AWS en ningún componente. La Lambda obtiene sus permisos de su rol IAM y el ESP32 se autentica con su certificado X.509.
 - Antes de cada push, revisar `git status` para comprobar que no aparezca ningún secreto.

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <stddef.h>
+#include <stdint.h>
 
 #include "EventoCaja.h"
 
@@ -13,14 +14,17 @@
  */
 class EventoJson {
 public:
-    // El evento mas largo ocupa unos 150 bytes; este tamano deja margen.
-    static constexpr size_t TamanoMaximo = 192;
+    // El evento mas largo (un desafio con 6 metricas y todos los valores al maximo) ocupa
+    // unos 470 bytes; test_evento_json comprueba que entra.
+    static constexpr size_t TamanoMaximo = 512;
 
-    // tsObjeto es la hora del evento en ISO-8601 UTC con ms, o nullptr si no hay hora NTP:
-    // en ese caso se omite. Devuelve false si el JSON no entra en el destino.
-    static bool escribir(const EventoCaja& evento, const char* tsObjeto, char* destino,
-                         size_t capacidad);
+    // seq es el identificador del mensaje (seccion 3.4). tsObjeto es la hora del evento en
+    // ISO-8601 UTC con ms, o nullptr si no hay hora NTP: en ese caso se omite.
+    // Devuelve false si el JSON no entra en el destino.
+    static bool escribir(const EventoCaja& evento, uint32_t seq, const char* tsObjeto,
+                         char* destino, size_t capacidad);
 
     static const char* textoTipo(TipoEvento tipo);
     static const char* textoOrigen(OrigenEvento origen);
+    static const char* textoMotivo(MotivoPerdida motivo);
 };

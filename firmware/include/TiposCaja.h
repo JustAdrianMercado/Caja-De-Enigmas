@@ -13,6 +13,9 @@ enum class ModoCaja : uint8_t { Juego, Manual };
 
 enum class EstadoPartida : uint8_t { Esperando, EnCurso, Resuelta, Perdida };
 
+// Tiempo maximo de una partida (contrato, seccion 9.2).
+constexpr uint16_t LimitePartidaS = 180;
+
 // Por que se perdio una partida (contrato, seccion 9.2).
 enum class MotivoPerdida : uint8_t { Errores, Tiempo };
 
