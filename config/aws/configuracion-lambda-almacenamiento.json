@@ -7,7 +7,7 @@
   "Environment": {
     "Variables": {
       "TABLA_HISTORICO": "CajaEnigmasHistorico",
-      "TABLA_PARTIDAS": "CajaEnigmasPartidas",
+      "TABLA_PARTIDAS": "CajaEnigmasPartidasV2",
       "DIAS_RETENCION_LECTURAS": "30"
     }
   }

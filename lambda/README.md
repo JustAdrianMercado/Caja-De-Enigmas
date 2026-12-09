@@ -11,6 +11,7 @@ Punto de entrada: `lambda_function.lambda_handler`; runtime objetivo Python 3.12
   del paquete verificado.
 
 Variables: `TABLA_VINCULACIONES`, `TABLA_PARTIDAS`, `PREFIJO_THING` e `IOT_ENDPOINT`.
+En el Proyecto Final, `TABLA_PARTIDAS=CajaEnigmasPartidasV2`.
 El backend usa el rol de ejecución; no se incluyen credenciales personales.
 
 ## Jugador, récord y ranking del Proyecto Final

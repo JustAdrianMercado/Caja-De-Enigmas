@@ -40,7 +40,7 @@ def obtener_repositorio_partidas():
     import boto3
 
     tabla = boto3.resource("dynamodb", region_name=REGION).Table(
-        os.environ.get("TABLA_PARTIDAS", "CajaEnigmasPartidas")
+        os.environ.get("TABLA_PARTIDAS", "CajaEnigmasPartidasV2")
     )
     return RepositorioPartidas(tabla)
 

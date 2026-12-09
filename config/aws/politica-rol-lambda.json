@@ -6,8 +6,8 @@
       "Effect": "Allow",
       "Action": "dynamodb:Query",
       "Resource": [
-        "arn:aws:dynamodb:us-east-1:<ID_CUENTA>:table/CajaEnigmasPartidas/index/partidas-por-jugador-fecha",
-        "arn:aws:dynamodb:us-east-1:<ID_CUENTA>:table/CajaEnigmasPartidas/index/partidas-por-dificultad-score"
+        "arn:aws:dynamodb:us-east-1:<ID_CUENTA>:table/CajaEnigmasPartidasV2/index/partidas-por-jugador-fecha",
+        "arn:aws:dynamodb:us-east-1:<ID_CUENTA>:table/CajaEnigmasPartidasV2/index/partidas-por-dificultad-score"
       ]
     },
     {

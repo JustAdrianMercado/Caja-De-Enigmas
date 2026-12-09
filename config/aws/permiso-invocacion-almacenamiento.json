@@ -3,7 +3,7 @@
   "Id": "default",
   "Statement": [
     {
-      "Sid": "CajaEnigmasLecturas",
+      "Sid": "CajaEnigmasLecturasCuentaOrigen",
       "Effect": "Allow",
       "Principal": {
         "Service": "iot.amazonaws.com"
@@ -20,7 +20,7 @@
       }
     },
     {
-      "Sid": "CajaEnigmasEventos",
+      "Sid": "CajaEnigmasEventosCuentaOrigen",
       "Effect": "Allow",
       "Principal": {
         "Service": "iot.amazonaws.com"

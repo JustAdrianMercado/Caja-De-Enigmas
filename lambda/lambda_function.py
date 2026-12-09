@@ -123,7 +123,7 @@ tabla = dynamodb.Table(TABLA)
 
 repositorio = RepositorioVinculaciones(tabla)
 repositorio_partidas = RepositorioPartidas(dynamodb.Table(
-    os.environ.get("TABLA_PARTIDAS", "CajaEnigmasPartidas")
+    os.environ.get("TABLA_PARTIDAS", "CajaEnigmasPartidasV2")
 ))
 
 

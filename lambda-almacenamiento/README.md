@@ -86,7 +86,7 @@ con el mismo `seq`. Dos mensajes distintos con igual clave histórica también
 pueden colisionar. El cruce por `seq` muestra ambos casos sin alterar el esquema
 histórico. [Escrituras condicionales de DynamoDB](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Expressions.ConditionExpressions.html).
 
-Cada fin v3 escribe además un resumen en `CajaEnigmasPartidas` por
+Cada fin v3 escribe además un resumen en `CajaEnigmasPartidasV2` por
 `thingName` e `idPartida`. El fin es autosuficiente y puede llegar antes
 del inicio. `seq` se conserva sin usarlo como marca de avance, porque
 las invocaciones pueden llegar fuera de orden. Si falla el resumen tras

@@ -6,7 +6,7 @@
       "Action": "dynamodb:PutItem",
       "Resource": [
         "arn:aws:dynamodb:us-east-1:<ID_CUENTA>:table/CajaEnigmasHistorico",
-        "arn:aws:dynamodb:us-east-1:<ID_CUENTA>:table/CajaEnigmasPartidas"
+        "arn:aws:dynamodb:us-east-1:<ID_CUENTA>:table/CajaEnigmasPartidasV2"
       ]
     }
   ]
