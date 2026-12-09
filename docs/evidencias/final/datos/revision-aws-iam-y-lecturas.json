@@ -1,0 +1,731 @@
+{
+  "fechaUtc": "2026-12-09T23:09:12.800Z",
+  "region": "us-east-1",
+  "caja-enigmas-almacenamiento": {
+    "rol": {
+      "Name": "caja-enigmas-almacenamiento-role-l861lr23",
+      "Boundary": null,
+      "TrustServices": [
+        "lambda.amazonaws.com"
+      ]
+    },
+    "politicasAdjuntas": {
+      "AWSLambdaBasicExecutionRole-e4d8ba1f-5895-40e8-a6ab-066868a217a8": {
+        "arn": "arn:aws:iam::<CUENTA_DEL_GRUPO>:policy/service-role/AWSLambdaBasicExecutionRole-e4d8ba1f-5895-40e8-a6ab-066868a217a8",
+        "version": "v2",
+        "declaraciones": [
+          {
+            "Effect": "Allow",
+            "Action": "logs:CreateLogGroup",
+            "Resource": "arn:aws:logs:us-east-1:<CUENTA_DEL_GRUPO>:log-group:/aws/lambda/caja-enigmas-almacenamiento",
+            "clavesCondicion": []
+          },
+          {
+            "Effect": "Allow",
+            "Action": [
+              "logs:CreateLogStream",
+              "logs:PutLogEvents"
+            ],
+            "Resource": [
+              "arn:aws:logs:us-east-1:<CUENTA_DEL_GRUPO>:log-group:/aws/lambda/caja-enigmas-almacenamiento:*"
+            ],
+            "clavesCondicion": []
+          }
+        ]
+      }
+    },
+    "politicasInline": {
+      "CajaEnigmasHistoricoEscritura": [
+        {
+          "Effect": "Allow",
+          "Action": "dynamodb:PutItem",
+          "Resource": [
+            "arn:aws:dynamodb:us-east-1:<CUENTA_DEL_GRUPO>:table/CajaEnigmasHistorico",
+            "arn:aws:dynamodb:us-east-1:<CUENTA_DEL_GRUPO>:table/CajaEnigmasPartidas"
+          ],
+          "clavesCondicion": []
+        }
+      ]
+    },
+    "simulacionDynamoDB": [
+      {
+        "accion": "dynamodb:PutItem",
+        "recurso": "arn:aws:dynamodb:${Region}:${Account}:${ResourceType}/${ResourcePath}",
+        "decision": "implicitDeny",
+        "contextoFaltante": [],
+        "decisionesPorRecurso": [
+          {
+            "recurso": "arn:aws:dynamodb:us-east-1:<CUENTA_DEL_GRUPO>:table/CajaEnigmasPartidas",
+            "decision": "allowed",
+            "contextoFaltante": null
+          },
+          {
+            "recurso": "arn:aws:dynamodb:us-east-1:<CUENTA_DEL_GRUPO>:table/CajaEnigmasHistorico",
+            "decision": "allowed",
+            "contextoFaltante": null
+          },
+          {
+            "recurso": "arn:aws:dynamodb:us-east-1:<CUENTA_DEL_GRUPO>:table/CajaEnigmasVinculaciones",
+            "decision": "implicitDeny",
+            "contextoFaltante": null
+          }
+        ]
+      },
+      {
+        "accion": "dynamodb:DescribeTable",
+        "recurso": "arn:aws:dynamodb:${Region}:${Account}:${ResourceType}/${ResourcePath}",
+        "decision": "implicitDeny",
+        "contextoFaltante": [],
+        "decisionesPorRecurso": [
+          {
+            "recurso": "arn:aws:dynamodb:us-east-1:<CUENTA_DEL_GRUPO>:table/CajaEnigmasPartidas",
+            "decision": "implicitDeny",
+            "contextoFaltante": null
+          },
+          {
+            "recurso": "arn:aws:dynamodb:us-east-1:<CUENTA_DEL_GRUPO>:table/CajaEnigmasHistorico",
+            "decision": "implicitDeny",
+            "contextoFaltante": null
+          },
+          {
+            "recurso": "arn:aws:dynamodb:us-east-1:<CUENTA_DEL_GRUPO>:table/CajaEnigmasVinculaciones",
+            "decision": "implicitDeny",
+            "contextoFaltante": null
+          }
+        ]
+      },
+      {
+        "accion": "dynamodb:Query",
+        "recurso": "arn:aws:dynamodb:${Region}:${Account}:${ResourceType}/${ResourcePath}",
+        "decision": "implicitDeny",
+        "contextoFaltante": [],
+        "decisionesPorRecurso": [
+          {
+            "recurso": "arn:aws:dynamodb:us-east-1:<CUENTA_DEL_GRUPO>:table/CajaEnigmasPartidas",
+            "decision": "implicitDeny",
+            "contextoFaltante": null
+          },
+          {
+            "recurso": "arn:aws:dynamodb:us-east-1:<CUENTA_DEL_GRUPO>:table/CajaEnigmasHistorico",
+            "decision": "implicitDeny",
+            "contextoFaltante": null
+          },
+          {
+            "recurso": "arn:aws:dynamodb:us-east-1:<CUENTA_DEL_GRUPO>:table/CajaEnigmasVinculaciones",
+            "decision": "implicitDeny",
+            "contextoFaltante": null
+          }
+        ]
+      },
+      {
+        "accion": "dynamodb:GetItem",
+        "recurso": "arn:aws:dynamodb:${Region}:${Account}:${ResourceType}/${ResourcePath}",
+        "decision": "implicitDeny",
+        "contextoFaltante": [],
+        "decisionesPorRecurso": [
+          {
+            "recurso": "arn:aws:dynamodb:us-east-1:<CUENTA_DEL_GRUPO>:table/CajaEnigmasPartidas",
+            "decision": "implicitDeny",
+            "contextoFaltante": null
+          },
+          {
+            "recurso": "arn:aws:dynamodb:us-east-1:<CUENTA_DEL_GRUPO>:table/CajaEnigmasHistorico",
+            "decision": "implicitDeny",
+            "contextoFaltante": null
+          },
+          {
+            "recurso": "arn:aws:dynamodb:us-east-1:<CUENTA_DEL_GRUPO>:table/CajaEnigmasVinculaciones",
+            "decision": "implicitDeny",
+            "contextoFaltante": null
+          }
+        ]
+      },
+      {
+        "accion": "dynamodb:DeleteItem",
+        "recurso": "arn:aws:dynamodb:${Region}:${Account}:${ResourceType}/${ResourcePath}",
+        "decision": "implicitDeny",
+        "contextoFaltante": [],
+        "decisionesPorRecurso": [
+          {
+            "recurso": "arn:aws:dynamodb:us-east-1:<CUENTA_DEL_GRUPO>:table/CajaEnigmasPartidas",
+            "decision": "implicitDeny",
+            "contextoFaltante": null
+          },
+          {
+            "recurso": "arn:aws:dynamodb:us-east-1:<CUENTA_DEL_GRUPO>:table/CajaEnigmasHistorico",
+            "decision": "implicitDeny",
+            "contextoFaltante": null
+          },
+          {
+            "recurso": "arn:aws:dynamodb:us-east-1:<CUENTA_DEL_GRUPO>:table/CajaEnigmasVinculaciones",
+            "decision": "implicitDeny",
+            "contextoFaltante": null
+          }
+        ]
+      }
+    ],
+    "simulacionLogs": [
+      {
+        "accion": "logs:CreateLogGroup",
+        "recurso": "arn:aws:logs:${Region}:${Account}:.+",
+        "decision": "implicitDeny",
+        "contextoFaltante": [],
+        "decisionesPorRecurso": [
+          {
+            "recurso": "arn:aws:logs:us-east-1:<CUENTA_DEL_GRUPO>:log-group:/aws/lambda/caja-enigmas-almacenamiento",
+            "decision": "allowed",
+            "contextoFaltante": null
+          },
+          {
+            "recurso": "arn:aws:logs:us-east-1:<CUENTA_DEL_GRUPO>:log-group:/aws/lambda/caja-enigmas-almacenamiento:log-stream:simulacion",
+            "decision": "implicitDeny",
+            "contextoFaltante": null
+          },
+          {
+            "recurso": "arn:aws:logs:us-east-1:<CUENTA_DEL_GRUPO>:log-group:/aws/lambda/caja-control-externo",
+            "decision": "implicitDeny",
+            "contextoFaltante": null
+          },
+          {
+            "recurso": "arn:aws:logs:us-east-1:<CUENTA_DEL_GRUPO>:log-group:/aws/lambda/caja-control-externo:log-stream:simulacion",
+            "decision": "implicitDeny",
+            "contextoFaltante": null
+          }
+        ]
+      },
+      {
+        "accion": "logs:CreateLogStream",
+        "recurso": "arn:aws:logs:${Region}:${Account}:.+",
+        "decision": "implicitDeny",
+        "contextoFaltante": [],
+        "decisionesPorRecurso": [
+          {
+            "recurso": "arn:aws:logs:us-east-1:<CUENTA_DEL_GRUPO>:log-group:/aws/lambda/caja-enigmas-almacenamiento",
+            "decision": "implicitDeny",
+            "contextoFaltante": null
+          },
+          {
+            "recurso": "arn:aws:logs:us-east-1:<CUENTA_DEL_GRUPO>:log-group:/aws/lambda/caja-enigmas-almacenamiento:log-stream:simulacion",
+            "decision": "allowed",
+            "contextoFaltante": null
+          },
+          {
+            "recurso": "arn:aws:logs:us-east-1:<CUENTA_DEL_GRUPO>:log-group:/aws/lambda/caja-control-externo",
+            "decision": "implicitDeny",
+            "contextoFaltante": null
+          },
+          {
+            "recurso": "arn:aws:logs:us-east-1:<CUENTA_DEL_GRUPO>:log-group:/aws/lambda/caja-control-externo:log-stream:simulacion",
+            "decision": "implicitDeny",
+            "contextoFaltante": null
+          }
+        ]
+      },
+      {
+        "accion": "logs:PutLogEvents",
+        "recurso": "arn:aws:logs:${Region}:${Account}:.+",
+        "decision": "implicitDeny",
+        "contextoFaltante": [],
+        "decisionesPorRecurso": [
+          {
+            "recurso": "arn:aws:logs:us-east-1:<CUENTA_DEL_GRUPO>:log-group:/aws/lambda/caja-enigmas-almacenamiento",
+            "decision": "implicitDeny",
+            "contextoFaltante": null
+          },
+          {
+            "recurso": "arn:aws:logs:us-east-1:<CUENTA_DEL_GRUPO>:log-group:/aws/lambda/caja-enigmas-almacenamiento:log-stream:simulacion",
+            "decision": "allowed",
+            "contextoFaltante": null
+          },
+          {
+            "recurso": "arn:aws:logs:us-east-1:<CUENTA_DEL_GRUPO>:log-group:/aws/lambda/caja-control-externo",
+            "decision": "implicitDeny",
+            "contextoFaltante": null
+          },
+          {
+            "recurso": "arn:aws:logs:us-east-1:<CUENTA_DEL_GRUPO>:log-group:/aws/lambda/caja-control-externo:log-stream:simulacion",
+            "decision": "implicitDeny",
+            "contextoFaltante": null
+          }
+        ]
+      }
+    ]
+  },
+  "caja-enigmas-skill": {
+    "rol": {
+      "Name": "caja-enigmas-lambda-rol",
+      "Boundary": null,
+      "TrustServices": [
+        "lambda.amazonaws.com"
+      ]
+    },
+    "politicasAdjuntas": {},
+    "politicasInline": {
+      "caja-enigmas-permisos": [
+        {
+          "Sid": "ConsultarPartidas",
+          "Effect": "Allow",
+          "Action": "dynamodb:Query",
+          "Resource": [
+            "arn:aws:dynamodb:us-east-1:<CUENTA_DEL_GRUPO>:table/CajaEnigmasPartidas/index/partidas-por-jugador-fecha",
+            "arn:aws:dynamodb:us-east-1:<CUENTA_DEL_GRUPO>:table/CajaEnigmasPartidas/index/partidas-por-dificultad-score"
+          ],
+          "clavesCondicion": []
+        },
+        {
+          "Sid": "CrearGrupoLogsSkill",
+          "Effect": "Allow",
+          "Action": "logs:CreateLogGroup",
+          "Resource": "arn:aws:logs:us-east-1:<CUENTA_DEL_GRUPO>:log-group:/aws/lambda/caja-enigmas-skill",
+          "clavesCondicion": []
+        },
+        {
+          "Sid": "EscribirLogsSkill",
+          "Effect": "Allow",
+          "Action": [
+            "logs:CreateLogStream",
+            "logs:PutLogEvents"
+          ],
+          "Resource": "arn:aws:logs:us-east-1:<CUENTA_DEL_GRUPO>:log-group:/aws/lambda/caja-enigmas-skill:*",
+          "clavesCondicion": []
+        },
+        {
+          "Sid": "AccesoShadow",
+          "Effect": "Allow",
+          "Action": [
+            "iot:GetThingShadow",
+            "iot:UpdateThingShadow",
+            "iot:DescribeThing"
+          ],
+          "Resource": "arn:aws:iot:us-east-1:<CUENTA_DEL_GRUPO>:thing/caja-enigmas-*",
+          "clavesCondicion": []
+        },
+        {
+          "Sid": "AccesoDynamoDB",
+          "Effect": "Allow",
+          "Action": [
+            "dynamodb:GetItem",
+            "dynamodb:PutItem",
+            "dynamodb:DeleteItem"
+          ],
+          "Resource": "arn:aws:dynamodb:us-east-1:<CUENTA_DEL_GRUPO>:table/CajaEnigmasVinculaciones",
+          "clavesCondicion": []
+        },
+        {
+          "Sid": "PublicarEventosPistas",
+          "Effect": "Allow",
+          "Action": "iot:Publish",
+          "Resource": "arn:aws:iot:us-east-1:<CUENTA_DEL_GRUPO>:topic/caja-enigmas/caja-enigmas-*/eventos",
+          "clavesCondicion": []
+        }
+      ]
+    },
+    "simulacionDynamoDB": [
+      {
+        "accion": "dynamodb:PutItem",
+        "recurso": "arn:aws:dynamodb:${Region}:${Account}:${ResourceType}/${ResourcePath}",
+        "decision": "implicitDeny",
+        "contextoFaltante": [],
+        "decisionesPorRecurso": [
+          {
+            "recurso": "arn:aws:dynamodb:us-east-1:<CUENTA_DEL_GRUPO>:table/CajaEnigmasPartidas",
+            "decision": "implicitDeny",
+            "contextoFaltante": null
+          },
+          {
+            "recurso": "arn:aws:dynamodb:us-east-1:<CUENTA_DEL_GRUPO>:table/CajaEnigmasHistorico",
+            "decision": "implicitDeny",
+            "contextoFaltante": null
+          },
+          {
+            "recurso": "arn:aws:dynamodb:us-east-1:<CUENTA_DEL_GRUPO>:table/CajaEnigmasVinculaciones",
+            "decision": "allowed",
+            "contextoFaltante": null
+          },
+          {
+            "recurso": "arn:aws:dynamodb:us-east-1:<CUENTA_DEL_GRUPO>:table/CajaEnigmasPartidas/index/partidas-por-caja-fecha",
+            "decision": "implicitDeny",
+            "contextoFaltante": null
+          },
+          {
+            "recurso": "arn:aws:dynamodb:us-east-1:<CUENTA_DEL_GRUPO>:table/CajaEnigmasPartidas/index/partidas-por-jugador-fecha",
+            "decision": "implicitDeny",
+            "contextoFaltante": null
+          },
+          {
+            "recurso": "arn:aws:dynamodb:us-east-1:<CUENTA_DEL_GRUPO>:table/CajaEnigmasPartidas/index/partidas-por-dificultad-score",
+            "decision": "implicitDeny",
+            "contextoFaltante": null
+          }
+        ]
+      },
+      {
+        "accion": "dynamodb:DescribeTable",
+        "recurso": "arn:aws:dynamodb:${Region}:${Account}:${ResourceType}/${ResourcePath}",
+        "decision": "implicitDeny",
+        "contextoFaltante": [],
+        "decisionesPorRecurso": [
+          {
+            "recurso": "arn:aws:dynamodb:us-east-1:<CUENTA_DEL_GRUPO>:table/CajaEnigmasPartidas",
+            "decision": "implicitDeny",
+            "contextoFaltante": null
+          },
+          {
+            "recurso": "arn:aws:dynamodb:us-east-1:<CUENTA_DEL_GRUPO>:table/CajaEnigmasHistorico",
+            "decision": "implicitDeny",
+            "contextoFaltante": null
+          },
+          {
+            "recurso": "arn:aws:dynamodb:us-east-1:<CUENTA_DEL_GRUPO>:table/CajaEnigmasVinculaciones",
+            "decision": "implicitDeny",
+            "contextoFaltante": null
+          },
+          {
+            "recurso": "arn:aws:dynamodb:us-east-1:<CUENTA_DEL_GRUPO>:table/CajaEnigmasPartidas/index/partidas-por-caja-fecha",
+            "decision": "implicitDeny",
+            "contextoFaltante": null
+          },
+          {
+            "recurso": "arn:aws:dynamodb:us-east-1:<CUENTA_DEL_GRUPO>:table/CajaEnigmasPartidas/index/partidas-por-jugador-fecha",
+            "decision": "implicitDeny",
+            "contextoFaltante": null
+          },
+          {
+            "recurso": "arn:aws:dynamodb:us-east-1:<CUENTA_DEL_GRUPO>:table/CajaEnigmasPartidas/index/partidas-por-dificultad-score",
+            "decision": "implicitDeny",
+            "contextoFaltante": null
+          }
+        ]
+      },
+      {
+        "accion": "dynamodb:Query",
+        "recurso": "arn:aws:dynamodb:${Region}:${Account}:${ResourceType}/${ResourcePath}",
+        "decision": "implicitDeny",
+        "contextoFaltante": [],
+        "decisionesPorRecurso": [
+          {
+            "recurso": "arn:aws:dynamodb:us-east-1:<CUENTA_DEL_GRUPO>:table/CajaEnigmasPartidas",
+            "decision": "implicitDeny",
+            "contextoFaltante": null
+          },
+          {
+            "recurso": "arn:aws:dynamodb:us-east-1:<CUENTA_DEL_GRUPO>:table/CajaEnigmasHistorico",
+            "decision": "implicitDeny",
+            "contextoFaltante": null
+          },
+          {
+            "recurso": "arn:aws:dynamodb:us-east-1:<CUENTA_DEL_GRUPO>:table/CajaEnigmasVinculaciones",
+            "decision": "implicitDeny",
+            "contextoFaltante": null
+          },
+          {
+            "recurso": "arn:aws:dynamodb:us-east-1:<CUENTA_DEL_GRUPO>:table/CajaEnigmasPartidas/index/partidas-por-caja-fecha",
+            "decision": "implicitDeny",
+            "contextoFaltante": null
+          },
+          {
+            "recurso": "arn:aws:dynamodb:us-east-1:<CUENTA_DEL_GRUPO>:table/CajaEnigmasPartidas/index/partidas-por-jugador-fecha",
+            "decision": "allowed",
+            "contextoFaltante": null
+          },
+          {
+            "recurso": "arn:aws:dynamodb:us-east-1:<CUENTA_DEL_GRUPO>:table/CajaEnigmasPartidas/index/partidas-por-dificultad-score",
+            "decision": "allowed",
+            "contextoFaltante": null
+          }
+        ]
+      },
+      {
+        "accion": "dynamodb:GetItem",
+        "recurso": "arn:aws:dynamodb:${Region}:${Account}:${ResourceType}/${ResourcePath}",
+        "decision": "implicitDeny",
+        "contextoFaltante": [],
+        "decisionesPorRecurso": [
+          {
+            "recurso": "arn:aws:dynamodb:us-east-1:<CUENTA_DEL_GRUPO>:table/CajaEnigmasPartidas",
+            "decision": "implicitDeny",
+            "contextoFaltante": null
+          },
+          {
+            "recurso": "arn:aws:dynamodb:us-east-1:<CUENTA_DEL_GRUPO>:table/CajaEnigmasHistorico",
+            "decision": "implicitDeny",
+            "contextoFaltante": null
+          },
+          {
+            "recurso": "arn:aws:dynamodb:us-east-1:<CUENTA_DEL_GRUPO>:table/CajaEnigmasVinculaciones",
+            "decision": "allowed",
+            "contextoFaltante": null
+          },
+          {
+            "recurso": "arn:aws:dynamodb:us-east-1:<CUENTA_DEL_GRUPO>:table/CajaEnigmasPartidas/index/partidas-por-caja-fecha",
+            "decision": "implicitDeny",
+            "contextoFaltante": null
+          },
+          {
+            "recurso": "arn:aws:dynamodb:us-east-1:<CUENTA_DEL_GRUPO>:table/CajaEnigmasPartidas/index/partidas-por-jugador-fecha",
+            "decision": "implicitDeny",
+            "contextoFaltante": null
+          },
+          {
+            "recurso": "arn:aws:dynamodb:us-east-1:<CUENTA_DEL_GRUPO>:table/CajaEnigmasPartidas/index/partidas-por-dificultad-score",
+            "decision": "implicitDeny",
+            "contextoFaltante": null
+          }
+        ]
+      },
+      {
+        "accion": "dynamodb:DeleteItem",
+        "recurso": "arn:aws:dynamodb:${Region}:${Account}:${ResourceType}/${ResourcePath}",
+        "decision": "implicitDeny",
+        "contextoFaltante": [],
+        "decisionesPorRecurso": [
+          {
+            "recurso": "arn:aws:dynamodb:us-east-1:<CUENTA_DEL_GRUPO>:table/CajaEnigmasPartidas",
+            "decision": "implicitDeny",
+            "contextoFaltante": null
+          },
+          {
+            "recurso": "arn:aws:dynamodb:us-east-1:<CUENTA_DEL_GRUPO>:table/CajaEnigmasHistorico",
+            "decision": "implicitDeny",
+            "contextoFaltante": null
+          },
+          {
+            "recurso": "arn:aws:dynamodb:us-east-1:<CUENTA_DEL_GRUPO>:table/CajaEnigmasVinculaciones",
+            "decision": "allowed",
+            "contextoFaltante": null
+          },
+          {
+            "recurso": "arn:aws:dynamodb:us-east-1:<CUENTA_DEL_GRUPO>:table/CajaEnigmasPartidas/index/partidas-por-caja-fecha",
+            "decision": "implicitDeny",
+            "contextoFaltante": null
+          },
+          {
+            "recurso": "arn:aws:dynamodb:us-east-1:<CUENTA_DEL_GRUPO>:table/CajaEnigmasPartidas/index/partidas-por-jugador-fecha",
+            "decision": "implicitDeny",
+            "contextoFaltante": null
+          },
+          {
+            "recurso": "arn:aws:dynamodb:us-east-1:<CUENTA_DEL_GRUPO>:table/CajaEnigmasPartidas/index/partidas-por-dificultad-score",
+            "decision": "implicitDeny",
+            "contextoFaltante": null
+          }
+        ]
+      }
+    ],
+    "simulacionLogs": [
+      {
+        "accion": "logs:CreateLogGroup",
+        "recurso": "arn:aws:logs:${Region}:${Account}:.+",
+        "decision": "implicitDeny",
+        "contextoFaltante": [],
+        "decisionesPorRecurso": [
+          {
+            "recurso": "arn:aws:logs:us-east-1:<CUENTA_DEL_GRUPO>:log-group:/aws/lambda/caja-enigmas-skill",
+            "decision": "allowed",
+            "contextoFaltante": null
+          },
+          {
+            "recurso": "arn:aws:logs:us-east-1:<CUENTA_DEL_GRUPO>:log-group:/aws/lambda/caja-enigmas-skill:log-stream:simulacion",
+            "decision": "implicitDeny",
+            "contextoFaltante": null
+          },
+          {
+            "recurso": "arn:aws:logs:us-east-1:<CUENTA_DEL_GRUPO>:log-group:/aws/lambda/caja-control-externo",
+            "decision": "implicitDeny",
+            "contextoFaltante": null
+          },
+          {
+            "recurso": "arn:aws:logs:us-east-1:<CUENTA_DEL_GRUPO>:log-group:/aws/lambda/caja-control-externo:log-stream:simulacion",
+            "decision": "implicitDeny",
+            "contextoFaltante": null
+          }
+        ]
+      },
+      {
+        "accion": "logs:CreateLogStream",
+        "recurso": "arn:aws:logs:${Region}:${Account}:.+",
+        "decision": "implicitDeny",
+        "contextoFaltante": [],
+        "decisionesPorRecurso": [
+          {
+            "recurso": "arn:aws:logs:us-east-1:<CUENTA_DEL_GRUPO>:log-group:/aws/lambda/caja-enigmas-skill",
+            "decision": "implicitDeny",
+            "contextoFaltante": null
+          },
+          {
+            "recurso": "arn:aws:logs:us-east-1:<CUENTA_DEL_GRUPO>:log-group:/aws/lambda/caja-enigmas-skill:log-stream:simulacion",
+            "decision": "allowed",
+            "contextoFaltante": null
+          },
+          {
+            "recurso": "arn:aws:logs:us-east-1:<CUENTA_DEL_GRUPO>:log-group:/aws/lambda/caja-control-externo",
+            "decision": "implicitDeny",
+            "contextoFaltante": null
+          },
+          {
+            "recurso": "arn:aws:logs:us-east-1:<CUENTA_DEL_GRUPO>:log-group:/aws/lambda/caja-control-externo:log-stream:simulacion",
+            "decision": "implicitDeny",
+            "contextoFaltante": null
+          }
+        ]
+      },
+      {
+        "accion": "logs:PutLogEvents",
+        "recurso": "arn:aws:logs:${Region}:${Account}:.+",
+        "decision": "implicitDeny",
+        "contextoFaltante": [],
+        "decisionesPorRecurso": [
+          {
+            "recurso": "arn:aws:logs:us-east-1:<CUENTA_DEL_GRUPO>:log-group:/aws/lambda/caja-enigmas-skill",
+            "decision": "implicitDeny",
+            "contextoFaltante": null
+          },
+          {
+            "recurso": "arn:aws:logs:us-east-1:<CUENTA_DEL_GRUPO>:log-group:/aws/lambda/caja-enigmas-skill:log-stream:simulacion",
+            "decision": "allowed",
+            "contextoFaltante": null
+          },
+          {
+            "recurso": "arn:aws:logs:us-east-1:<CUENTA_DEL_GRUPO>:log-group:/aws/lambda/caja-control-externo",
+            "decision": "implicitDeny",
+            "contextoFaltante": null
+          },
+          {
+            "recurso": "arn:aws:logs:us-east-1:<CUENTA_DEL_GRUPO>:log-group:/aws/lambda/caja-control-externo:log-stream:simulacion",
+            "decision": "implicitDeny",
+            "contextoFaltante": null
+          }
+        ]
+      }
+    ],
+    "simulacionIoT": [
+      {
+        "accion": "iot:DescribeThing",
+        "recurso": "arn:aws:iot:${Region}:${Account}:${Type}/${Name}",
+        "decision": "implicitDeny",
+        "contextoFaltante": [],
+        "decisionesPorRecurso": [
+          {
+            "recurso": "arn:aws:iot:us-east-1:<CUENTA_DEL_GRUPO>:thing/caja-enigmas-01",
+            "decision": "allowed",
+            "contextoFaltante": null
+          },
+          {
+            "recurso": "arn:aws:iot:us-east-1:<CUENTA_DEL_GRUPO>:thing/control-externo",
+            "decision": "implicitDeny",
+            "contextoFaltante": null
+          },
+          {
+            "recurso": "arn:aws:iot:us-east-1:<CUENTA_DEL_GRUPO>:topic/caja-enigmas/caja-enigmas-01/eventos",
+            "decision": "implicitDeny",
+            "contextoFaltante": null
+          },
+          {
+            "recurso": "arn:aws:iot:us-east-1:<CUENTA_DEL_GRUPO>:topic/caja-enigmas/control-externo/eventos",
+            "decision": "implicitDeny",
+            "contextoFaltante": null
+          }
+        ]
+      },
+      {
+        "accion": "iot:GetThingShadow",
+        "recurso": "arn:aws:iot:${Region}:${Account}:${Type}/${Name}",
+        "decision": "implicitDeny",
+        "contextoFaltante": [],
+        "decisionesPorRecurso": [
+          {
+            "recurso": "arn:aws:iot:us-east-1:<CUENTA_DEL_GRUPO>:thing/caja-enigmas-01",
+            "decision": "allowed",
+            "contextoFaltante": null
+          },
+          {
+            "recurso": "arn:aws:iot:us-east-1:<CUENTA_DEL_GRUPO>:thing/control-externo",
+            "decision": "implicitDeny",
+            "contextoFaltante": null
+          },
+          {
+            "recurso": "arn:aws:iot:us-east-1:<CUENTA_DEL_GRUPO>:topic/caja-enigmas/caja-enigmas-01/eventos",
+            "decision": "implicitDeny",
+            "contextoFaltante": null
+          },
+          {
+            "recurso": "arn:aws:iot:us-east-1:<CUENTA_DEL_GRUPO>:topic/caja-enigmas/control-externo/eventos",
+            "decision": "implicitDeny",
+            "contextoFaltante": null
+          }
+        ]
+      },
+      {
+        "accion": "iot:UpdateThingShadow",
+        "recurso": "arn:aws:iot:${Region}:${Account}:${Type}/${Name}",
+        "decision": "implicitDeny",
+        "contextoFaltante": [],
+        "decisionesPorRecurso": [
+          {
+            "recurso": "arn:aws:iot:us-east-1:<CUENTA_DEL_GRUPO>:thing/caja-enigmas-01",
+            "decision": "allowed",
+            "contextoFaltante": null
+          },
+          {
+            "recurso": "arn:aws:iot:us-east-1:<CUENTA_DEL_GRUPO>:thing/control-externo",
+            "decision": "implicitDeny",
+            "contextoFaltante": null
+          },
+          {
+            "recurso": "arn:aws:iot:us-east-1:<CUENTA_DEL_GRUPO>:topic/caja-enigmas/caja-enigmas-01/eventos",
+            "decision": "implicitDeny",
+            "contextoFaltante": null
+          },
+          {
+            "recurso": "arn:aws:iot:us-east-1:<CUENTA_DEL_GRUPO>:topic/caja-enigmas/control-externo/eventos",
+            "decision": "implicitDeny",
+            "contextoFaltante": null
+          }
+        ]
+      },
+      {
+        "accion": "iot:Publish",
+        "recurso": "arn:aws:iot:${Region}:${Account}:${Type}/${Name}",
+        "decision": "implicitDeny",
+        "contextoFaltante": [],
+        "decisionesPorRecurso": [
+          {
+            "recurso": "arn:aws:iot:us-east-1:<CUENTA_DEL_GRUPO>:thing/caja-enigmas-01",
+            "decision": "implicitDeny",
+            "contextoFaltante": null
+          },
+          {
+            "recurso": "arn:aws:iot:us-east-1:<CUENTA_DEL_GRUPO>:thing/control-externo",
+            "decision": "implicitDeny",
+            "contextoFaltante": null
+          },
+          {
+            "recurso": "arn:aws:iot:us-east-1:<CUENTA_DEL_GRUPO>:topic/caja-enigmas/caja-enigmas-01/eventos",
+            "decision": "allowed",
+            "contextoFaltante": null
+          },
+          {
+            "recurso": "arn:aws:iot:us-east-1:<CUENTA_DEL_GRUPO>:topic/caja-enigmas/control-externo/eventos",
+            "decision": "implicitDeny",
+            "contextoFaltante": null
+          }
+        ]
+      }
+    ]
+  },
+  "lecturasCaja01": {
+    "thingName": "caja-enigmas-01",
+    "desdeUtc": "2026-12-08T23:09:01.610Z",
+    "totalLecturas": 0,
+    "cantidadConSeq": 0,
+    "ultimasConSeq": []
+  },
+  "lecturasCaja02": {
+    "thingName": "caja-enigmas-02",
+    "desdeUtc": "2026-12-08T23:09:01.610Z",
+    "totalLecturas": 0,
+    "cantidadConSeq": 0,
+    "ultimasConSeq": []
+  },
+  "conteoPartidasEnRevision": 0
+}

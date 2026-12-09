@@ -1,9 +1,11 @@
 
 import json
+import re
 
 
 MODOS = ("juego", "manual")
 DIFICULTADES = ("facil", "normal", "dificil")
+PATRON_JUGADOR = re.compile(r"[a-z]{2,20}")
 RANGOS_PARAMETROS = {
     "distanciaObjetivoCm": (10, 40),
     "umbralLuzPorcentaje": (10, 95),
@@ -11,13 +13,18 @@ RANGOS_PARAMETROS = {
 VALORES_REPORTADOS = {
     "modo": MODOS,
     "dificultad": DIFICULTADES,
-    "longitudSecuencia": (3, 4, 6),
-    "toleranciaCm": (6, 4, 2),
+    # Acepta los valores que aún reportan los firmwares de P4.
+    "longitudSecuencia": (3, 4, 5, 6, 7),
+    "toleranciaCm": (2, 3, 4, 6),
 }
 CAMPOS_PARAMETROS = (
     "dificultad", "longitudSecuencia", "toleranciaCm",
     *RANGOS_PARAMETROS,
 )
+
+
+def es_jugador_valido(jugador):
+    return isinstance(jugador, str) and PATRON_JUGADOR.fullmatch(jugador) is not None
 
 
 class ServicioShadow:
@@ -75,6 +82,12 @@ class ServicioShadow:
         self._validar_campo("dificultad", dificultad)
         return self._actualizar_desired(thing_name, {"dificultad": dificultad})
 
+    def pedir_jugador(self, thing_name, jugador):
+        """Cambia únicamente el jugador a elegir para la próxima partida."""
+        if not es_jugador_valido(jugador):
+            raise ValueError("Jugador inválido según el contrato.")
+        return self._actualizar_desired(thing_name, {"jugador": jugador})
+
     def pedir_parametro(self, thing_name, parametro, valor):
         """Acepta únicamente los dos parámetros modificables del contrato."""
         if not isinstance(parametro, str) or parametro not in RANGOS_PARAMETROS:
@@ -112,7 +125,7 @@ class ServicioShadow:
                 return
         elif isinstance(valor, str) and valor in VALORES_REPORTADOS[campo]:
             return
-        raise ValueError(f"Valor inválido para {campo} según el contrato v2.")
+        raise ValueError(f"Valor inválido para {campo} según el contrato.")
 
     def pedir_cerradura(self, thing_name, estado):
         if estado not in ("abierta", "cerrada"):

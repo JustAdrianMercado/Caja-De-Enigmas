@@ -1,0 +1,504 @@
+{
+  "fechaUtc": "2026-12-09T23:23:14.773Z",
+  "region": "us-east-1",
+  "thingName": "caja-enigmas-99",
+  "eventosCorrelacionados": [
+    {
+      "tsCloudWatchMs": 1796858443190,
+      "requestId": "0baafca5-9d24-4613-b183-577efc91e1f6",
+      "recepcion": "registrada",
+      "persistido": false,
+      "thingName": "caja-enigmas-99",
+      "tipo": "partida_resuelta",
+      "tipoMensaje": "evento",
+      "seq": 4266457147,
+      "idPartida": 4266457147
+    },
+    {
+      "tsCloudWatchMs": 1796858446563,
+      "requestId": "0baafca5-9d24-4613-b183-577efc91e1f6",
+      "thingName": "caja-enigmas-99",
+      "fase": "Resumen insertado",
+      "id": 4266457147,
+      "seq": 4266457147
+    },
+    {
+      "tsCloudWatchMs": 1796858446563,
+      "requestId": "0baafca5-9d24-4613-b183-577efc91e1f6",
+      "recepcion": "registrada",
+      "persistido": true,
+      "thingName": "caja-enigmas-99",
+      "tipo": "partida_resuelta",
+      "tipoMensaje": "evento",
+      "seq": 4266457147,
+      "idPartida": 4266457147
+    },
+    {
+      "tsCloudWatchMs": 1796858449009,
+      "requestId": "d6a5ede6-1ed7-44de-b95c-53e8340c88b4",
+      "recepcion": "registrada",
+      "persistido": false,
+      "thingName": "caja-enigmas-99",
+      "tipo": "partida_resuelta",
+      "tipoMensaje": "evento",
+      "seq": 4266457147,
+      "idPartida": 4266457147
+    },
+    {
+      "tsCloudWatchMs": 1796858449042,
+      "requestId": "d6a5ede6-1ed7-44de-b95c-53e8340c88b4",
+      "thingName": "caja-enigmas-99",
+      "fase": "Resumen ya existente",
+      "id": 4266457147,
+      "seq": 4266457147
+    },
+    {
+      "tsCloudWatchMs": 1796858449042,
+      "requestId": "d6a5ede6-1ed7-44de-b95c-53e8340c88b4",
+      "recepcion": "registrada",
+      "persistido": true,
+      "thingName": "caja-enigmas-99",
+      "tipo": "partida_resuelta",
+      "tipoMensaje": "evento",
+      "seq": 4266457147,
+      "idPartida": 4266457147
+    },
+    {
+      "tsCloudWatchMs": 1796858450407,
+      "requestId": "bd4719c3-82f5-4ed4-820a-3bd58a876e31",
+      "recepcion": "registrada",
+      "persistido": false,
+      "thingName": "caja-enigmas-99",
+      "tipo": "partida_perdida",
+      "tipoMensaje": "evento",
+      "seq": 4266457148,
+      "idPartida": 4266457148
+    },
+    {
+      "tsCloudWatchMs": 1796858450441,
+      "requestId": "bd4719c3-82f5-4ed4-820a-3bd58a876e31",
+      "thingName": "caja-enigmas-99",
+      "fase": "Resumen insertado",
+      "id": 4266457148,
+      "seq": 4266457148
+    },
+    {
+      "tsCloudWatchMs": 1796858450441,
+      "requestId": "bd4719c3-82f5-4ed4-820a-3bd58a876e31",
+      "recepcion": "registrada",
+      "persistido": true,
+      "thingName": "caja-enigmas-99",
+      "tipo": "partida_perdida",
+      "tipoMensaje": "evento",
+      "seq": 4266457148,
+      "idPartida": 4266457148
+    },
+    {
+      "tsCloudWatchMs": 1796858453204,
+      "requestId": "95968b8a-00a9-4d08-922a-c60266d7c4bd",
+      "recepcion": "registrada",
+      "persistido": false,
+      "thingName": "caja-enigmas-99",
+      "tipo": "partida_resuelta",
+      "tipoMensaje": "evento",
+      "seq": 4266457147,
+      "idPartida": 4266457147
+    },
+    {
+      "tsCloudWatchMs": 1796858453241,
+      "requestId": "95968b8a-00a9-4d08-922a-c60266d7c4bd",
+      "thingName": "caja-enigmas-99",
+      "fase": "Resumen ya existente",
+      "id": 4266457147,
+      "seq": 4266457147
+    },
+    {
+      "tsCloudWatchMs": 1796858453241,
+      "requestId": "95968b8a-00a9-4d08-922a-c60266d7c4bd",
+      "recepcion": "registrada",
+      "persistido": true,
+      "thingName": "caja-enigmas-99",
+      "tipo": "partida_resuelta",
+      "tipoMensaje": "evento",
+      "seq": 4266457147,
+      "idPartida": 4266457147
+    },
+    {
+      "tsCloudWatchMs": 1796858454594,
+      "requestId": "d8a7b1ee-50ab-4240-9dab-2008949feb14",
+      "recepcion": "registrada",
+      "persistido": false,
+      "thingName": "caja-enigmas-99",
+      "tipo": "desafio_superado",
+      "tipoMensaje": "evento",
+      "seq": 4266457150,
+      "idPartida": 4266457150
+    },
+    {
+      "tsCloudWatchMs": 1796858454601,
+      "requestId": "d8a7b1ee-50ab-4240-9dab-2008949feb14",
+      "recepcion": "registrada",
+      "persistido": true,
+      "thingName": "caja-enigmas-99",
+      "tipo": "desafio_superado",
+      "tipoMensaje": "evento",
+      "seq": 4266457150,
+      "idPartida": 4266457150
+    },
+    {
+      "tsCloudWatchMs": 1796858455889,
+      "requestId": "3cdb1707-2594-4de1-847d-87de19e2820d",
+      "recepcion": "registrada",
+      "persistido": false,
+      "thingName": "caja-enigmas-99",
+      "tipo": "desafio_superado",
+      "tipoMensaje": "evento",
+      "seq": 4266457151,
+      "idPartida": 4266457151
+    },
+    {
+      "tsCloudWatchMs": 1796858455901,
+      "requestId": "3cdb1707-2594-4de1-847d-87de19e2820d",
+      "recepcion": "registrada",
+      "persistido": true,
+      "thingName": "caja-enigmas-99",
+      "tipo": "desafio_superado",
+      "tipoMensaje": "evento",
+      "seq": 4266457151,
+      "idPartida": 4266457151
+    },
+    {
+      "tsCloudWatchMs": 1796858457375,
+      "requestId": "5d1f7f28-4d44-4416-b96d-4702e5f71a21",
+      "recepcion": "registrada",
+      "persistido": false,
+      "thingName": "caja-enigmas-99",
+      "tipo": "desafio_superado",
+      "tipoMensaje": "evento",
+      "seq": 4266457152,
+      "idPartida": 4266457152
+    },
+    {
+      "tsCloudWatchMs": 1796858457381,
+      "requestId": "5d1f7f28-4d44-4416-b96d-4702e5f71a21",
+      "recepcion": "registrada",
+      "persistido": true,
+      "thingName": "caja-enigmas-99",
+      "tipo": "desafio_superado",
+      "tipoMensaje": "evento",
+      "seq": 4266457152,
+      "idPartida": 4266457152
+    },
+    {
+      "tsCloudWatchMs": 1796858458800,
+      "requestId": "1511db62-24a2-4784-9cde-5eac5df6c859",
+      "recepcion": "registrada",
+      "persistido": false,
+      "thingName": "caja-enigmas-99",
+      "tipo": "desafio_superado",
+      "tipoMensaje": "evento",
+      "seq": 4266457153,
+      "idPartida": 4266457153
+    },
+    {
+      "tsCloudWatchMs": 1796858458821,
+      "requestId": "1511db62-24a2-4784-9cde-5eac5df6c859",
+      "recepcion": "registrada",
+      "persistido": true,
+      "thingName": "caja-enigmas-99",
+      "tipo": "desafio_superado",
+      "tipoMensaje": "evento",
+      "seq": 4266457153,
+      "idPartida": 4266457153
+    },
+    {
+      "tsCloudWatchMs": 1796858460220,
+      "requestId": "96d6b0ad-ef9e-4910-b890-274ddd313120",
+      "recepcion": "registrada",
+      "persistido": false,
+      "thingName": "caja-enigmas-99",
+      "tipo": "desafio_superado",
+      "tipoMensaje": "evento",
+      "seq": 4266457154,
+      "idPartida": 4266457154
+    },
+    {
+      "tsCloudWatchMs": 1796858460226,
+      "requestId": "96d6b0ad-ef9e-4910-b890-274ddd313120",
+      "recepcion": "registrada",
+      "persistido": true,
+      "thingName": "caja-enigmas-99",
+      "tipo": "desafio_superado",
+      "tipoMensaje": "evento",
+      "seq": 4266457154,
+      "idPartida": 4266457154
+    },
+    {
+      "tsCloudWatchMs": 1796858461672,
+      "requestId": "0ed6876a-6192-41f1-aad7-50a9eaf271c8",
+      "recepcion": "registrada",
+      "persistido": false,
+      "thingName": "caja-enigmas-99",
+      "tipo": "desafio_superado",
+      "tipoMensaje": "evento",
+      "seq": 4266457155,
+      "idPartida": 4266457155
+    },
+    {
+      "tsCloudWatchMs": 1796858461681,
+      "requestId": "0ed6876a-6192-41f1-aad7-50a9eaf271c8",
+      "recepcion": "registrada",
+      "persistido": true,
+      "thingName": "caja-enigmas-99",
+      "tipo": "desafio_superado",
+      "tipoMensaje": "evento",
+      "seq": 4266457155,
+      "idPartida": 4266457155
+    },
+    {
+      "tsCloudWatchMs": 1796858462986,
+      "requestId": "b44c6d6a-ebe3-4ae7-b8ef-5e41e854e1ab",
+      "recepcion": "registrada",
+      "persistido": false,
+      "thingName": "caja-enigmas-99",
+      "tipo": "desafio_superado",
+      "tipoMensaje": "evento",
+      "seq": 4266457156,
+      "idPartida": 4266457156
+    },
+    {
+      "tsCloudWatchMs": 1796858463001,
+      "requestId": "b44c6d6a-ebe3-4ae7-b8ef-5e41e854e1ab",
+      "recepcion": "registrada",
+      "persistido": true,
+      "thingName": "caja-enigmas-99",
+      "tipo": "desafio_superado",
+      "tipoMensaje": "evento",
+      "seq": 4266457156,
+      "idPartida": 4266457156
+    },
+    {
+      "tsCloudWatchMs": 1796858464478,
+      "requestId": "9c34cf69-c9a3-43d0-9a2e-318dcddb116d",
+      "recepcion": "registrada",
+      "persistido": false,
+      "thingName": "caja-enigmas-99",
+      "tipo": "desafio_superado",
+      "tipoMensaje": "evento",
+      "seq": 4266457157,
+      "idPartida": 4266457157
+    },
+    {
+      "tsCloudWatchMs": 1796858464484,
+      "requestId": "9c34cf69-c9a3-43d0-9a2e-318dcddb116d",
+      "recepcion": "registrada",
+      "persistido": true,
+      "thingName": "caja-enigmas-99",
+      "tipo": "desafio_superado",
+      "tipoMensaje": "evento",
+      "seq": 4266457157,
+      "idPartida": 4266457157
+    },
+    {
+      "tsCloudWatchMs": 1796858465875,
+      "requestId": "e61817eb-05d6-4ed5-bf3e-2d9de5f9e6ae",
+      "recepcion": "registrada",
+      "persistido": false,
+      "thingName": "caja-enigmas-99",
+      "tipo": "desafio_superado",
+      "tipoMensaje": "evento",
+      "seq": 4266457158,
+      "idPartida": 4266457158
+    },
+    {
+      "tsCloudWatchMs": 1796858465881,
+      "requestId": "e61817eb-05d6-4ed5-bf3e-2d9de5f9e6ae",
+      "recepcion": "registrada",
+      "persistido": true,
+      "thingName": "caja-enigmas-99",
+      "tipo": "desafio_superado",
+      "tipoMensaje": "evento",
+      "seq": 4266457158,
+      "idPartida": 4266457158
+    },
+    {
+      "tsCloudWatchMs": 1796858467448,
+      "requestId": "6ad7b337-d08b-4bc2-8a78-96fd3d8eb630",
+      "recepcion": "registrada",
+      "persistido": false,
+      "thingName": "caja-enigmas-99",
+      "tipo": "desafio_superado",
+      "tipoMensaje": "evento",
+      "seq": 4266457159,
+      "idPartida": 4266457159
+    },
+    {
+      "tsCloudWatchMs": 1796858467454,
+      "requestId": "6ad7b337-d08b-4bc2-8a78-96fd3d8eb630",
+      "recepcion": "registrada",
+      "persistido": true,
+      "thingName": "caja-enigmas-99",
+      "tipo": "desafio_superado",
+      "tipoMensaje": "evento",
+      "seq": 4266457159,
+      "idPartida": 4266457159
+    },
+    {
+      "tsCloudWatchMs": 1796858468855,
+      "requestId": "dd1785a5-d8a6-432f-990b-1b1eeb7616c1",
+      "recepcion": "registrada",
+      "persistido": false,
+      "thingName": "caja-enigmas-99",
+      "tipo": "lectura",
+      "seq": 4266457160
+    },
+    {
+      "tsCloudWatchMs": 1796858468861,
+      "requestId": "dd1785a5-d8a6-432f-990b-1b1eeb7616c1",
+      "recepcion": "registrada",
+      "persistido": true,
+      "thingName": "caja-enigmas-99",
+      "tipo": "lectura",
+      "seq": 4266457160
+    }
+  ],
+  "descartesPorCoincidenciaTemporal": [
+    {
+      "tsCloudWatchMs": 1796858451840,
+      "requestId": "c28977ce-458d-4390-bab1-7fe563e292a7",
+      "fase": "Mensaje descartado",
+      "motivo": "tiempoRestanteS: entero fuera de rango"
+    }
+  ],
+  "reportesCorrelacionadosPorRequestId": [
+    {
+      "requestId": "0baafca5-9d24-4613-b183-577efc91e1f6",
+      "tsCloudWatchMs": 1796858446566,
+      "Duration": 3375.49,
+      "Billed Duration": 3453.0,
+      "Memory Size": 256.0,
+      "Max Memory Used": 91.0,
+      "Init Duration": 76.69
+    },
+    {
+      "requestId": "d6a5ede6-1ed7-44de-b95c-53e8340c88b4",
+      "tsCloudWatchMs": 1796858449062,
+      "Duration": 52.28,
+      "Billed Duration": 53.0,
+      "Memory Size": 256.0,
+      "Max Memory Used": 91.0
+    },
+    {
+      "requestId": "bd4719c3-82f5-4ed4-820a-3bd58a876e31",
+      "tsCloudWatchMs": 1796858450443,
+      "Duration": 36.33,
+      "Billed Duration": 37.0,
+      "Memory Size": 256.0,
+      "Max Memory Used": 91.0
+    },
+    {
+      "requestId": "c28977ce-458d-4390-bab1-7fe563e292a7",
+      "tsCloudWatchMs": 1796858451841,
+      "Duration": 2.08,
+      "Billed Duration": 3.0,
+      "Memory Size": 256.0,
+      "Max Memory Used": 91.0
+    },
+    {
+      "requestId": "95968b8a-00a9-4d08-922a-c60266d7c4bd",
+      "tsCloudWatchMs": 1796858453243,
+      "Duration": 39.3,
+      "Billed Duration": 40.0,
+      "Memory Size": 256.0,
+      "Max Memory Used": 91.0
+    },
+    {
+      "requestId": "d8a7b1ee-50ab-4240-9dab-2008949feb14",
+      "tsCloudWatchMs": 1796858454602,
+      "Duration": 8.75,
+      "Billed Duration": 9.0,
+      "Memory Size": 256.0,
+      "Max Memory Used": 91.0
+    },
+    {
+      "requestId": "3cdb1707-2594-4de1-847d-87de19e2820d",
+      "tsCloudWatchMs": 1796858455902,
+      "Duration": 13.28,
+      "Billed Duration": 14.0,
+      "Memory Size": 256.0,
+      "Max Memory Used": 91.0
+    },
+    {
+      "requestId": "5d1f7f28-4d44-4416-b96d-4702e5f71a21",
+      "tsCloudWatchMs": 1796858457383,
+      "Duration": 8.02,
+      "Billed Duration": 9.0,
+      "Memory Size": 256.0,
+      "Max Memory Used": 91.0
+    },
+    {
+      "requestId": "1511db62-24a2-4784-9cde-5eac5df6c859",
+      "tsCloudWatchMs": 1796858458822,
+      "Duration": 22.22,
+      "Billed Duration": 23.0,
+      "Memory Size": 256.0,
+      "Max Memory Used": 91.0
+    },
+    {
+      "requestId": "96d6b0ad-ef9e-4910-b890-274ddd313120",
+      "tsCloudWatchMs": 1796858460241,
+      "Duration": 21.5,
+      "Billed Duration": 22.0,
+      "Memory Size": 256.0,
+      "Max Memory Used": 91.0
+    },
+    {
+      "requestId": "0ed6876a-6192-41f1-aad7-50a9eaf271c8",
+      "tsCloudWatchMs": 1796858461682,
+      "Duration": 11.01,
+      "Billed Duration": 12.0,
+      "Memory Size": 256.0,
+      "Max Memory Used": 91.0
+    },
+    {
+      "requestId": "b44c6d6a-ebe3-4ae7-b8ef-5e41e854e1ab",
+      "tsCloudWatchMs": 1796858463003,
+      "Duration": 17.21,
+      "Billed Duration": 18.0,
+      "Memory Size": 256.0,
+      "Max Memory Used": 91.0
+    },
+    {
+      "requestId": "9c34cf69-c9a3-43d0-9a2e-318dcddb116d",
+      "tsCloudWatchMs": 1796858464487,
+      "Duration": 8.77,
+      "Billed Duration": 9.0,
+      "Memory Size": 256.0,
+      "Max Memory Used": 91.0
+    },
+    {
+      "requestId": "e61817eb-05d6-4ed5-bf3e-2d9de5f9e6ae",
+      "tsCloudWatchMs": 1796858465883,
+      "Duration": 8.34,
+      "Billed Duration": 9.0,
+      "Memory Size": 256.0,
+      "Max Memory Used": 91.0
+    },
+    {
+      "requestId": "6ad7b337-d08b-4bc2-8a78-96fd3d8eb630",
+      "tsCloudWatchMs": 1796858467461,
+      "Duration": 13.44,
+      "Billed Duration": 14.0,
+      "Memory Size": 256.0,
+      "Max Memory Used": 91.0
+    },
+    {
+      "requestId": "dd1785a5-d8a6-432f-990b-1b1eeb7616c1",
+      "tsCloudWatchMs": 1796858468863,
+      "Duration": 7.59,
+      "Billed Duration": 8.0,
+      "Memory Size": 256.0,
+      "Max Memory Used": 91.0
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "fecha": "2026-12-09",
+  "alcance": "Diagnóstico local de AWS CLI y huellas de los ZIP",
+  "regionObjetivo": "us-east-1",
+  "perfil": "caja-enigmas",
+  "awsCliVersion": "2.43.6",
+  "listaPerfilesCodigoSalida": 0,
+  "perfilEncontrado": false,
+  "sts": {
+    "operacion": "get-caller-identity",
+    "codigoSalida": 255,
+    "error": "The config profile (caja-enigmas) could not be found",
+    "solicitudEnviadaAAws": false
+  },
+  "paquetesLocales": [
+    {
+      "funcion": "caja-enigmas-almacenamiento",
+      "archivo": "lambda-almacenamiento/dist/caja-enigmas-almacenamiento.zip",
+      "sha256Base64": "e2DtxxIrtrsqyr+Lf1bxWwHM9oWWNaDR3tAYu+RA32c="
+    },
+    {
+      "funcion": "caja-enigmas-skill",
+      "archivo": "lambda/paquete/caja-enigmas-skill-v3.zip",
+      "sha256Base64": "vs+soV31/hRNU1YS0yb1bDdTbZSAcMXMqFdNxc91pqg="
+    }
+  ],
+  "pruebasSinteticasEnAwsEjecutadas": 0
+}

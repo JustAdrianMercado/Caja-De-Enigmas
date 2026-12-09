@@ -3,7 +3,7 @@
   "Id": "default",
   "Statement": [
     {
-      "Sid": "CajaEnigmasLecturas",
+      "Sid": "CajaEnigmasLecturasCuentaOrigen",
       "Effect": "Allow",
       "Principal": {
         "Service": "iot.amazonaws.com"
@@ -13,11 +13,14 @@
       "Condition": {
         "ArnLike": {
           "AWS:SourceArn": "arn:aws:iot:us-east-1:<ID_CUENTA>:rule/CajaEnigmasLecturas"
+        },
+        "StringEquals": {
+          "AWS:SourceAccount": "<ID_CUENTA>"
         }
       }
     },
     {
-      "Sid": "CajaEnigmasEventos",
+      "Sid": "CajaEnigmasEventosCuentaOrigen",
       "Effect": "Allow",
       "Principal": {
         "Service": "iot.amazonaws.com"
@@ -27,6 +30,9 @@
       "Condition": {
         "ArnLike": {
           "AWS:SourceArn": "arn:aws:iot:us-east-1:<ID_CUENTA>:rule/CajaEnigmasEventos"
+        },
+        "StringEquals": {
+          "AWS:SourceAccount": "<ID_CUENTA>"
         }
       }
     }

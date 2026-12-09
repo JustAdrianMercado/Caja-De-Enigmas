@@ -84,7 +84,7 @@ class TestServicioShadowP4(unittest.TestCase):
             ("leer_modo", "modo", None),
             ("leer_dificultad", "dificultad", "difícil"),
             ("leer_parametros", "longitudSecuencia", True),
-            ("leer_parametros", "toleranciaCm", 3),
+            ("leer_parametros", "toleranciaCm", 1),
             ("leer_parametros", "distanciaObjetivoCm", 41),
             ("leer_parametros", "umbralLuzPorcentaje", "70"),
         )
@@ -93,6 +93,18 @@ class TestServicioShadowP4(unittest.TestCase):
                 self.preparar_estado({"reported": {campo: valor}})
                 with self.assertRaises(ValueError):
                     getattr(self.servicio, metodo)(THING)
+
+    def test_parametros_v3_reportados(self):
+        parametros = {"longitudSecuencia": 7, "toleranciaCm": 3}
+        self.preparar_estado({"reported": parametros})
+        self.assertEqual(self.servicio.leer_parametros(THING), parametros)
+
+    def test_pedir_jugador_escribe_solo_el_nombre_canonico(self):
+        self.servicio.pedir_jugador(THING, "lucia")
+        self.comprobar_parche({"jugador": "lucia"})
+        with self.assertRaises(ValueError):
+            self.servicio.pedir_jugador(THING, "Lucía")
+        self.cliente.update_thing_shadow.assert_called_once()
 
     def test_pedir_juego_limpia_cerradura_en_una_actualizacion(self):
         self.servicio.pedir_modo(THING, "juego")

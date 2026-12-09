@@ -12,8 +12,8 @@ from servicios.servicio_shadow import RANGOS_PARAMETROS
 
 PATRON_ENTERO = re.compile(r"-?[0-9]+")
 DESCRIPCIONES = {
-    "distanciaObjetivoCm": "distancia objetivo en centímetros",
-    "umbralLuzPorcentaje": "umbral de luz en porcentaje",
+    "distanciaObjetivoCm": "La distancia objetivo en centímetros",
+    "umbralLuzPorcentaje": "El umbral de luz en porcentaje",
 }
 
 
@@ -34,7 +34,7 @@ class CambiarParametroIntentHandler(IntentCajaHandler):
         if (not isinstance(texto, str)
                 or not PATRON_ENTERO.fullmatch(texto)
                 or not minimo <= int(texto) <= maximo):
-            return (f"La {DESCRIPCIONES[parametro]} debe ser un número entero "
+            return (f"{DESCRIPCIONES[parametro]} debe ser un número entero "
                     f"entre {minimo} y {maximo}.")
         self.shadow.pedir_parametro(thing_name, parametro, int(texto))
         return ORDEN_PENDIENTE

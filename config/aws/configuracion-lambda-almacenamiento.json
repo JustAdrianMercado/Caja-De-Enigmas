@@ -1,0 +1,14 @@
+{
+  "FunctionName": "caja-enigmas-almacenamiento",
+  "Runtime": "python3.12",
+  "Handler": "lambda_function.lambda_handler",
+  "MemorySize": 256,
+  "Timeout": 15,
+  "Environment": {
+    "Variables": {
+      "TABLA_HISTORICO": "CajaEnigmasHistorico",
+      "TABLA_PARTIDAS": "CajaEnigmasPartidasV2",
+      "DIAS_RETENCION_LECTURAS": "30"
+    }
+  }
+}

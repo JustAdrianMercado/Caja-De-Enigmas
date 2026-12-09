@@ -15,7 +15,7 @@ Tu porción va de punta a punta: el juego de distancia en el ESP32 y, en la Nube
 
 ## Iteración 0 — lun 7 (noche)
 - Revisar y aprobar el contrato v3.
-- Proponer las claves de `CajaEnigmasPartidas` según los 4 patrones de acceso de [pf-00-resumen.md](pf-00-resumen.md#acuerdos-que-fija-el-contrato-v3), y agregarlas al contrato (sección 5.3) en tu primer PR.
+- Proponer las claves de la tabla de partidas según los 4 patrones de acceso de [pf-00-resumen.md](pf-00-resumen.md#acuerdos-que-fija-el-contrato-v3), y agregarlas al contrato (sección 5.3) en tu primer PR.
 
 ## Iteración 1 — mar 8 (mañana): juego de distancia (`DesafioDistancia` v2)
 - Varios objetivos consecutivos (1, 2 o 3 según la dificultad):
@@ -39,7 +39,7 @@ Tu porción va de punta a punta: el juego de distancia en el ESP32 y, en la Nube
 
   Exportar todo a `config/aws/`.
 - **Regla `CajaEnigmasLecturas`:** agregar `seq` al SQL. Exportarla.
-- **Tabla `CajaEnigmasPartidas`:** crearla en la consola, en modo on-demand, con los GSI que hagan falta para los patrones P2 y P3. Exportarla a `config/aws/tabla-partidas.json`. Dar permiso de `PutItem` al rol del almacenamiento y de `Query` al de la skill.
+- **Tabla de partidas:** crearla en modo on-demand, con los GSI para los patrones de acceso. Exportarla a `config/aws/tabla-partidas.json`. Dar permiso de `PutItem` al rol del almacenamiento y de `Query` al de la skill.
 - **`lambda-almacenamiento`:**
   - validar y guardar `seq`;
   - validar `partida_perdida` y los campos nuevos del fin de partida;
@@ -51,7 +51,7 @@ Tu porción va de punta a punta: el juego de distancia en el ESP32 y, en la Nube
   - el score mínimo 0.
 - Probar con el **cliente MQTT** de la consola y los payloads del contrato v3.
 
-**Listo cuando:** un `partida_resuelta` publicado a mano queda en `CajaEnigmasPartidas` con su score, y si se publica dos veces sigue habiendo una sola partida.
+**Listo cuando:** un `partida_resuelta` publicado a mano queda en la tabla de partidas con su score, y si se publica dos veces sigue habiendo una sola partida.
 
 ## Iteración 1 — mar 8 (noche): skill
 - Handlers nuevos, con tests y el patrón de los existentes:
@@ -100,31 +100,41 @@ Para eso revisás el PR de la partida v3 de Adrián y hacés las pruebas sin con
 Llenar al cerrar cada iteración, con lo que **de verdad** quedó hecho. Si un campo no aplica, "—". Qué va en cada campo: [pf-00-resumen.md](pf-00-resumen.md#registro-de-lo-aplicado-en-cada-iteración).
 
 ### Iteración 0 — lun 7
-- **Qué quedó funcionando:**
-- **Archivos, commits y PR:**
-- **Decisiones y por qué:**
-- **Configuración hecha:**
-- **Pruebas y valores medidos:**
-- **Evidencias:**
-- **Cambios al contrato o al plan:**
-- **Problemas y pendientes:**
+- **Qué quedó funcionando:** contrato v3 revisado y esquema de la tabla de partidas definido para P1–P4.
+- **Archivos, commits y PR:** `docs/contratos.md` §5.3 y `config/aws/tabla-partidas.json` en `68cd850`. PR pendiente.
+- **Decisiones y por qué:** clave de tabla por caja e ID para la condición de unicidad. Índices por caja/fecha, jugador/fecha y dificultad/score para consultas `Query`.
+- **Configuración hecha:** definición local on-demand con tres GSI.
+- **Pruebas y valores medidos:** revisión de las consultas contra el esquema y lectura local de la definición JSON.
+- **Evidencias:** [flujo y despliegue](../evidencias/final/datos/README.md).
+- **Cambios al contrato o al plan:** §5.3 agrega GSI y precisa el origen UTC de `tsFin`, según la asignación de Mateo.
+- **Problemas y pendientes:** la tabla inicial tenía `idPartida` String. Se creó `CajaEnigmasPartidasV2` con Number y los tres GSI activos, conservando la tabla inicial. Lucía debe usar V2 en los reportes.
 
 ### Iteración 1 — mar 8
-- **Qué quedó funcionando:**
-- **Archivos, commits y PR:**
-- **Decisiones y por qué:**
-- **Configuración hecha:**
-- **Pruebas y valores medidos:**
-- **Evidencias:**
-- **Cambios al contrato o al plan:**
-- **Problemas y pendientes:**
+- **Qué quedó funcionando:** distancia v2 con guía LED, objetivos, mediana, estabilidad y métricas (RF13 Edge). La ingesta conserva `seq`, valida eventos v3 y guarda histórico y resumen con score (RF10–RF13 Nube). Alexa permite elegir jugador, consultar récord y ranking, y escuchar el tiempo restante. Se corrigió «El umbral de luz» (RF14 y RF19).
+- **Archivos, commits y PR:** código de almacenamiento, score y políticas en `68cd850`. Manejadores de Alexa, repositorio de consulta y pruebas en `0a9834f`. `DesafioDistancia.*` y banco de distancia en `b23340b`. PR pendiente.
+- **Decisiones y por qué:** pérdida de estabilidad es métrica y los errores del juego quedan en cero. Una victoria puntúa con el redondeo del contrato. El resumen se inserta por condición de clave y en un reintento se intentan ambos destinos. Se conserva la compatibilidad con los mensajes P4.
+- **Configuración hecha:** V2 como destino de ambas Lambdas. Almacenamiento en 256 MB. Permisos de ambas reglas limitados a su cuenta y ARN de origen. Los ZIP verificados continúan desplegados.
+- **Pruebas y valores medidos:** 224 pruebas Python, 124 pruebas PlatformIO nativas y 8 casos de distancia con ecos simulados. El score del ejemplo quedó en 563. Compilan el firmware integrado y el banco Serial. La compilación `caja` usó 21,2 % de RAM y 82,0 % de flash.
+- **Evidencias:** [procedimientos, resultados locales y defensa](../evidencias/final/datos/README.md).
+- **Cambios al contrato o al plan:** el banco propio `distancia_v2` queda bajo `firmware/pruebas/distancia/`; el entorno de diagnóstico P4 sigue disponible. El modelo de Alexa pertenece a Lucía.
+- **Problemas y pendientes:** se corrigieron los 128 MB y los dos permisos de invocación sin `AWS:SourceAccount` detectados en la auditoría inicial. Quedan la prueba Serial física y el modelo de Lucía.
 
 ### Iteración 2 — mié 9
-- **Qué quedó funcionando:**
-- **Archivos, commits y PR:**
-- **Decisiones y por qué:**
-- **Configuración hecha:**
-- **Pruebas y valores medidos:**
-- **Evidencias:**
-- **Cambios al contrato o al plan:**
-- **Problemas y pendientes:**
+- **Qué quedó funcionando:** prueba local de la regla de eventos con una entrada v3, histórico y resumen simulados y respuestas del SDK de Alexa. Comparador de integridad por `seq` y latencia con comprobación sintética.
+- **Archivos, commits y PR:** `lambda/tests/test_flujo_partida_v3.py`, `lambda-almacenamiento/ejemplos/partida-v3.json` y `docs/evidencias/final/datos/`. PR pendiente.
+- **Decisiones y por qué:** se separan mediciones en línea y eventos encolados. Los mensajes sin hora de objeto solo sirven para la latencia desde la regla. El histórico conserva la clave P4, por lo que el comparador detecta eventuales duplicados con diferente `tsRegla`.
+- **Configuración hecha:** —.
+- **Pruebas y valores medidos:** después de la migración, V2 guardó la victoria con 563 y la derrota con 160. El duplicado exacto y el fin sin reloj conservaron el resumen original. AWS conservó 12 de 12 secuencias válidas de eventos y una lectura por Basic Ingest. Las 10 muestras a 256 MB dieron 124,3 ms de media y 174 ms de máximo de regla a `tsGuardado`. La serie previa a 128 MB dio 108,3 y 122 ms. Exactitud, integridad, latencia y reconexión con la caja física siguen **No verificado**.
+- **Evidencias:** [guía de la sesión, consultas y comparador](../evidencias/final/datos/README.md).
+- **Cambios al contrato o al plan:** —.
+- **Problemas y pendientes:** esquema, memoria y permisos corregidos por CLI con autorización explícita. Adrián integra y prueba placa y reconexión. Santiago aporta montaje y mediciones del HC-SR04. Lucía compila el modelo v3 y configura V2 y sus índices en los reportes. [Migración y evidencias AWS](../evidencias/final/datos/README.md#migración-autorizada-a-cajaenigmaspartidasv2).
+
+### Iteración 3 — jue 10
+- **Qué quedó funcionando:** material de informe y defensa sobre arquitectura, modelo de datos, reglas, permisos, score, firmware y voz.
+- **Archivos, commits y PR:** [anexo de datos](../evidencias/final/datos/README.md) y registro de este plan. PR pendiente.
+- **Decisiones y por qué:** el anexo aporta el texto para incorporar a `INFORME_FINAL.md` cuando Lucía cree el esqueleto.
+- **Configuración hecha:** —.
+- **Pruebas y valores medidos:** score, unicidad y tres GSI confirmados en AWS. Los handlers de Alexa responden correctamente a una identidad sintética sin vinculación. Quedan las mediciones físicas y la comprobación de voz con una caja vinculada.
+- **Evidencias:** [anexo de datos e integración](../evidencias/final/datos/README.md).
+- **Cambios al contrato o al plan:** —.
+- **Problemas y pendientes:** incorporar al informe compartido las exportaciones AWS enlazadas en el anexo y ensayar la demo con la caja.

@@ -1,0 +1,370 @@
+{
+  "region": "us-east-1",
+  "origen": "Sintético desde AWS CLI, sin ESP32",
+  "thingNameDePrueba": "caja-enigmas-99",
+  "tema": "caja-enigmas/caja-enigmas-99/eventos",
+  "thingNoRegistradoConfirmado": true,
+  "sinDatosPreviosEnAmbasTablas": true,
+  "referencia": "lambda-almacenamiento/ejemplos/partida-v3.json",
+  "inicioUtc": "2026-12-09T23:04:33.173Z",
+  "publicaciones": [
+    {
+      "caso": "victoria",
+      "payload": {
+        "tipo": "partida_resuelta",
+        "idPartida": 4098587973,
+        "seq": 4098587973,
+        "jugador": "pruebaneypativ",
+        "dificultad": "normal",
+        "duracionMs": 135020,
+        "desafiosCompletados": 3,
+        "errores": 2,
+        "tiempoRestanteS": 45,
+        "tsObjeto": "2026-12-09T23:04:33.173Z"
+      },
+      "inicioCliMs": 1796857473179,
+      "finCliMs": 1796857476570,
+      "aceptadoPorApi": true,
+      "error": null
+    },
+    {
+      "caso": "duplicadoExacto",
+      "payload": {
+        "tipo": "partida_resuelta",
+        "idPartida": 4098587973,
+        "seq": 4098587973,
+        "jugador": "pruebaneypativ",
+        "dificultad": "normal",
+        "duracionMs": 135020,
+        "desafiosCompletados": 3,
+        "errores": 2,
+        "tiempoRestanteS": 45,
+        "tsObjeto": "2026-12-09T23:04:33.173Z"
+      },
+      "inicioCliMs": 1796857476570,
+      "finCliMs": 1796857479482,
+      "aceptadoPorApi": true,
+      "error": null
+    },
+    {
+      "caso": "derrota",
+      "payload": {
+        "tipo": "partida_perdida",
+        "idPartida": 4098587974,
+        "seq": 4098587974,
+        "jugador": "pruebaneypativ",
+        "dificultad": "dificil",
+        "duracionMs": 59000,
+        "desafiosCompletados": 1,
+        "errores": 2,
+        "tiempoRestanteS": 121,
+        "tsObjeto": "2026-12-09T23:04:39.482Z",
+        "motivo": "errores",
+        "desafio": "memoria",
+        "etapa": 2
+      },
+      "inicioCliMs": 1796857479482,
+      "finCliMs": 1796857482378,
+      "aceptadoPorApi": true,
+      "error": null
+    },
+    {
+      "caso": "invalido",
+      "payload": {
+        "tipo": "partida_resuelta",
+        "idPartida": 4098587975,
+        "seq": 4098587975,
+        "jugador": "pruebaneypativ",
+        "dificultad": "normal",
+        "duracionMs": 135020,
+        "desafiosCompletados": 3,
+        "errores": 2,
+        "tiempoRestanteS": 181,
+        "tsObjeto": "2026-12-09T23:04:42.380Z"
+      },
+      "inicioCliMs": 1796857482380,
+      "finCliMs": 1796857485044,
+      "aceptadoPorApi": true,
+      "error": null
+    },
+    {
+      "caso": "republicadoSinReloj",
+      "payload": {
+        "tipo": "partida_resuelta",
+        "idPartida": 4098587973,
+        "seq": 4098587973,
+        "jugador": "pruebaneypativ",
+        "dificultad": "normal",
+        "duracionMs": 135020,
+        "desafiosCompletados": 3,
+        "errores": 2,
+        "tiempoRestanteS": 45
+      },
+      "inicioCliMs": 1796857485047,
+      "finCliMs": 1796857487626,
+      "aceptadoPorApi": true,
+      "error": null
+    },
+    {
+      "caso": "latencia-01",
+      "payload": {
+        "tipo": "desafio_superado",
+        "idPartida": 4098587976,
+        "seq": 4098587976,
+        "jugador": "pruebaneypativ",
+        "dificultad": "normal",
+        "desafio": "distancia",
+        "etapa": 1,
+        "duracionMs": 4500,
+        "intentos": 1,
+        "errores": 0,
+        "metricas": {
+          "objetivosLogrados": 2,
+          "errorMedioMm": 5,
+          "tiempoMedioObjetivoMs": 2250,
+          "perdidasEstabilidad": 0
+        },
+        "tsObjeto": "2026-12-09T23:04:47.626Z"
+      },
+      "inicioCliMs": 1796857487626,
+      "finCliMs": 1796857490222,
+      "aceptadoPorApi": true,
+      "error": null
+    },
+    {
+      "caso": "latencia-02",
+      "payload": {
+        "tipo": "desafio_superado",
+        "idPartida": 4098587977,
+        "seq": 4098587977,
+        "jugador": "pruebaneypativ",
+        "dificultad": "normal",
+        "desafio": "distancia",
+        "etapa": 1,
+        "duracionMs": 4500,
+        "intentos": 1,
+        "errores": 0,
+        "metricas": {
+          "objetivosLogrados": 2,
+          "errorMedioMm": 5,
+          "tiempoMedioObjetivoMs": 2250,
+          "perdidasEstabilidad": 0
+        },
+        "tsObjeto": "2026-12-09T23:04:50.222Z"
+      },
+      "inicioCliMs": 1796857490222,
+      "finCliMs": 1796857492651,
+      "aceptadoPorApi": true,
+      "error": null
+    },
+    {
+      "caso": "latencia-03",
+      "payload": {
+        "tipo": "desafio_superado",
+        "idPartida": 4098587978,
+        "seq": 4098587978,
+        "jugador": "pruebaneypativ",
+        "dificultad": "normal",
+        "desafio": "distancia",
+        "etapa": 1,
+        "duracionMs": 4500,
+        "intentos": 1,
+        "errores": 0,
+        "metricas": {
+          "objetivosLogrados": 2,
+          "errorMedioMm": 5,
+          "tiempoMedioObjetivoMs": 2250,
+          "perdidasEstabilidad": 0
+        },
+        "tsObjeto": "2026-12-09T23:04:52.653Z"
+      },
+      "inicioCliMs": 1796857492653,
+      "finCliMs": 1796857495371,
+      "aceptadoPorApi": true,
+      "error": null
+    },
+    {
+      "caso": "latencia-04",
+      "payload": {
+        "tipo": "desafio_superado",
+        "idPartida": 4098587979,
+        "seq": 4098587979,
+        "jugador": "pruebaneypativ",
+        "dificultad": "normal",
+        "desafio": "distancia",
+        "etapa": 1,
+        "duracionMs": 4500,
+        "intentos": 1,
+        "errores": 0,
+        "metricas": {
+          "objetivosLogrados": 2,
+          "errorMedioMm": 5,
+          "tiempoMedioObjetivoMs": 2250,
+          "perdidasEstabilidad": 0
+        },
+        "tsObjeto": "2026-12-09T23:04:55.373Z"
+      },
+      "inicioCliMs": 1796857495373,
+      "finCliMs": 1796857498255,
+      "aceptadoPorApi": true,
+      "error": null
+    },
+    {
+      "caso": "latencia-05",
+      "payload": {
+        "tipo": "desafio_superado",
+        "idPartida": 4098587980,
+        "seq": 4098587980,
+        "jugador": "pruebaneypativ",
+        "dificultad": "normal",
+        "desafio": "distancia",
+        "etapa": 1,
+        "duracionMs": 4500,
+        "intentos": 1,
+        "errores": 0,
+        "metricas": {
+          "objetivosLogrados": 2,
+          "errorMedioMm": 5,
+          "tiempoMedioObjetivoMs": 2250,
+          "perdidasEstabilidad": 0
+        },
+        "tsObjeto": "2026-12-09T23:04:58.255Z"
+      },
+      "inicioCliMs": 1796857498255,
+      "finCliMs": 1796857501515,
+      "aceptadoPorApi": true,
+      "error": null
+    },
+    {
+      "caso": "latencia-06",
+      "payload": {
+        "tipo": "desafio_superado",
+        "idPartida": 4098587981,
+        "seq": 4098587981,
+        "jugador": "pruebaneypativ",
+        "dificultad": "normal",
+        "desafio": "distancia",
+        "etapa": 1,
+        "duracionMs": 4500,
+        "intentos": 1,
+        "errores": 0,
+        "metricas": {
+          "objetivosLogrados": 2,
+          "errorMedioMm": 5,
+          "tiempoMedioObjetivoMs": 2250,
+          "perdidasEstabilidad": 0
+        },
+        "tsObjeto": "2026-12-09T23:05:01.519Z"
+      },
+      "inicioCliMs": 1796857501519,
+      "finCliMs": 1796857504218,
+      "aceptadoPorApi": true,
+      "error": null
+    },
+    {
+      "caso": "latencia-07",
+      "payload": {
+        "tipo": "desafio_superado",
+        "idPartida": 4098587982,
+        "seq": 4098587982,
+        "jugador": "pruebaneypativ",
+        "dificultad": "normal",
+        "desafio": "distancia",
+        "etapa": 1,
+        "duracionMs": 4500,
+        "intentos": 1,
+        "errores": 0,
+        "metricas": {
+          "objetivosLogrados": 2,
+          "errorMedioMm": 5,
+          "tiempoMedioObjetivoMs": 2250,
+          "perdidasEstabilidad": 0
+        },
+        "tsObjeto": "2026-12-09T23:05:04.221Z"
+      },
+      "inicioCliMs": 1796857504221,
+      "finCliMs": 1796857506832,
+      "aceptadoPorApi": true,
+      "error": null
+    },
+    {
+      "caso": "latencia-08",
+      "payload": {
+        "tipo": "desafio_superado",
+        "idPartida": 4098587983,
+        "seq": 4098587983,
+        "jugador": "pruebaneypativ",
+        "dificultad": "normal",
+        "desafio": "distancia",
+        "etapa": 1,
+        "duracionMs": 4500,
+        "intentos": 1,
+        "errores": 0,
+        "metricas": {
+          "objetivosLogrados": 2,
+          "errorMedioMm": 5,
+          "tiempoMedioObjetivoMs": 2250,
+          "perdidasEstabilidad": 0
+        },
+        "tsObjeto": "2026-12-09T23:05:06.834Z"
+      },
+      "inicioCliMs": 1796857506836,
+      "finCliMs": 1796857509989,
+      "aceptadoPorApi": true,
+      "error": null
+    },
+    {
+      "caso": "latencia-09",
+      "payload": {
+        "tipo": "desafio_superado",
+        "idPartida": 4098587984,
+        "seq": 4098587984,
+        "jugador": "pruebaneypativ",
+        "dificultad": "normal",
+        "desafio": "distancia",
+        "etapa": 1,
+        "duracionMs": 4500,
+        "intentos": 1,
+        "errores": 0,
+        "metricas": {
+          "objetivosLogrados": 2,
+          "errorMedioMm": 5,
+          "tiempoMedioObjetivoMs": 2250,
+          "perdidasEstabilidad": 0
+        },
+        "tsObjeto": "2026-12-09T23:05:10.021Z"
+      },
+      "inicioCliMs": 1796857510021,
+      "finCliMs": 1796857512722,
+      "aceptadoPorApi": true,
+      "error": null
+    },
+    {
+      "caso": "latencia-10",
+      "payload": {
+        "tipo": "desafio_superado",
+        "idPartida": 4098587985,
+        "seq": 4098587985,
+        "jugador": "pruebaneypativ",
+        "dificultad": "normal",
+        "desafio": "distancia",
+        "etapa": 1,
+        "duracionMs": 4500,
+        "intentos": 1,
+        "errores": 0,
+        "metricas": {
+          "objetivosLogrados": 2,
+          "errorMedioMm": 5,
+          "tiempoMedioObjetivoMs": 2250,
+          "perdidasEstabilidad": 0
+        },
+        "tsObjeto": "2026-12-09T23:05:12.725Z"
+      },
+      "inicioCliMs": 1796857512725,
+      "finCliMs": 1796857516051,
+      "aceptadoPorApi": true,
+      "error": null
+    }
+  ],
+  "finUtc": "2026-12-09T23:05:16.053Z"
+}

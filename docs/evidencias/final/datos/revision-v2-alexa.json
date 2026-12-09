@@ -1,0 +1,28 @@
+{
+  "fechaUtc": "2026-12-09T23:23:58.980Z",
+  "region": "us-east-1",
+  "funcion": "caja-enigmas-skill",
+  "usuarioSinteticoSinVinculacionConfirmado": true,
+  "respuestas": [
+    {
+      "intent": "ConsultarRecordIntent",
+      "invocacion": {
+        "StatusCode": 200,
+        "FunctionError": null,
+        "ExecutedVersion": "$LATEST"
+      },
+      "texto": "<speak>Todavía no tienes una caja vinculada. Puedes decir: vincula mi caja uno con el código de cuatro dígitos.</speak>",
+      "ofreceVincular": true
+    },
+    {
+      "intent": "ConsultarRankingIntent",
+      "invocacion": {
+        "StatusCode": 200,
+        "FunctionError": null,
+        "ExecutedVersion": "$LATEST"
+      },
+      "texto": "<speak>Todavía no tienes una caja vinculada. Puedes decir: vincula mi caja uno con el código de cuatro dígitos.</speak>",
+      "ofreceVincular": true
+    }
+  ]
+}

@@ -12,7 +12,7 @@ Este documento fija los nombres, formatos y reglas que comparten el firmware, la
 - **Partida v3:** orden aleatorio de los desafíos, límite de 180 s, partida **perdida** por errores o por tiempo, y métricas de cada juego en los eventos.
 - **Integridad:** `seq` en cada mensaje que publica el ESP32.
 - **Tabla de dificultades** nueva (juegos de la propuesta *Escape Room IoT 2.0*).
-- **Score** calculado en la Nube (sección 9.4) y tabla nueva `CajaEnigmasPartidas` (sección 5.3).
+- **Score** calculado en la Nube (sección 9.4) y tabla de partidas `CajaEnigmasPartidasV2` (sección 5.3).
 - **Red:** portal cautivo con WiFiManager (sección 11). Las credenciales WiFi ya no están en el código.
 - **Skill:** jugador, récord y ranking. **Reportes:** Lambda `caja-enigmas-reportes` con una Function URL de solo lectura.
 
@@ -277,9 +277,11 @@ Para `ts` se usa `tsObjeto` si vino en el mensaje y, si no, `tsRegla`.
 | 6 | Alertas recientes de todas las cajas | `Query` sobre el GSI `alertas-por-fecha` con `categoriaAlerta = sin_reporte`, `ScanIndexForward = false`. |
 | 7 (**v3**) | Mensajes de una caja en un rango, para cruzar por `seq` | Igual que el 1, sin filtrar `tipo`, leyendo `seq`. |
 
-### 5.3 `CajaEnigmasPartidas` (nueva)
+### 5.3 `CajaEnigmasPartidasV2`
 
 Un resumen por partida terminada, con su score. Lo escribe la Lambda de almacenamiento al recibir `partida_resuelta` o `partida_perdida`, con **escritura condicional** (`attribute_not_exists`) para que un evento repetido no duplique la partida. Capacidad *on-demand*.
+
+`CajaEnigmasPartidasV2` reemplaza a `CajaEnigmasPartidas`, que se conserva con el esquema anterior. Los consumidores del Proyecto Final deben usar `TABLA_PARTIDAS=CajaEnigmasPartidasV2`. El contrato de los eventos y los nombres de los índices se conservan.
 
 | Atributo | Tipo | Origen |
 |---|---|---|
@@ -289,19 +291,26 @@ Un resumen por partida terminada, con su score. Lo escribe la Lambda de almacena
 | `motivo`, `desafio`, `etapa` | S, S, N | Solo en las perdidas. |
 | `duracionMs`, `desafiosCompletados`, `errores`, `tiempoRestanteS` | N | El evento. |
 | `score` | N | Calculado por la Lambda (sección 9.4). |
-| `tsFin` | S | `ts` del evento de fin de partida (ISO-8601 UTC con ms). |
+| `tsFin` | S | Fecha del evento de fin, sin el sufijo del histórico. ISO-8601 UTC con ms, de `tsObjeto` o, en su ausencia, de `tsRegla`. |
 | `seq` | N | El del evento de fin de partida. |
 
-**Mateo fija en su PR las claves y los GSI** según los patrones de acceso de la [planificación](planificacion/pf-00-resumen.md#acuerdos-que-fija-el-contrato-v3): P1 partidas de una caja por fecha, P2 partidas de un jugador por fecha, P3 mejores scores de una dificultad y P4 una partida por (`thingName`, `idPartida`).
+La [definición de la tabla](../config/aws/tabla-partidas.json) materializa los cuatro patrones de la [planificación](planificacion/pf-00-resumen.md#acuerdos-que-fija-el-contrato-v3). Los tres GSI proyectan todos los atributos.
+
+| Patrón | Tabla o índice | Partición | Ordenamiento | Operación |
+|---|---|---|---|---|
+| P1 | `partidas-por-caja-fecha` | `thingName` (S) | `tsFin` (S) | `Query` por caja con `tsFin BETWEEN`. |
+| P2 | `partidas-por-jugador-fecha` | `jugador` (S) | `tsFin` (S) | `Query` por jugador con rango opcional. Para el récord se recorren las páginas y se conserva el mayor score. |
+| P3 | `partidas-por-dificultad-score` | `dificultad` (S) | `score` (N) | `Query` descendente. Alexa lee hasta tres partidas entre todas las cajas. Los empates de score ocupan filas separadas. |
+| P4 | `CajaEnigmasPartidasV2` | `thingName` (S) | `idPartida` (N) | `PutItem` con `attribute_not_exists(thingName)`, evaluado para el par de claves. |
 
 ## 6. Lambdas, reglas de AWS IoT y regla programada
 
 | Función | Carpeta | Disparador | Responsabilidad | Rol y permisos mínimos | Variables de entorno |
 |---|---|---|---|---|---|
-| `caja-enigmas-skill` | `lambda/` | Alexa Skills Kit, con verificación del Skill ID | Backend de la skill. | `caja-enigmas-lambda-rol` ([política](../config/aws/politica-rol-lambda.json)): los de la v2, más `dynamodb:Query` sobre `CajaEnigmasPartidas` y sus índices (récord y ranking), y logs solo de su propio grupo. | `TABLA_VINCULACIONES=CajaEnigmasVinculaciones`, `TABLA_PARTIDAS=CajaEnigmasPartidas`, `PREFIJO_THING=caja-enigmas-`, `IOT_ENDPOINT`. |
-| `caja-enigmas-almacenamiento` | `lambda-almacenamiento/` | Reglas `CajaEnigmasLecturas` y `CajaEnigmasEventos` | Valida tipos y rangos (secciones 2 y 3.2), descarta los mensajes inválidos registrando el motivo, enriquece (`thingName`, `ts`, `tsGuardado`, `expiraEn`) y guarda. **v3:** al recibir el fin de una partida, calcula el score y escribe el resumen en `CajaEnigmasPartidas`. **256 MB.** | `caja-enigmas-almacenamiento-rol`: `dynamodb:PutItem` sobre `CajaEnigmasHistorico` y `CajaEnigmasPartidas`, y logs solo de su propio grupo. | `TABLA_HISTORICO=CajaEnigmasHistorico`, `TABLA_PARTIDAS=CajaEnigmasPartidas`, `DIAS_RETENCION_LECTURAS=30`. |
+| `caja-enigmas-skill` | `lambda/` | Alexa Skills Kit, con verificación del Skill ID | Backend de la skill. | `caja-enigmas-lambda-rol` ([política](../config/aws/politica-rol-lambda.json)): los de la v2, más `dynamodb:Query` sobre los dos índices de voz de `CajaEnigmasPartidasV2`, y logs solo de su propio grupo. | `TABLA_VINCULACIONES=CajaEnigmasVinculaciones`, `TABLA_PARTIDAS=CajaEnigmasPartidasV2`, `PREFIJO_THING=caja-enigmas-`, `IOT_ENDPOINT`. |
+| `caja-enigmas-almacenamiento` | `lambda-almacenamiento/` | Reglas `CajaEnigmasLecturas` y `CajaEnigmasEventos` | Valida tipos y rangos (secciones 2 y 3.2), descarta los mensajes inválidos registrando el motivo, enriquece (`thingName`, `ts`, `tsGuardado`, `expiraEn`) y guarda. **v3:** al recibir el fin de una partida, calcula el score y escribe el resumen en `CajaEnigmasPartidasV2`. **256 MB.** | `caja-enigmas-almacenamiento-rol`: `dynamodb:PutItem` sobre `CajaEnigmasHistorico` y `CajaEnigmasPartidasV2`, y logs solo de su propio grupo. | `TABLA_HISTORICO=CajaEnigmasHistorico`, `TABLA_PARTIDAS=CajaEnigmasPartidasV2`, `DIAS_RETENCION_LECTURAS=30`. |
 | `caja-enigmas-vigilancia` | `lambda-vigilancia/` | Regla programada de EventBridge `caja-enigmas-vigilancia-cada-5-min`, `rate(5 minutes)` | Lógica de la Nube: detecta las cajas sin reportar (sección 9.3). | `caja-enigmas-vigilancia-rol` ([política](../config/aws/politica-rol-vigilancia.json)): `iot:ListThings`, y `dynamodb:Query` y `dynamodb:PutItem` sobre `CajaEnigmasHistorico`, y logs solo de su propio grupo. No usa el GSI. | `TABLA_HISTORICO=CajaEnigmasHistorico`, `PREFIJO_THING=caja-enigmas-`, `MINUTOS_SIN_REPORTE=15`. |
-| `caja-enigmas-reportes` (**v3**) | `lambda-reportes/` | **Function URL** de solo lectura, con CORS solo para el origen del panel y concurrencia reservada | Calcula los indicadores de los reportes (sección 6.1). | `caja-enigmas-reportes-rol`: solo `dynamodb:Query` sobre `CajaEnigmasHistorico`, `CajaEnigmasPartidas` y sus índices, y logs solo de su propio grupo. | `TABLA_HISTORICO`, `TABLA_PARTIDAS`, `ORIGEN_PANEL`. |
+| `caja-enigmas-reportes` (**v3**) | `lambda-reportes/` | **Function URL** de solo lectura, con CORS solo para el origen del panel y concurrencia reservada | Calcula los indicadores de los reportes (sección 6.1). | `caja-enigmas-reportes-rol`: solo `dynamodb:Query` sobre `CajaEnigmasHistorico`, `CajaEnigmasPartidasV2` y sus índices, y logs solo de su propio grupo. | `TABLA_HISTORICO`, `TABLA_PARTIDAS=CajaEnigmasPartidasV2`, `ORIGEN_PANEL`. |
 
 Todas usan Python 3.12 en us-east-1.
 
@@ -362,7 +371,7 @@ FROM 'caja-enigmas/+/eventos'
 | `ConsultarParametrosIntent` | — | La dificultad, `longitudSecuencia`, `toleranciaCm`, `distanciaObjetivoCm` y `umbralLuzPorcentaje` reportados. |
 | `ConsultarSensoresIntent` | — | Lee las mediciones `reported.distanciaCm` y `reported.luzPorcentaje` de la caja vinculada. Informa cada lectura válida y avisa si alguna o ambas faltan o son inválidas. No escribe en el Shadow. |
 | `SeleccionarJugadorIntent` (**v3**) | `nombre` (`AMAZON.FirstName`) | Normaliza el nombre (sección 2) y escribe `desired.jugador`. Si después de normalizar no tiene de 2 a 20 letras, lo explica y no escribe nada. Vale desde la próxima partida. |
-| `ConsultarRecordIntent` (**v3**) | — | El mejor score del jugador reportado en la caja vinculada, con su dificultad y fecha (patrón P2 de `CajaEnigmasPartidas`). Sin partidas, lo explica. |
+| `ConsultarRecordIntent` (**v3**) | — | El mejor score del jugador reportado en la caja vinculada, con su dificultad y fecha (patrón P2 de `CajaEnigmasPartidasV2`). Sin partidas, lo explica. |
 | `ConsultarRankingIntent` (**v3**) | `dificultad` (`TipoDificultad`, opcional) | Los 3 mejores scores de la dificultad pedida o, si no se dice, de la reportada (patrón P3). |
 | `AMAZON.HelpIntent`, `CancelIntent`, `StopIntent`, `FallbackIntent`, `NavigateHomeIntent` | — | Intents integrados. |
 

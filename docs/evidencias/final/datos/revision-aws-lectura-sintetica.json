@@ -1,0 +1,69 @@
+{
+  "fechaUtc": "2026-12-09T23:09:13.641Z",
+  "region": "us-east-1",
+  "origen": "Basic Ingest sin actualizar un Shadow",
+  "tema": "$aws/rules/CajaEnigmasLecturas/$aws/things/caja-enigmas-99/shadow/update/accepted",
+  "payload": {
+    "state": {
+      "reported": {
+        "distanciaCm": 24,
+        "luzPorcentaje": 31,
+        "seq": 4098587986
+      }
+    }
+  },
+  "aceptadoPorApi": true,
+  "errorPublicacion": null,
+  "itemsHistorico": [
+    {
+      "tipo": {
+        "S": "lectura"
+      },
+      "thingName": {
+        "S": "caja-enigmas-99"
+      },
+      "distanciaCm": {
+        "N": "24"
+      },
+      "tsGuardado": {
+        "N": "1796857748444"
+      },
+      "expiraEn": {
+        "N": "1799449748"
+      },
+      "seq": {
+        "N": "4098587986"
+      },
+      "tsRegla": {
+        "N": "1796857748257"
+      },
+      "luzPorcentaje": {
+        "N": "31"
+      },
+      "ts": {
+        "S": "2026-12-09T23:09:08.257Z#lectura"
+      }
+    }
+  ],
+  "cloudWatch": [
+    {
+      "tsCloudWatchMs": 1796857748427,
+      "requestId": "1056a76a-9747-477a-bebd-9a6319cd1201",
+      "recepcion": "registrada",
+      "persistido": false,
+      "thingName": "caja-enigmas-99",
+      "tipo": "lectura",
+      "seq": 4098587986
+    },
+    {
+      "tsCloudWatchMs": 1796857748485,
+      "requestId": "1056a76a-9747-477a-bebd-9a6319cd1201",
+      "recepcion": "registrada",
+      "persistido": true,
+      "thingName": "caja-enigmas-99",
+      "tipo": "lectura",
+      "seq": 4098587986
+    }
+  ],
+  "relecturaUtc": "2026-12-09T23:11:03.633Z"
+}

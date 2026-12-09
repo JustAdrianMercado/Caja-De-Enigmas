@@ -19,7 +19,7 @@ CODIGOS_AWS = frozenset({
 })
 OPERACIONES_AWS = frozenset({
     "DescribeThing", "GetThingShadow", "UpdateThingShadow",
-    "GetItem", "PutItem", "DeleteItem",
+    "GetItem", "PutItem", "DeleteItem", "Query",
 })
 
 

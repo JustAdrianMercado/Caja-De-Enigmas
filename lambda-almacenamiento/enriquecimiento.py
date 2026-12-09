@@ -1,6 +1,7 @@
-"""Construcción pura de ítems del histórico acordado en el contrato v2."""
+"""Construcción pura de ítems para el histórico y los resúmenes."""
 
-from validacion import CAMPOS_EVENTO, CAMPOS_LECTURA, fecha_desde_epoch_ms
+from puntuacion import calcular_score
+from validacion import CAMPOS_EVENTO, CAMPOS_FIN, CAMPOS_LECTURA, fecha_desde_epoch_ms
 
 
 DIAS_RETENCION_LECTURAS = 30
@@ -40,3 +41,19 @@ def construir_item(mensaje, ts_guardado_ms,
             + dias_retencion * SEGUNDOS_POR_DIA
         )
     return item
+
+
+def construir_partida(item):
+    """Toma los campos del fin validado y separa fecha de sufijo histórico."""
+    es_ganada = item["evento"] == "partida_resuelta"
+    campos = ("thingName", "idPartida", "jugador", "dificultad", "seq", *CAMPOS_FIN)
+    if not es_ganada:
+        campos += ("motivo", "desafio", "etapa")
+    return {
+        **{campo: item[campo] for campo in campos},
+        "resultado": "ganada" if es_ganada else "perdida",
+        "tsFin": item["ts"].split("#", 1)[0],
+        "score": calcular_score(item["dificultad"], es_ganada,
+                                item["desafiosCompletados"], item["errores"],
+                                item["tiempoRestanteS"]),
+    }
