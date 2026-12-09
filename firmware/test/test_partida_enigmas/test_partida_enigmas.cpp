@@ -131,7 +131,7 @@ void test_pulsar_inicio_cierra_la_cerradura_y_empieza_la_memoria() {
     TEST_ASSERT_TRUE(caja.partida.estado() == EstadoPartida::EnCurso);
     TEST_ASSERT_EQUAL_STRING("memoria", caja.partida.desafioActual());
     TEST_ASSERT_EQUAL_INT(1, caja.memoria.vecesIniciado);
-    TEST_ASSERT_EQUAL_UINT8(4, caja.memoria.ultimosParametros.longitudSecuencia);
+    TEST_ASSERT_EQUAL_UINT8(5, caja.memoria.ultimosParametros.longitudSecuencia);
 }
 
 void test_partida_completa_produce_la_secuencia_del_contrato_y_abre() {
@@ -320,10 +320,10 @@ void test_parametros_nuevos_se_aplican_en_el_proximo_iniciar() {
     ConfiguracionJuego dificil;
     dificil.dificultad = Dificultad::Dificil;
     caja.partida.establecerConfiguracion(dificil);
-    TEST_ASSERT_EQUAL_UINT8(4, caja.memoria.ultimosParametros.longitudSecuencia);
+    TEST_ASSERT_EQUAL_UINT8(5, caja.memoria.ultimosParametros.longitudSecuencia);
 
     caja.fallar(caja.memoria, 1000);
-    TEST_ASSERT_EQUAL_UINT8(6, caja.memoria.ultimosParametros.longitudSecuencia);
+    TEST_ASSERT_EQUAL_UINT8(7, caja.memoria.ultimosParametros.longitudSecuencia);
 }
 
 void test_duracion_se_satura_en_una_hora() {

@@ -11,7 +11,10 @@ enum class EstadoCerradura : uint8_t { Cerrada, Abierta };
 // La NVS guarda el numero de cada valor: no cambiar el orden, solo agregar al final.
 enum class ModoCaja : uint8_t { Juego, Manual };
 
-enum class EstadoPartida : uint8_t { Esperando, EnCurso, Resuelta };
+enum class EstadoPartida : uint8_t { Esperando, EnCurso, Resuelta, Perdida };
+
+// Por que se perdio una partida (contrato, seccion 9.2).
+enum class MotivoPerdida : uint8_t { Errores, Tiempo };
 
 // Quien provoco un evento: el juego en el ESP32, una orden de voz o una regla de la Nube.
 enum class OrigenEvento : uint8_t { Edge, Voz, Nube };

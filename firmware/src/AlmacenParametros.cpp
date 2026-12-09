@@ -11,8 +11,10 @@ constexpr char ClaveModo[] = "modo";
 constexpr char ClaveDificultad[] = "dificultad";
 constexpr char ClaveDistanciaObjetivo[] = "distanciaCm";
 constexpr char ClaveUmbralLuz[] = "umbralLuz";
+constexpr char ClaveJugador[] = "jugador";
 constexpr char ClaveIdPartida[] = "idPartida";
 constexpr char ClaveSolicitudPartida[] = "solicitud";
+constexpr char ClaveSeq[] = "seq";
 constexpr bool SoloLectura = true;
 
 // Valor que no es valido en ningun campo: si falta la clave, se usa el de fabrica.
@@ -33,9 +35,13 @@ ConfiguracionJuego AlmacenParametros::cargarConfiguracion() const {
     const uint8_t dificultad = memoria.getUChar(ClaveDificultad, ValorAusente);
     const uint8_t distanciaObjetivoCm = memoria.getUChar(ClaveDistanciaObjetivo, ValorAusente);
     const uint8_t umbralLuzPorcentaje = memoria.getUChar(ClaveUmbralLuz, ValorAusente);
+    char jugador[LongitudMaximaJugador + 1] = {};  // Vacio si falta: queda "invitado".
+    if (memoria.isKey(ClaveJugador)) {
+        memoria.getString(ClaveJugador, jugador, sizeof(jugador));
+    }
     memoria.end();
     return ConfiguracionJuego::desdeValoresGuardados(modo, dificultad, distanciaObjetivoCm,
-                                                     umbralLuzPorcentaje);
+                                                     umbralLuzPorcentaje, jugador);
 }
 
 void AlmacenParametros::guardarConfiguracion(const ConfiguracionJuego& configuracion) const {
@@ -49,7 +55,8 @@ void AlmacenParametros::guardarConfiguracion(const ConfiguracionJuego& configura
         memoria.putUChar(ClaveModo, static_cast<uint8_t>(configuracion.modo)) > 0 &&
         memoria.putUChar(ClaveDificultad, static_cast<uint8_t>(configuracion.dificultad)) > 0 &&
         memoria.putUChar(ClaveDistanciaObjetivo, configuracion.distanciaObjetivoCm) > 0 &&
-        memoria.putUChar(ClaveUmbralLuz, configuracion.umbralLuzPorcentaje) > 0;
+        memoria.putUChar(ClaveUmbralLuz, configuracion.umbralLuzPorcentaje) > 0 &&
+        memoria.putString(ClaveJugador, configuracion.jugador.texto()) > 0;
     memoria.end();
     if (!seGuardo) {
         avisarErrorDeEscritura();
@@ -70,6 +77,14 @@ uint32_t AlmacenParametros::cargarSolicitudPartida() const {
 
 void AlmacenParametros::guardarSolicitudPartida(uint32_t solicitudPartida) const {
     guardarContador(ClaveSolicitudPartida, solicitudPartida);
+}
+
+uint32_t AlmacenParametros::cargarSeq() const {
+    return cargarContador(ClaveSeq);
+}
+
+void AlmacenParametros::guardarSeq(uint32_t seq) const {
+    guardarContador(ClaveSeq, seq);
 }
 
 uint32_t AlmacenParametros::cargarContador(const char* clave) const {
