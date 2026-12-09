@@ -132,10 +132,18 @@ Llenar al cerrar cada iteración, con lo que **de verdad** quedó hecho. Si un c
 
 ### Iteración 2 — mié 9
 - **Qué quedó funcionando:**
-- **Archivos, commits y PR:**
-- **Decisiones y por qué:**
-- **Configuración hecha:**
-- **Pruebas y valores medidos:**
-- **Evidencias:**
-- **Cambios al contrato o al plan:**
+  - Procedimiento y planillas de las mediciones en `docs/evidencias/final/red/README.md`.
+  - La política de IoT, revisada contra el contrato v3: sigue siendo mínima y no cambia, porque la v3 no agrega temas MQTT.
+  - La política del rol de la vigilancia, preparada con `CreateLogGroup` limitado a su grupo de logs.
+  - Sin secretos versionados en el repo (búsqueda de claves privadas, certificados, access keys y endpoint).
+  - Borrador de las secciones del informe en la rama `docs/informe-final-adrian`.
+- **Archivos, commits y PR:** PR #22 y rama `docs/informe-final-adrian` (sin PR).
+- **Decisiones y por qué:** el borrador del informe va en una rama aparte. `INFORME_FINAL.md` lo crea Lucía, y así el borrador no llega a `main`.
+- **Configuración hecha:** — (la política de la vigilancia se aplica a mano en IAM).
+- **Pruebas y valores medidos:** — (sin placa conectada).
+- **Evidencias:** —
+- **Cambios al contrato o al plan:** —
 - **Problemas y pendientes:**
+  - Integrar los juegos v2: Santiago y Mateo todavía no subieron sus ramas.
+  - Las mediciones ×10 con la caja, la alerta con Santiago y la estabilidad ≥30 min con los cuatro.
+  - Aplicar la política de la vigilancia en IAM.
