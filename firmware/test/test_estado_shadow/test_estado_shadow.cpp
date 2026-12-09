@@ -10,7 +10,8 @@
 namespace {
 
 constexpr char CodigoDePrueba[] = "4821";
-constexpr char VersionDePrueba[] = "0.3.0";
+constexpr char VersionDePrueba[] = "0.5.0";
+constexpr uint32_t SeqDePrueba = 41;
 
 OrdenesShadow leerDelta(const char* json) {
     OrdenesShadow ordenes;
@@ -19,7 +20,7 @@ OrdenesShadow leerDelta(const char* json) {
 }
 
 void escribirReporte(const EstadoShadow& estado, char* documento, size_t capacidad) {
-    TEST_ASSERT_TRUE(estado.escribirReporte(documento, capacidad));
+    TEST_ASSERT_TRUE(estado.escribirReporte(SeqDePrueba, documento, capacidad));
 }
 
 }  // namespace
@@ -54,6 +55,12 @@ void test_delta_con_parametros_y_solicitud_validos() {
     TEST_ASSERT_EQUAL_UINT8(80, ordenes.umbralLuzPorcentaje.valorPedido);
     TEST_ASSERT_TRUE(ordenes.solicitudPartida.esValida);
     TEST_ASSERT_EQUAL_UINT32(8, ordenes.solicitudPartida.valorPedido);
+}
+
+void test_delta_con_jugador_valido() {
+    const OrdenesShadow ordenes = leerDelta(R"({"state":{"jugador":"lucia"}})");
+    TEST_ASSERT_TRUE(ordenes.jugador.esValida);
+    TEST_ASSERT_EQUAL_STRING("lucia", ordenes.jugador.valorPedido.texto());
 }
 
 void test_delta_sin_atributos_conocidos_no_trae_ordenes() {
@@ -104,6 +111,23 @@ void test_cerradura_que_no_es_texto_es_invalida() {
     TEST_ASSERT_FALSE(ordenes.cerradura.esValida);
 }
 
+void test_jugador_que_no_esta_normalizado_es_invalido() {
+    // La skill lo normaliza antes de escribirlo (contrato, seccion 2): la caja no corrige nada.
+    const char* const jugadoresInvalidos[] = {
+        R"({"state":{"jugador":"Lucia"}})",
+        R"({"state":{"jugador":"lucía"}})",
+        R"({"state":{"jugador":"l"}})",
+        R"({"state":{"jugador":"abcdefghijklmnopqrstu"}})",
+        R"({"state":{"jugador":"ana maria"}})",
+        R"({"state":{"jugador":7}})",
+    };
+    for (const char* json : jugadoresInvalidos) {
+        const OrdenesShadow ordenes = leerDelta(json);
+        TEST_ASSERT_TRUE_MESSAGE(ordenes.jugador.estaPresente, json);
+        TEST_ASSERT_FALSE_MESSAGE(ordenes.jugador.esValida, json);
+    }
+}
+
 void test_json_mal_formado_no_se_puede_leer() {
     OrdenesShadow ordenes;
     TEST_ASSERT_FALSE(EstadoShadow::leerOrdenesDelta(R"({"state":{"cerradura":)", ordenes));
@@ -143,6 +167,19 @@ void test_aplicar_cambia_solo_lo_valido() {
     TEST_ASSERT_EQUAL_UINT8(DistanciaObjetivoPorDefectoCm, nueva.distanciaObjetivoCm);
 }
 
+void test_aplicar_cambia_el_jugador() {
+    const OrdenesShadow ordenes = leerDelta(R"({"state":{"jugador":"mateo"}})");
+    const ConfiguracionJuego nueva = ordenes.aplicarA(ConfiguracionJuego{});
+    TEST_ASSERT_EQUAL_STRING("mateo", nueva.jugador.texto());
+}
+
+void test_jugador_invalido_conserva_el_anterior() {
+    ConfiguracionJuego actual;
+    actual.jugador.cambiar("santiago");
+    const OrdenesShadow ordenes = leerDelta(R"({"state":{"jugador":"X"}})");
+    TEST_ASSERT_EQUAL_STRING("santiago", ordenes.aplicarA(actual).jugador.texto());
+}
+
 void test_en_modo_juego_no_se_mueve_la_cerradura() {
     const OrdenesShadow ordenes = leerDelta(R"({"state":{"cerradura":"abierta"}})");
     const ConfiguracionJuego enJuego;
@@ -177,10 +214,10 @@ void test_reporte_inicial_tiene_el_formato_del_contrato() {
     escribirReporte(estado, documento, sizeof(documento));
     TEST_ASSERT_EQUAL_STRING(
         R"({"state":{"reported":{"cerradura":"cerrada","modo":"juego","dificultad":"normal",)"
-        R"("distanciaObjetivoCm":20,"umbralLuzPorcentaje":40,"solicitudPartida":0,)"
-        R"("longitudSecuencia":5,"toleranciaCm":2,"estadoPartida":"esperando",)"
-        R"("desafioActual":"ninguno","idPartida":0,"codigoVinculacion":"4821",)"
-        R"("firmware":"0.3.0"}}})",
+        R"("jugador":"invitado","distanciaObjetivoCm":20,"umbralLuzPorcentaje":40,)"
+        R"("solicitudPartida":0,"longitudSecuencia":5,"toleranciaCm":2,)"
+        R"("estadoPartida":"esperando","desafioActual":"ninguno","idPartida":0,)"
+        R"("tiempoRestanteS":180,"codigoVinculacion":"4821","firmware":"0.5.0","seq":41}}})",
         documento);
 }
 
@@ -201,6 +238,20 @@ void test_reporte_refleja_la_configuracion_y_la_partida() {
     TEST_ASSERT_NOT_NULL(strstr(documento, R"("estadoPartida":"en_curso")"));
     TEST_ASSERT_NOT_NULL(strstr(documento, R"("desafioActual":"distancia","idPartida":12)"));
     TEST_ASSERT_NOT_NULL(strstr(documento, R"("solicitudPartida":8)"));
+}
+
+void test_reporte_de_una_partida_perdida() {
+    EstadoShadow estado(CodigoDePrueba, VersionDePrueba);
+    ConfiguracionJuego configuracion;
+    configuracion.jugador.cambiar("lucia");
+    estado.establecerConfiguracion(configuracion);
+    estado.establecerPartida(EstadoPartida::Perdida, "ninguno", 5, 2);
+    estado.actualizarTiempoRestante(0);
+    char documento[EstadoShadow::TamanoMaximoReporte];
+    escribirReporte(estado, documento, sizeof(documento));
+    TEST_ASSERT_NOT_NULL(strstr(documento, R"("jugador":"lucia")"));
+    TEST_ASSERT_NOT_NULL(strstr(documento, R"("estadoPartida":"perdida")"));
+    TEST_ASSERT_NOT_NULL(strstr(documento, R"("tiempoRestanteS":0)"));
 }
 
 void test_reporte_incluye_las_lecturas_validas() {
@@ -231,22 +282,24 @@ void test_reporte_ya_no_incluye_la_tapa() {
     TEST_ASSERT_NULL(strstr(documento, "tapa"));
 }
 
-void test_reporte_mas_largo_entra_en_512_bytes() {
-    // El buffer de main.cpp es de 512: este es el caso con todos los valores mas largos.
+void test_reporte_mas_largo_entra_en_el_tamano_maximo() {
+    // main.cpp usa TamanoMaximoReporte: este es el caso con todos los valores mas largos.
     EstadoShadow estado(CodigoDePrueba, "10.10.10");
     ConfiguracionJuego configuracion;
     configuracion.dificultad = Dificultad::Dificil;
+    configuracion.jugador.cambiar("abcdefghijklmnopqrst");
     estado.establecerConfiguracion(configuracion);
     estado.establecerPartida(EstadoPartida::Esperando, "distancia", 4294967295UL, 4294967295UL);
     estado.actualizarLecturas(400, 100);
-    char documento[512];
-    escribirReporte(estado, documento, sizeof(documento));
+    estado.actualizarTiempoRestante(LimitePartidaS);
+    char documento[EstadoShadow::TamanoMaximoReporte];
+    TEST_ASSERT_TRUE(estado.escribirReporte(4294967295UL, documento, sizeof(documento)));
 }
 
 void test_reporte_que_no_entra_se_rechaza_sin_escribir_de_mas() {
     EstadoShadow estado(CodigoDePrueba, VersionDePrueba);
     char documento[20];
-    TEST_ASSERT_FALSE(estado.escribirReporte(documento, sizeof(documento)));
+    TEST_ASSERT_FALSE(estado.escribirReporte(SeqDePrueba, documento, sizeof(documento)));
 }
 
 // --- Cambios pendientes de reportar -----------------------------------------------------------
@@ -287,6 +340,15 @@ void test_cambiar_la_configuracion_genera_un_cambio() {
     TEST_ASSERT_TRUE(estado.hayCambiosSinReportar());
 }
 
+void test_cambiar_el_jugador_genera_un_cambio() {
+    EstadoShadow estado(CodigoDePrueba, VersionDePrueba);
+    estado.confirmarReporte();
+    ConfiguracionJuego configuracion;
+    configuracion.jugador.cambiar("adrian");
+    estado.establecerConfiguracion(configuracion);
+    TEST_ASSERT_TRUE(estado.hayCambiosSinReportar());
+}
+
 void test_cambiar_de_desafio_genera_un_cambio() {
     EstadoShadow estado(CodigoDePrueba, VersionDePrueba);
     estado.establecerPartida(EstadoPartida::EnCurso, "memoria", 1, 0);
@@ -303,6 +365,14 @@ void test_las_lecturas_no_generan_un_cambio() {
     TEST_ASSERT_FALSE(estado.hayCambiosSinReportar());
 }
 
+void test_el_tiempo_restante_no_genera_un_cambio() {
+    // Cambia cada segundo: la skill lo calcula con la hora del ultimo reporte (contrato, sec. 2).
+    EstadoShadow estado(CodigoDePrueba, VersionDePrueba);
+    estado.confirmarReporte();
+    estado.actualizarTiempoRestante(120);
+    TEST_ASSERT_FALSE(estado.hayCambiosSinReportar());
+}
+
 void test_solicitar_reporte_lo_deja_pendiente_aunque_nada_cambie() {
     EstadoShadow estado(CodigoDePrueba, VersionDePrueba);
     estado.confirmarReporte();
@@ -315,34 +385,41 @@ int main() {
     RUN_TEST(test_delta_con_cerradura_abierta_es_orden_valida);
     RUN_TEST(test_delta_con_modo_y_dificultad_validos);
     RUN_TEST(test_delta_con_parametros_y_solicitud_validos);
+    RUN_TEST(test_delta_con_jugador_valido);
     RUN_TEST(test_delta_sin_atributos_conocidos_no_trae_ordenes);
     RUN_TEST(test_textos_desconocidos_son_invalidos);
     RUN_TEST(test_parametros_fuera_de_rango_son_invalidos);
     RUN_TEST(test_parametro_que_desborda_8_bits_es_invalido);
     RUN_TEST(test_numeros_con_otro_tipo_son_invalidos);
     RUN_TEST(test_cerradura_que_no_es_texto_es_invalida);
+    RUN_TEST(test_jugador_que_no_esta_normalizado_es_invalido);
     RUN_TEST(test_json_mal_formado_no_se_puede_leer);
     RUN_TEST(test_documento_completo_con_delta_pendiente_trae_las_ordenes);
     RUN_TEST(test_documento_completo_sin_delta_no_trae_ordenes);
     RUN_TEST(test_aplicar_cambia_solo_lo_valido);
+    RUN_TEST(test_aplicar_cambia_el_jugador);
+    RUN_TEST(test_jugador_invalido_conserva_el_anterior);
     RUN_TEST(test_en_modo_juego_no_se_mueve_la_cerradura);
     RUN_TEST(test_en_modo_manual_se_mueve_la_cerradura);
     RUN_TEST(test_pasar_a_manual_y_abrir_en_el_mismo_mensaje_abre);
     RUN_TEST(test_pasar_a_juego_y_abrir_en_el_mismo_mensaje_no_abre);
     RUN_TEST(test_reporte_inicial_tiene_el_formato_del_contrato);
     RUN_TEST(test_reporte_refleja_la_configuracion_y_la_partida);
+    RUN_TEST(test_reporte_de_una_partida_perdida);
     RUN_TEST(test_reporte_incluye_las_lecturas_validas);
     RUN_TEST(test_reporte_omite_las_lecturas_sin_valor_o_fuera_de_rango);
     RUN_TEST(test_reporte_ya_no_incluye_la_tapa);
-    RUN_TEST(test_reporte_mas_largo_entra_en_512_bytes);
+    RUN_TEST(test_reporte_mas_largo_entra_en_el_tamano_maximo);
     RUN_TEST(test_reporte_que_no_entra_se_rechaza_sin_escribir_de_mas);
     RUN_TEST(test_el_primer_reporte_siempre_esta_pendiente);
     RUN_TEST(test_confirmar_el_reporte_limpia_los_cambios);
     RUN_TEST(test_repetir_el_mismo_estado_no_genera_cambios);
     RUN_TEST(test_cambiar_la_cerradura_genera_un_cambio);
     RUN_TEST(test_cambiar_la_configuracion_genera_un_cambio);
+    RUN_TEST(test_cambiar_el_jugador_genera_un_cambio);
     RUN_TEST(test_cambiar_de_desafio_genera_un_cambio);
     RUN_TEST(test_las_lecturas_no_generan_un_cambio);
+    RUN_TEST(test_el_tiempo_restante_no_genera_un_cambio);
     RUN_TEST(test_solicitar_reporte_lo_deja_pendiente_aunque_nada_cambie);
     return UNITY_END();
 }

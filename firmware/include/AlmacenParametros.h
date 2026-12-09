@@ -2,6 +2,7 @@
 
 #include <stdint.h>
 
+#include "ContadorSeq.h"
 #include "ParametrosJuego.h"
 
 /**
@@ -11,7 +12,7 @@
  *
  * Si la NVS esta vacia o tiene valores invalidos, devuelve los valores de fabrica.
  */
-class AlmacenParametros {
+class AlmacenParametros : public AlmacenSeq {
 public:
     ConfiguracionJuego cargarConfiguracion() const;
     void guardarConfiguracion(const ConfiguracionJuego& configuracion) const;
@@ -22,9 +23,8 @@ public:
     uint32_t cargarSolicitudPartida() const;
     void guardarSolicitudPartida(uint32_t solicitudPartida) const;
 
-    // Ultimo seq usado (0 si la caja nunca publico).
-    uint32_t cargarSeq() const;
-    void guardarSeq(uint32_t seq) const;
+    uint32_t cargarSeq() const override;
+    void guardarSeq(uint32_t seq) const override;
 
 private:
     uint32_t cargarContador(const char* clave) const;
