@@ -1,0 +1,38 @@
+name: Publicar panel de reportes
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.publicacion.outputs.page_url }}
+    steps:
+      - name: Obtener el código
+        uses: actions/checkout@v6
+      - name: Configurar GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Preparar el panel estático
+        run: |
+          mkdir sitio
+          cp reportes/index.html reportes/estilos.css reportes/panel.js reportes/config.js sitio/
+          cp -r reportes/vendor sitio/
+      - name: Subir el panel
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: sitio
+      - name: Publicar
+        id: publicacion
+        uses: actions/deploy-pages@v4
