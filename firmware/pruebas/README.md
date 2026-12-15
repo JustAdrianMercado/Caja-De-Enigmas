@@ -95,12 +95,53 @@ Serial a 115200 baudios.
   de oscuridad y luz intensa a `configurarCalibracion()`, en ese orden, aunque
   el ADC disminuya al iluminar.
 
-## P4: partida completa sin red
+## Simón dice v2 sin red
+
+El entorno `simon` usa únicamente los tres LEDs y sus tres pulsadores. Desde la
+raíz del repositorio, compilar y, para la prueba con el ESP32 conectado, cargar
+el banco y abrir el monitor a 115200 baudios.
+
+```powershell
+pio run -d firmware/pruebas -e simon
+pio run -d firmware/pruebas -e simon -t upload
+pio device monitor -d firmware/pruebas -e simon
+```
+
+| Comando Serial | Acción |
+|---|---|
+| `facil` | Inicia 3 rondas, con 800 ms por color y hasta 3 errores tolerados. |
+| `normal` | Inicia 5 rondas, con 500 ms por color y hasta 2 errores tolerados. |
+| `dificil` | Inicia 7 rondas, con 300 ms por color y hasta 1 error tolerado. |
+| `parar` | Detiene el juego, apaga los LEDs y muestra las métricas acumuladas. |
+
+Enviar el comando con Enter. Observar los LEDs, soltar los tres pulsadores y
+repetir la ronda cuando se apague el último LED. Cada ronda superada agrega un
+color. Un error tolerado vuelve a mostrar esa misma ronda. Serial informa la
+ronda, el resultado, los errores y las métricas, sin imprimir los colores.
+El tiempo de respuesta se mide hasta la primera pulsación estable si es
+correcta. Las demás pulsaciones correctas cuentan como aciertos.
+
+El banco nativo usa las clases reales del desafío, los pulsadores y los LEDs,
+con entradas y reloj simulados. Para ejecutarlo desde la raíz con GCC en Linux
+o Ubuntu por WSL:
+
+```bash
+salida_simon=$(mktemp -d)
+g++ -std=c++11 -Wall -Wextra -Werror -I firmware/pruebas/simon/nativas \
+    -I firmware/include firmware/pruebas/simon/nativas/test_simon.cpp \
+    firmware/src/DesafioMemoria.cpp firmware/src/Pulsador.cpp \
+    firmware/src/IndicadorLeds.cpp firmware/src/ParametrosJuego.cpp \
+    -o "$salida_simon/test-simon"
+"$salida_simon/test-simon"
+```
+
+## Partida integrada sin red
 
 El entorno `desafios` ejecuta la partida con los cuatro pulsadores, los LEDs,
-el HC-SR04, la LDR y el SG90. Arranca en modo juego, con dificultad normal:
-4 colores, 20 ± 4 cm durante 2 s y al menos 70 % de luz durante 1 s. El umbral
-de luz y la calibración ADC son provisionales.
+el HC-SR04, la LDR y el SG90. Arranca en modo juego con dificultad normal:
+5 rondas de Simón y dos objetivos de distancia con tolerancia de ±2 cm
+durante 3 s por objetivo. La clase de luz todavía usa un umbral absoluto de
+40 % durante 1 s. El umbral y la calibración ADC son provisionales.
 
 Desde la raíz del repositorio, compilar y, durante el montaje, cargar y abrir
 el monitor a 115200 baudios:
@@ -117,7 +158,7 @@ SG90 sin carga ni acoplado al pestillo hasta calibrar su recorrido.
 
 1. Esperar el mensaje de diagnóstico preparado y pulsar inicio (GPIO17).
 2. Repetir la secuencia con los tres pulsadores de colores. Probar un error
-   para observar el reintento de memoria y, luego, completar la secuencia.
+   para observar la repetición de la ronda y, luego, completar las cinco rondas.
 3. Mantener la mano en el rango indicado. El LED verde señala que la lectura
    está dentro del rango. Luego, iluminar la LDR hasta superar el desafío de luz.
 4. Comprobar por separado los mensajes de apertura y de partida completada,
