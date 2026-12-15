@@ -196,11 +196,11 @@ g++ -std=c++11 -Wall -Wextra -Werror -I firmware/pruebas/reflex/nativas \
 
 ## Partida integrada sin red
 
-El entorno `desafios` ejecuta la partida con los cuatro pulsadores, los LEDs,
-el HC-SR04, la LDR y el SG90. Arranca en modo juego con dificultad normal:
-5 rondas de Simón, dos objetivos de distancia con tolerancia de ±2 cm
-durante 3 s por objetivo y 5 aciertos en Light Reflex con una ventana de
-2 s. El incremento de luz y la calibración ADC son provisionales.
+El entorno `desafios` usa los tres desafíos reales, `PartidaEnigmas` v3 y
+el mismo generador aleatorio del firmware principal. Sortea el orden al
+iniciar cada partida y aplica el límite global de 180 s. Arranca en modo
+juego y dificultad normal. Funciona con los cuatro pulsadores, los LEDs,
+el HC-SR04, la LDR y el SG90, sin red.
 
 Desde la raíz del repositorio, compilar y, durante el montaje, cargar y abrir
 el monitor a 115200 baudios:
@@ -215,12 +215,57 @@ pio device monitor -d firmware/pruebas -e desafios
 primera prueba, revisar la alimentación de 5 V y el GND común, y dejar el
 SG90 sin carga ni acoplado al pestillo hasta calibrar su recorrido.
 
-1. Esperar el mensaje de diagnóstico preparado y pulsar inicio (GPIO17).
-2. Repetir la secuencia con los tres pulsadores de colores. Probar un error
-   para observar la repetición de la ronda y, luego, completar las cinco rondas.
-3. En distancia, mantener la mano en el rango indicado por el LED verde.
-   En Light Reflex, iluminar la LDR al aparecer el verde y retirar la luz
-   después de cada intento hasta que vuelva el rojo.
-4. Comprobar por separado los mensajes de apertura y de partida completada,
-   y verificar el movimiento del servo. Otra pulsación de inicio ordena
-   cerrar y comienza una partida nueva, incluso si la anterior seguía en curso.
+| Comando Serial | Acción |
+|---|---|
+| `facil`, `normal`, `dificil` | Selecciona la dificultad de la próxima partida. |
+| `iniciar` | Inicia o reinicia la partida, igual que el pulsador de GPIO17. |
+| `estado` | Muestra estado, modo, desafío activo, dificultades, tiempo y errores del desafío activo. |
+| `manual`, `juego` | Cambia el modo. Pasar a manual abandona una partida activa y apaga sus LEDs. |
+| `abrir`, `cerrar` | Acciona el servo en modo manual. |
+
+Durante la partida se informa el estado cada segundo y al cambiar de
+desafío. El evento `partida_iniciada` muestra el orden sorteado y los
+eventos `desafio_superado` y `desafio_fallado` muestran etapa, errores y
+métricas. `partida_resuelta` indica que se completaron los tres desafíos
+y se ordenó abrir. `partida_perdida` informa si venció el tiempo o se
+superó el límite de errores. Las líneas `Evento:` contienen el JSON de
+`EventoJson` que usa el firmware para MQTT, con un `seq` local que empieza
+en 1 al arrancar el banco.
+
+Para probar cada etapa, seguir el desafío activo que informa Serial. En
+Simón, reproducir la secuencia de la ronda. En distancia, mantener la mano
+en el rango marcado por el LED verde. En Light Reflex, iluminar la LDR al
+aparecer el verde y retirar la luz hasta que vuelva el rojo. El incremento
+de luz y la calibración ADC conservan sus valores provisionales.
+
+### Validación integrada en PC
+
+Después de compilar el entorno `desafios` para que esté disponible la
+dependencia ArduinoJson, ejecutar desde la raíz con GCC y Python 3 en Linux
+o Ubuntu por WSL:
+
+```bash
+python3 -B firmware/pruebas/desafios/nativas/validar_banco.py
+```
+
+La prueba ejecuta el `setup()` y el `loop()` reales del banco, simulando
+GPIO, eco, ADC, servo, reloj, azar y puerto serie. Recorre las seis
+permutaciones, reparte las victorias entre las tres dificultades y prueba
+las pérdidas y los cambios de modo. Valida el JSON emitido con las
+funciones reales de almacenamiento, aportando localmente los campos que
+normalmente añade la regla MQTT.
+
+### Pendiente de coordinación: errores al vencer el tiempo
+
+La simulación en fácil completa distancia, comete un error tolerado en
+memoria y agota los 180 s. El estado del banco muestra un error activo,
+pero `partida_perdida` informa cero. Al construir el resumen, el código de
+almacenamiento calcula 100 puntos; con el error incluido serían 90.
+
+El cambio mínimo para Adrián está en `PartidaEnigmas::actualizar()`.
+En la rama `seAcaboElTiempo(ahoraMs)`, llamar a
+`sumarErrores(desafioEnCurso().errores())` inmediatamente antes de
+`perderPartida(MotivoPerdida::Tiempo, ahoraMs)`. El acumulado ya contiene
+los intentos terminados, y `errores()` devuelve los del intento actual.
+La ruta sigue emitiendo `partida_perdida` con motivo `tiempo`, sin generar
+un `desafio_fallado` adicional.
