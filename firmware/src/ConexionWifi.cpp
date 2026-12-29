@@ -10,6 +10,11 @@ constexpr char TituloPortal[] = "Caja de los Enigmas";
 // Solo la configuracion de la red y la salida: sin informacion del equipo ni actualizaciones.
 const char* MenuPortal[] = {"wifi", "exit"};
 constexpr uint8_t CantidadOpcionesMenu = sizeof(MenuPortal) / sizeof(MenuPortal[0]);
+// WiFiManager publica estas paginas aunque no esten en el menu, y sin pedir contrasena: con /u
+// se carga otro firmware y con /erase se borra la red guardada.
+const char* const PaginasBloqueadas[] = {"/info",  "/param", "/paramsave", "/restart",
+                                         "/close", "/erase", "/update",    "/u"};
+constexpr int CodigoHttpNoEncontrado = 404;
 
 // Las marcas de millis() sirven para medir el tiempo de configuracion de red (RNF de red).
 void avisarRedGuardada() {
@@ -108,10 +113,19 @@ void ConexionWifi::configurarGestor() {
     gestor_.setSaveConnectTimeout(EsperaConexionNuevaS);
     gestor_.setTitle(TituloPortal);
     gestor_.setMenu(MenuPortal, CantidadOpcionesMenu);
-    gestor_.setShowInfoErase(false);
-    gestor_.setShowInfoUpdate(false);
+    gestor_.setWebServerCallback([this]() { bloquearPaginas(); });
     gestor_.addParameter(&parametroCodigo_);
     gestor_.setPreSaveConfigCallback(avisarRedGuardada);
+}
+
+// WiFiManager la llama cada vez que abre el portal, justo antes de registrar sus paginas. El
+// servidor web atiende cada direccion con la primera funcion registrada, que asi es esta.
+void ConexionWifi::bloquearPaginas() {
+    for (const char* pagina : PaginasBloqueadas) {
+        gestor_.server->on(pagina, [this]() {
+            gestor_.server->send(CodigoHttpNoEncontrado, "text/plain", "Pagina no disponible");
+        });
+    }
 }
 
 // Las credenciales las guardo WiFiManager en la NVS: WiFi.begin() sin argumentos las usa.
