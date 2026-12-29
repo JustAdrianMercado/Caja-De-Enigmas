@@ -51,6 +51,7 @@ void PartidaEnigmas::actualizar(uint32_t ahoraMs) {
         return;
     }
     if (seAcaboElTiempo(ahoraMs)) {
+        sumarErrores(desafioEnCurso().errores());  // Los del intento que quedo a medias.
         perderPartida(MotivoPerdida::Tiempo, ahoraMs);
         return;
     }

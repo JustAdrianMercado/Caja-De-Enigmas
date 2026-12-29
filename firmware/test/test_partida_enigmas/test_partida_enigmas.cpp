@@ -43,6 +43,8 @@ public:
         errores_ = errores;
         resultado_ = ResultadoDesafio::Fallado;
     }
+    // Errores tolerados: el juego los cuenta y el intento sigue en curso.
+    void equivocarse(uint8_t errores) { errores_ = errores; }
 
     int vecesIniciado = 0;
     int vecesActualizado = 0;
@@ -496,6 +498,17 @@ void test_a_los_180_s_se_pierde_por_tiempo() {
     TEST_ASSERT_TRUE(caja.partida.estado() == EstadoPartida::Perdida);
 }
 
+void test_al_perder_por_tiempo_se_suman_los_errores_del_desafio_en_curso() {
+    Escenario caja;
+    caja.partida.pulsarInicio(0);
+    caja.superar(caja.memoria, 60000, 1);
+    caja.distancia.equivocarse(2);  // No llego a Superado ni a Fallado: nadie los sumo todavia.
+
+    caja.partida.actualizar(180000);
+    verificarPerdida(MotivoPerdida::Tiempo, "distancia", 2, caja.receptor.ultimo());
+    TEST_ASSERT_EQUAL_UINT8(3, caja.receptor.ultimo().errores);
+}
+
 void test_el_tiempo_gana_aunque_el_desafio_se_supere_en_la_misma_vuelta() {
     Escenario caja;
     caja.partida.pulsarInicio(0);
@@ -672,6 +685,7 @@ int main() {
     RUN_TEST(test_partida_perdida_se_puede_volver_a_jugar);
     RUN_TEST(test_el_tiempo_restante_baja_durante_la_partida);
     RUN_TEST(test_a_los_180_s_se_pierde_por_tiempo);
+    RUN_TEST(test_al_perder_por_tiempo_se_suman_los_errores_del_desafio_en_curso);
     RUN_TEST(test_el_tiempo_gana_aunque_el_desafio_se_supere_en_la_misma_vuelta);
     RUN_TEST(test_el_tiempo_soporta_el_desborde_de_millis);
     RUN_TEST(test_el_jugador_y_la_dificultad_van_en_los_eventos);
