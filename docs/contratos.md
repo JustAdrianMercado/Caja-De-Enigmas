@@ -16,6 +16,13 @@ Este documento fija los nombres, formatos y reglas que comparten el firmware, la
 - **Red:** portal cautivo con WiFiManager (sección 11). Las credenciales WiFi ya no están en el código.
 - **Skill:** jugador, récord y ranking. **Reportes:** Lambda `caja-enigmas-reportes` con una Function URL de solo lectura.
 
+**Ajustes del 28/12/2026** (firmware 0.5.1, Adrián). Los aprueba el grupo en el PR:
+- Un pedido de partida por voz ya no reinicia la partida en curso; el pulsador de inicio sí (secciones 2 y 9).
+- Al perder por tiempo, `errores` incluye los del intento que quedó a medias (secciones 3.2 y 10).
+- La conexión con AWS corre en una tarea aparte, para que el juego no se detenga mientras conecta (sección 11).
+- El portal WiFi responde 404 en las páginas que permitían cargar otro firmware o borrar la red (sección 11).
+- La Lambda de reportes no reserva concurrencia, porque la cuenta no lo permite (sección 6).
+
 ## 1. AWS
 
 | Elemento | Valor |
@@ -25,7 +32,7 @@ Este documento fija los nombres, formatos y reglas que comparten el firmware, la
 | Nombre de los Things | `caja-enigmas-NN`, con dos dígitos. `caja-enigmas-01` es la caja real; `caja-enigmas-02` es un Thing sin placa (o la segunda placa, si hay una para la prueba del RF8). |
 | Política de IoT | `CajaEnigmasPolitica` ([config/aws/politica-iot.json](../config/aws/politica-iot.json)), asociada al certificado de cada Thing. Sin cambios en la v3: los temas del Shadow y `caja-enigmas/${iot:Connection.Thing.ThingName}/eventos`. |
 | Client id MQTT | Igual al nombre del Thing (la política lo exige). |
-| Endpoint de datos | `xxxxxxxx-ats.iot.us-east-1.amazonaws.com` (IoT Core → Settings). Se guarda en la configuración local del firmware y en la variable `IOT_ENDPOINT` de la Lambda de la skill, no en el código. |
+| Endpoint de datos | `xxxxxxxx-ats.iot.us-east-1.amazonaws.com` (IoT Core → Settings). No va en el código: se guarda en la configuración local del firmware, **sin** `https://`, y en la variable `IOT_ENDPOINT` de la Lambda de la skill, **con** `https://`. |
 
 ## 2. Documento Shadow (Shadow clásico, sin nombre)
 
@@ -67,11 +74,12 @@ Este documento fija los nombres, formatos y reglas que comparten el firmware, la
 
 `distanciaObjetivoCm` y `umbralLuzPorcentaje` son parámetros de calibración que se cambian por separado, por voz:
 - `distanciaObjetivoCm` es el **primer objetivo** del juego de distancia.
-- `umbralLuzPorcentaje` es el **aumento** de luz, en puntos de porcentaje, sobre la luz base que Light Reflex mide al empezar cada intento. En la P4 era un umbral absoluto, y la luz ambiente lo superaba. Su valor por defecto es provisional: Santiago lo calibra en la sala de la defensa y lo actualiza aquí.
+- `umbralLuzPorcentaje` es el **aumento** de luz, en puntos de porcentaje, sobre la luz base que Light Reflex mide al empezar cada ciclo. En la P4 era un umbral absoluto, y la luz ambiente lo superaba. Su valor por defecto es provisional: Santiago lo calibra en la sala de la defensa y lo actualiza aquí.
 
 **`solicitudPartida`** es un contador para que la orden "iniciar partida" sea idempotente.
 - La skill escribe `desired.solicitudPartida = reported.solicitudPartida + 1`.
-- Cuando el ESP32 recibe un valor distinto del suyo, lo adopta y lo reporta. Si está en modo `juego`, además inicia una partida.
+- Cuando el ESP32 recibe un valor distinto del suyo, lo adopta y lo reporta. Si está en modo `juego` y no hay una partida en curso, además inicia una.
+- Con una partida en curso la adopta sin reiniciarla: puede ser una orden vieja, que quedó pendiente mientras la caja no tenía red. Para empezar de nuevo está el pulsador de inicio.
 - Un mismo valor repetido no inicia dos partidas. Una orden escrita como texto ("iniciar") quedaría en el `delta` para siempre.
 
 **`jugador`** (v3). La skill lo normaliza antes de escribirlo: minúsculas, sin tildes ni espacios (`"Lucía"` → `"lucia"`). El ESP32 rechaza cualquier otro valor. La caja copia el jugador vigente al **iniciar** cada partida y lo pone en todos sus eventos; si cambia durante una partida, vale desde la siguiente.
@@ -121,6 +129,7 @@ Prefijo: `$aws/things/<thingName>/shadow/`
 | `get/accepted` | AWS → ESP32 | Respuesta al `get`: si trae `state.delta`, se aplica (orden pendiente). |
 | `update/rejected`, `get/rejected` | AWS → ESP32 | Opcionales: registrar errores por Serial. |
 
+<a id="32-eventos-nuevo"></a>
 ### 3.2 Eventos
 
 Tema: `caja-enigmas/<thingName>/eventos`. Lo publican el ESP32 y, solo para las pistas, la Lambda de la skill. Un mensaje es un evento, en JSON plano.
@@ -166,7 +175,7 @@ Reglas:
 - **`duracionMs` de `desafio_superado`** cuenta desde el primer intento de ese desafío, con los reintentos incluidos. `intentos` es 1 más la cantidad de veces que terminó en `Fallado` y se reinició.
 - **`duracionMs` de `partida_resuelta` y `partida_perdida`** cuenta desde el inicio de la partida.
 - **`desafio_fallado`** se publica cada vez que un intento termina en `Fallado`. Si con ese fallo el desafío supera sus errores permitidos, le sigue `partida_perdida` con `motivo = errores`.
-- **`partida_perdida` por tiempo** no publica `desafio_fallado`: `desafio` y `etapa` dicen dónde estaba el jugador al vencer el tiempo.
+- **`partida_perdida` por tiempo** no publica `desafio_fallado`: `desafio` y `etapa` dicen dónde estaba el jugador al vencer el tiempo, y `errores` incluye los del intento que quedó a medias.
 - El ESP32 **satura** `duracionMs` en 3 600 000, `intentos` y `errores` en 99, y cada métrica en 3 600 000. Así un evento de una partida muy larga no queda fuera del rango y no se descarta.
 - **`origen` de la cerradura:**
   - `voz` cuando el servo se mueve por un `delta`, porque solo la skill escribe `desired.cerradura`;
@@ -196,7 +205,7 @@ Reglas:
   "desafiosCompletados": 1, "errores": 4, "tiempoRestanteS": 121, "tsObjeto": "2026-12-09T15:21:02.004Z" }
 
 { "tipo": "partida_resuelta", "seq": 1602, "idPartida": 13, "jugador": "lucia", "dificultad": "normal",
-  "duracionMs": 135020, "desafiosCompletados": 3, "errores": 2, "tiempoRestanteS": 45,
+  "duracionMs": 135000, "desafiosCompletados": 3, "errores": 2, "tiempoRestanteS": 45,
   "tsObjeto": "2026-12-09T15:30:10.310Z" }
 
 { "tipo": "cerradura", "seq": 1603, "cerradura": "abierta", "origen": "edge",
@@ -246,6 +255,7 @@ Un usuario tiene como máximo una caja vinculada.
 | Clave de partición | `userId` (S): `context.System.user.userId` de la solicitud de Alexa. |
 | Atributos | `thingName` (S), `fechaVinculacion` (S, ISO-8601 UTC, p. ej. `2026-11-08T15:20:00Z`). |
 
+<a id="52-cajaenigmashistorico-nueva"></a>
 ### 5.2 `CajaEnigmasHistorico`
 
 Guarda las lecturas, los eventos y las alertas de todas las cajas. Capacidad *on-demand*.
@@ -308,9 +318,9 @@ La [definición de la tabla](../config/aws/tabla-partidas.json) materializa los 
 | Función | Carpeta | Disparador | Responsabilidad | Rol y permisos mínimos | Variables de entorno |
 |---|---|---|---|---|---|
 | `caja-enigmas-skill` | `lambda/` | Alexa Skills Kit, con verificación del Skill ID | Backend de la skill. | `caja-enigmas-lambda-rol` ([política](../config/aws/politica-rol-lambda.json)): los de la v2, más `dynamodb:Query` sobre los dos índices de voz de `CajaEnigmasPartidasV2`, y logs solo de su propio grupo. | `TABLA_VINCULACIONES=CajaEnigmasVinculaciones`, `TABLA_PARTIDAS=CajaEnigmasPartidasV2`, `PREFIJO_THING=caja-enigmas-`, `IOT_ENDPOINT`. |
-| `caja-enigmas-almacenamiento` | `lambda-almacenamiento/` | Reglas `CajaEnigmasLecturas` y `CajaEnigmasEventos` | Valida tipos y rangos (secciones 2 y 3.2), descarta los mensajes inválidos registrando el motivo, enriquece (`thingName`, `ts`, `tsGuardado`, `expiraEn`) y guarda. **v3:** al recibir el fin de una partida, calcula el score y escribe el resumen en `CajaEnigmasPartidasV2`. **256 MB.** | `caja-enigmas-almacenamiento-rol`: `dynamodb:PutItem` sobre `CajaEnigmasHistorico` y `CajaEnigmasPartidasV2`, y logs solo de su propio grupo. | `TABLA_HISTORICO=CajaEnigmasHistorico`, `TABLA_PARTIDAS=CajaEnigmasPartidasV2`, `DIAS_RETENCION_LECTURAS=30`. |
+| `caja-enigmas-almacenamiento` | `lambda-almacenamiento/` | Reglas `CajaEnigmasLecturas` y `CajaEnigmasEventos` | Valida tipos y rangos (secciones 2 y 3.2), descarta los mensajes inválidos registrando el motivo, enriquece (`thingName`, `ts`, `tsGuardado`, `expiraEn`) y guarda. **v3:** al recibir el fin de una partida, calcula el score y escribe el resumen en `CajaEnigmasPartidasV2`. **256 MB.** | `caja-enigmas-almacenamiento-role-l861lr23` (lo creó la consola): `dynamodb:PutItem` sobre `CajaEnigmasHistorico` y `CajaEnigmasPartidasV2`, y logs solo de su propio grupo. | `TABLA_HISTORICO=CajaEnigmasHistorico`, `TABLA_PARTIDAS=CajaEnigmasPartidasV2`, `DIAS_RETENCION_LECTURAS=30`. |
 | `caja-enigmas-vigilancia` | `lambda-vigilancia/` | Regla programada de EventBridge `caja-enigmas-vigilancia-cada-5-min`, `rate(5 minutes)` | Lógica de la Nube: detecta las cajas sin reportar (sección 9.3). | `caja-enigmas-vigilancia-rol` ([política](../config/aws/politica-rol-vigilancia.json)): `iot:ListThings`, y `dynamodb:Query` y `dynamodb:PutItem` sobre `CajaEnigmasHistorico`, y logs solo de su propio grupo. No usa el GSI. | `TABLA_HISTORICO=CajaEnigmasHistorico`, `PREFIJO_THING=caja-enigmas-`, `MINUTOS_SIN_REPORTE=15`. |
-| `caja-enigmas-reportes` (**v3**) | `lambda-reportes/` | **Function URL** de solo lectura, con CORS solo para el origen del panel y concurrencia reservada | Calcula los indicadores de los reportes (sección 6.1). | `caja-enigmas-reportes-rol`: solo `dynamodb:Query` sobre `CajaEnigmasHistorico`, `CajaEnigmasPartidasV2` y sus índices, y logs solo de su propio grupo. | `TABLA_HISTORICO`, `TABLA_PARTIDAS=CajaEnigmasPartidasV2`, `ORIGEN_PANEL`. |
+| `caja-enigmas-reportes` (**v3**) | `lambda-reportes/` | **Function URL** de solo lectura, con CORS solo para el origen del panel. No reserva concurrencia: la cuenta puede correr 10 ejecuciones a la vez entre todas sus Lambdas, y AWS exige dejar 100 sin reservar | Calcula los indicadores de los reportes (sección 6.1). | `caja-enigmas-reportes-rol`: solo `dynamodb:Query` sobre `CajaEnigmasHistorico`, `CajaEnigmasPartidasV2` y sus índices, y logs solo de su propio grupo. | `TABLA_HISTORICO`, `TABLA_PARTIDAS=CajaEnigmasPartidasV2`, `ORIGEN_PANEL`. |
 
 Todas usan Python 3.12 en us-east-1.
 
@@ -401,7 +411,7 @@ Los valores del firmware están todos en [firmware/include/ConfiguracionHardware
 | Servo SG90 (señal) | GPIO 18. | Ángulos en `ConfiguracionHardware.h`; calibrar con `firmware/pruebas/servo`. |
 | LEDs rojo, amarillo y verde | GPIO 25, 26 y 27. | Cada uno con una resistencia de 220 Ω. **v3:** el amarillo también parpadea mientras el portal WiFi está activo y no hay una partida en curso (sección 11). |
 | Pulsadores rojo, amarillo, verde e inicio | GPIO 13, 14, 16 y 17. | Entre el pin y GND, con `INPUT_PULLUP`: `LOW` = pulsado. Antirrebote de 50 ms. **v3:** mantener el de inicio **≥ 3 s al encender** abre el portal WiFi. |
-| HC-SR04 | TRIG en GPIO 23, ECHO en GPIO 19. | Se alimenta con 5 V. **El ECHO sale a 5 V: divisor de 1 kΩ y 2 kΩ** para llevarlo a 3,3 V. |
+| HC-SR04 | TRIG en GPIO 23, ECHO en GPIO 19. | Se alimenta con 5 V. **El ECHO sale a 5 V: divisor con tres resistencias de 2,2 kΩ** (dos en paralelo arriba y una a GND) para llevarlo a 3,3 V. |
 | LDR | GPIO 34. | Divisor con 10 kΩ. **Tiene que ir en ADC1 (GPIO 32–39)**, porque ADC2 no funciona con el WiFi encendido. |
 | Alimentación | Fuente externa de 5 V con **GND común con el ESP32**, o como mínimo un capacitor de 470–1000 µF en los 5 V del servo. | El servo y el HC-SR04 generan picos de corriente que pueden reiniciar el ESP32 si se alimentan solo desde VIN. |
 
@@ -418,7 +428,7 @@ El servo lo pueden mover el juego (al resolver los desafíos) y la voz (RF5). Pa
 | Para qué | Jugar. | Guardar el premio, probar o reiniciar la caja. |
 | Quién mueve la cerradura | Solo el juego: cierra al iniciar una partida y abre al resolverla. | Solo la voz y, en el banco de pruebas, los comandos `abrir` y `cerrar` de la consola serial. |
 | "Abre / cierra la caja" | Se rechaza con una explicación, p. ej. *"La caja está en modo juego: hay que resolver los desafíos o pasarla a modo manual"*. No escribe nada en el Shadow. | Se aplica. |
-| "Inicia una partida" y pulsador de inicio | Inician una partida. | Se rechaza por voz; el pulsador no hace nada. |
+| "Inicia una partida" y pulsador de inicio | Inician una partida. Si ya hay una en curso, solo el pulsador la reinicia. | Se rechaza por voz; el pulsador no hace nada. |
 | Pistas, progreso, jugador y parámetros por voz | Disponibles. | Disponibles. |
 
 **Al cambiar de modo:**
@@ -439,7 +449,7 @@ resuelta / perdida ──(pulsador de inicio o solicitudPartida nueva)──► 
   - se incrementa `idPartida` y se **sortea el orden** de los tres desafíos (Fisher-Yates con el generador por hardware del ESP32, `esp_random`): los 6 órdenes son igual de probables;
   - el **jugador** y la **dificultad** vigentes quedan fijos para toda la partida; un cambio por voz vale desde la siguiente. Así el multiplicador del score es el de la dificultad con la que se jugó;
   - el servo cierra la cerradura (evento `cerradura` con origen `edge`) y se publica `partida_iniciada` con el `orden`;
-  - pulsar inicio con una partida en curso la reinicia como partida nueva, con un sorteo nuevo.
+  - pulsar inicio con una partida en curso la reinicia como partida nueva, con un sorteo nuevo. Una `solicitudPartida` no la reinicia (sección 2).
 - **Cada desafío** empieza de cero con `iniciar()` y los parámetros de la dificultad de la partida, con la calibración (`distanciaObjetivoCm` y `umbralLuzPorcentaje`) vigente en ese momento.
 - **Cada desafío superado** publica `desafio_superado` con su etapa, duración, intentos, errores y métricas.
 - **Errores:** el juego cuenta cada error y sigue (sección 10). Cuando un intento termina en `Fallado`, se publica `desafio_fallado`. Si los errores de ese desafío superan `erroresPermitidos`, la partida se **pierde** (`partida_perdida` con `motivo = errores`); si no, el desafío se reinicia.
@@ -451,7 +461,7 @@ resuelta / perdida ──(pulsador de inicio o solicitudPartida nueva)──► 
 |---|---|---|---|
 | `memoria` (Simón dice) | La secuencia al azar crece de a un color por ronda. Los LEDs muestran los colores de a uno, `duracionColorMs` cada uno, y el jugador repite la ronda con los pulsadores. | Completa `longitudSecuencia` rondas. | Pulsar un color equivocado: se cuenta y se repite la ronda. |
 | `distancia` (Precisión de distancia) | `objetivosDistancia` objetivos seguidos: el primero es `distanciaObjetivoCm` y los demás salen al azar entre 10 y 40 cm, separados al menos 5 cm. Guía con LEDs: rojo, demasiado cerca; verde, dentro del rango; amarillo, demasiado lejos. Se compara la **mediana de 3 lecturas**. | Mantiene la mano en `objetivo ± toleranciaCm` durante `estabilidadDistanciaMs` en cada objetivo. | No tiene errores. Salir del rango reinicia la cuenta de estabilidad y suma una pérdida de estabilidad. |
-| `luz` (Light Reflex) | Ciclos de espera (tiempo al azar), señal y resultado. En `normal` y `dificil` aparecen señales engañosas. La LDR tiene que volver a oscuro antes del siguiente ciclo. Santiago fija los colores de cada fase. | Logra `aciertosLuz` aciertos: iluminar la LDR (aumento ≥ `umbralLuzPorcentaje` sobre la luz base del intento) dentro de `ventanaReaccionMs` después de la señal. | Anticipación (iluminar antes de la señal o con una engañosa) o respuesta tardía (no iluminar dentro de la ventana). |
+| `luz` (Light Reflex) | Ciclos de espera (tiempo al azar), señal y resultado. En `normal` y `dificil` aparecen señales engañosas. La LDR tiene que volver a oscuro antes del siguiente ciclo. Santiago fija los colores de cada fase. | Logra `aciertosLuz` aciertos: iluminar la LDR (aumento ≥ `umbralLuzPorcentaje` sobre la luz base del ciclo) dentro de `ventanaReaccionMs` después de la señal. | Anticipación (iluminar antes de la señal o con una engañosa) o respuesta tardía (no iluminar dentro de la ventana). |
 
 ### 9.3 Ubicación de cada regla
 
@@ -524,7 +534,7 @@ Reglas:
 - `Superado` y `Fallado` son finales: el resultado no cambia hasta el próximo `iniciar()`.
 - **Errores (v3):** un error no termina el intento. El juego lo cuenta en `errores()` y sigue (Simón repite la ronda; Light Reflex pasa al ciclo siguiente). Termina en `Fallado` cuando `errores()` **supera** `parametros.erroresPermitidos`.
 - **Después de `Fallado`**, `PartidaEnigmas` suma los errores del intento a los del desafío, contando **al menos 1**. Si superan `erroresPermitidos`, la partida se pierde; si no, cuenta un intento más y vuelve a llamar a `iniciar()`. Así los juegos de la P4, que terminan en `Fallado` al primer error sin contarlo, siguen funcionando como respaldo.
-- Después de `Superado` o `Fallado`, `PartidaEnigmas` lee `errores()` y `escribirMetricas()` **antes** de volver a llamar a `iniciar()`. Los nombres de las métricas son cadenas literales (no se copian).
+- Después de `Superado` o `Fallado`, `PartidaEnigmas` lee `errores()` y `escribirMetricas()` **antes** de volver a llamar a `iniciar()`. Los nombres de las métricas son cadenas literales (no se copian). Al vencer el tiempo lee `errores()` con el intento todavía en curso, antes de `detener()`.
 - `iniciar()` copia los parámetros que necesita. Si la calibración cambia por voz durante la partida, se aplica recién en el próximo `iniciar()`.
 - `ParametrosJuego` y la tabla de dificultades son lógica pura, sin Arduino, para probarlas en la PC (`pio test -e pruebas`). La persistencia en NVS va en una clase aparte.
 
@@ -536,8 +546,8 @@ Implementado en `ConexionWifi` (Adrián) con la biblioteca `tzapu/WiFiManager` e
 |---|---|
 | Credenciales | Las guarda el ESP32 en su NVS (configuración WiFi del sistema) al configurarlas en el portal. **Ya no están en el código:** el firmware no incluye `ConfiguracionWifi.h`. La plantilla `ConfiguracionWifi.ejemplo.h` se conserva marcada como obsoleta, solo porque los informes entregados de la P3 y la P4 la enlazan. |
 | Punto de acceso del portal | Nombre igual al del Thing (`caja-enigmas-01`), abierto, en `192.168.4.1`. El celular muestra el portal cautivo al conectarse. |
-| Qué muestra el portal | Las redes cercanas, el formulario de red y contraseña, y el **código de vinculación** de la caja (solo lectura). No muestra la página de información ni la de actualización. |
-| Duración del portal | **180 s.** Al vencer sin configurar, la caja vuelve a probar las credenciales guardadas. |
+| Qué muestra el portal | Las redes cercanas, el formulario de red y contraseña, y el **código de vinculación** de la caja (solo lectura). Las demás páginas de WiFiManager (información, reinicio, borrado de la red y carga de firmware) responden 404: la biblioteca las publica sin contraseña aunque no estén en el menú. |
+| Duración del portal | **180 s desde la última visita.** Al vencer sin configurar, la caja vuelve a probar las credenciales guardadas. |
 
 **Cuándo se abre el portal:**
 1. **No hay credenciales guardadas** (caja nueva).
@@ -548,5 +558,6 @@ Implementado en `ConexionWifi` (Adrián) con la biblioteca `tzapu/WiFiManager` e
 **Comportamiento:**
 - **Contraseña incorrecta en el portal:** la caja no conecta y el portal sigue abierto para corregirla.
 - **Red perdida con la caja ya conectada:** reintenta cada 15 s con las credenciales guardadas, **sin abrir el portal**, porque un corte del router no es un problema de credenciales. Mientras tanto, los eventos van a la cola (sección 3.3).
+- **Conexión con AWS:** conectar (DNS, TLS, MQTT y suscripciones) tardó entre 3 y 14 s en las pruebas de la P4. Lo hace una tarea aparte del ESP32, en el otro núcleo, así que la partida no se detiene. Si falla, reintenta a los 5 s.
 - **Indicador:** el LED amarillo parpadea cada 0,5 s mientras el portal está activo y no hay una partida en curso (durante una partida, los LEDs son del juego). El estado de la red también se muestra por Serial (`WiFi: ...`).
-- **Seguridad:** el punto de acceso es abierto, pero solo existe en los casos anteriores y durante 180 s. Quien se conecte solo puede elegir la red de la caja: los certificados de AWS no se exponen, y la caja solo habla con AWS IoT por TLS mutuo, así que una red falsa no puede suplantar a AWS.
+- **Seguridad:** el punto de acceso es abierto, pero solo existe en los casos anteriores y se cierra tras 180 s sin visitas. Quien se conecte solo puede elegir la red de la caja, no cargar otro firmware ni borrar la red guardada. Los certificados de AWS no se exponen, y la caja solo habla con AWS IoT por TLS mutuo, así que una red falsa no puede suplantar a AWS.
