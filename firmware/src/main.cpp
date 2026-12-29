@@ -43,7 +43,7 @@
 
 namespace {
 
-constexpr char VersionFirmware[] = "0.5.0";
+constexpr char VersionFirmware[] = "0.5.1";
 constexpr unsigned long IntervaloReportePeriodicoMs = 60000UL;  // Respaldo (contratos, sec. 3).
 constexpr unsigned long IntervaloMonitorSensoresMs = 1000UL;   // Comando "sensores".
 
@@ -104,8 +104,9 @@ void encolarEvento(const EventoCaja& evento) {
         return;
     }
     colaEventos.agregar(json);  // Con la cola llena se pierde el mas viejo, y se cuenta.
-    Serial.print(F("Evento: "));
-    Serial.println(json);
+    // En una sola escritura: con esta linea se mide la integridad, y no la puede cortar un aviso de
+    // la tarea que conecta con AWS.
+    Serial.printf("Evento: %s\r\n", json);
 }
 
 // Uno por vuelta de loop(): cada publicacion espera el PUBACK, y vaciar la cola entera de una
@@ -136,11 +137,8 @@ void moverServo(EstadoCerradura estadoPedido) {
     }
     estadoShadow.establecerCerradura(estadoPedido);
     // La marca de millis() sirve para medir el tiempo de respuesta del Edge por Serial.
-    Serial.print(F("Cerradura: "));
-    Serial.print(EstadoShadow::textoCerradura(estadoPedido));
-    Serial.print(F(" a los "));
-    Serial.print(millis());
-    Serial.println(F(" ms"));
+    Serial.printf("Cerradura: %s a los %lu ms\r\n", EstadoShadow::textoCerradura(estadoPedido),
+                  millis());
 }
 
 void moverCerraduraPorVoz(EstadoCerradura estadoPedido) {
