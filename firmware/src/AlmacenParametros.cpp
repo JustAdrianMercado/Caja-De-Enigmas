@@ -10,7 +10,9 @@ constexpr char EspacioNvs[] = "juego";
 constexpr char ClaveModo[] = "modo";
 constexpr char ClaveDificultad[] = "dificultad";
 constexpr char ClaveDistanciaObjetivo[] = "distanciaCm";
-constexpr char ClaveUmbralLuz[] = "umbralLuz";
+// En la P4, "umbralLuz" guardaba un nivel absoluto. Ahora es un aumento sobre la luz base: con
+// el valor viejo el desafio de luz seria imposible, y otra clave hace que se lo ignore.
+constexpr char ClaveUmbralLuz[] = "aumentoLuz";
 constexpr char ClaveJugador[] = "jugador";
 constexpr char ClaveIdPartida[] = "idPartida";
 constexpr char ClaveSolicitudPartida[] = "solicitud";
