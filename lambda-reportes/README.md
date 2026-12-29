@@ -76,9 +76,7 @@ handler en la raíz. Python 3.12 de Lambda proporciona Boto3.
    | `TABLA_HISTORICO` | `CajaEnigmasHistorico` |
    | `ORIGEN_PANEL` | Origen del panel. Se registra para el contrato. CORS se aplica en la Function URL. |
 
-4. En **Configuration → Concurrency**, configurar concurrencia reservada
-   baja. Para la demo, usar 2 si la cuota disponible lo permite.
-5. En **Configuration → Function URL**, aplicar la
+4. En **Configuration → Function URL**, aplicar la
    [plantilla de URL](../config/aws/funcion-url-reportes.ejemplo.json).
    `<ORIGEN_PANEL>` es el protocolo y el host del panel, sin la ruta del
    repositorio. Habilitar `GET` y dejar desactivado el envío de credenciales.
@@ -86,7 +84,7 @@ handler en la raíz. Python 3.12 de Lambda proporciona Boto3.
    sin autenticación. CORS controla qué orígenes pueden leer la respuesta
    desde el navegador. La API expone identificadores de juego y métricas, sin
    credenciales, códigos de vinculación ni identificadores de cuentas de Alexa.
-6. Copiar la dirección generada en `apiUrl` de [config.js](../reportes/config.js),
+5. Copiar la dirección generada en `apiUrl` de [config.js](../reportes/config.js),
    con `esEjemplo: false`. Exportar lo aplicado como
    `config/aws/politica-rol-reportes.json` y `config/aws/funcion-url-reportes.json`.
 
