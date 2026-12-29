@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Panel de partidas y vigilancia de Caja de los Enigmas.">
+  <title>Reportes · Caja de los Enigmas</title>
+  <link rel="stylesheet" href="./estilos.css">
+  <script defer src="./config.js"></script>
+  <script defer src="./vendor/chart.umd.min.js"></script>
+  <script defer src="./panel.js"></script>
+</head>
+<body>
+  <header class="cabecera">
+    <div class="contenedor encabezado">
+      <div class="identidad"><span class="marca" aria-hidden="true"></span>Caja de los Enigmas</div>
+      <span id="fuente" class="fuente" hidden></span>
+    </div>
+  </header>
+
+  <main class="contenedor">
+    <div class="presentacion">
+      <div>
+        <h1>Panel de reportes</h1>
+        <p id="alcance">Consulta el desempeño y las alertas de las cajas.</p>
+      </div>
+      <div class="actualizacion">
+        <span>Última actualización</span>
+        <time id="ultima-actualizacion">Sin actualizar</time>
+      </div>
+    </div>
+
+    <form id="filtros" class="filtros tarjeta" aria-label="Filtros de reportes">
+      <label>Caja
+        <input name="thing" value="caja-enigmas-01" required pattern="caja-enigmas-[0-9]{2}">
+      </label>
+      <label><span>Desde <span class="zona">(La Paz)</span></span>
+        <input name="desde" type="datetime-local" required>
+      </label>
+      <label><span>Hasta <span class="zona">(La Paz)</span></span>
+        <input name="hasta" type="datetime-local" required>
+      </label>
+      <label>Dificultad
+        <select name="dificultad">
+          <option value="">Todas</option>
+          <option value="facil">Fácil</option>
+          <option value="normal">Normal</option>
+          <option value="dificil">Difícil</option>
+        </select>
+      </label>
+      <label>Jugador
+        <input name="jugador" list="jugadores" placeholder="Todos" maxlength="20" autocomplete="off">
+        <datalist id="jugadores"></datalist>
+      </label>
+      <button type="submit" class="primario">Aplicar filtros</button>
+    </form>
+
+    <div class="estado-barra">
+      <p id="estado" role="status" aria-live="polite">Preparando reportes…</p>
+      <button id="actualizar" type="button" class="secundario" disabled>Actualizar</button>
+    </div>
+    <p id="error" class="aviso" role="alert" hidden></p>
+
+    <nav class="pestanas" role="tablist" aria-label="Vistas del panel">
+      <button type="button" id="tab-resumen" role="tab" aria-selected="true" aria-controls="resumen">Resumen</button>
+      <button type="button" id="tab-ranking" role="tab" aria-selected="false" aria-controls="ranking" tabindex="-1">Ranking</button>
+      <button type="button" id="tab-progreso" role="tab" aria-selected="false" aria-controls="progreso" tabindex="-1">Desafíos</button>
+      <button type="button" id="tab-jugador" role="tab" aria-selected="false" aria-controls="jugador" tabindex="-1">Jugador</button>
+    </nav>
+
+    <div id="vistas" aria-busy="true">
+      <section id="resumen" role="tabpanel" aria-labelledby="tab-resumen" tabindex="0">
+        <dl id="indicadores" class="indicadores"></dl>
+        <div class="rejilla">
+          <section class="tarjeta bloque">
+            <h2>Resultados por dificultad</h2>
+            <div class="grafico" id="grafico-resultados" hidden><canvas role="img" aria-label="Partidas ganadas y perdidas por dificultad"></canvas></div>
+            <div id="resultados"></div>
+          </section>
+          <section class="tarjeta bloque">
+            <h2>Eventos por origen</h2>
+            <div id="origenes"></div>
+          </section>
+        </div>
+        <section class="tarjeta bloque">
+          <div class="titulo-bloque"><h2>Alertas de conectividad</h2><span>Todas las cajas</span></div>
+          <div id="alertas"></div>
+        </section>
+      </section>
+      <section id="ranking" role="tabpanel" aria-labelledby="tab-ranking" tabindex="0" hidden>
+        <div class="titulo-vista">
+          <h2>Ranking por dificultad</h2>
+          <p>Mejor partida de cada jugador. Los empates se ordenan por menor duración y luego por fecha.</p>
+        </div>
+        <div id="ranking-tablas" class="rejilla-tres"></div>
+      </section>
+      <section id="progreso" role="tabpanel" aria-labelledby="tab-progreso" tabindex="0" hidden>
+        <section class="tarjeta bloque">
+          <h2>Etapas completadas</h2>
+          <div id="etapas" class="etapas"></div>
+        </section>
+        <section class="tarjeta bloque">
+          <h2>Rendimiento por desafío</h2>
+          <div id="desafios" class="rejilla-tres"></div>
+        </section>
+      </section>
+      <section id="jugador" role="tabpanel" aria-labelledby="tab-jugador" tabindex="0" hidden>
+        <section class="tarjeta bloque">
+          <h2>Evolución individual</h2>
+          <div id="evolucion-resumen"></div>
+          <div class="grafico" id="grafico-evolucion" hidden><canvas role="img" aria-label="Puntaje del jugador en orden cronológico"></canvas></div>
+          <div id="evolucion-tabla"></div>
+        </section>
+        <section id="jugador-desafios" class="tarjeta bloque" hidden>
+          <h2>Rendimiento individual por desafío</h2>
+          <div id="evolucion-desafios" class="rejilla-tres"></div>
+        </section>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

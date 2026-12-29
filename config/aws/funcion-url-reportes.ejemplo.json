@@ -1,0 +1,9 @@
+{
+  "AuthType": "NONE",
+  "InvokeMode": "BUFFERED",
+  "Cors": {
+    "AllowCredentials": false,
+    "AllowMethods": ["GET"],
+    "AllowOrigins": ["<ORIGEN_PANEL>"]
+  }
+}
