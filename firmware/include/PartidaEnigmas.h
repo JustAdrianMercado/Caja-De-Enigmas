@@ -41,8 +41,8 @@ public:
     // Pulsador de inicio: en modo juego empieza una partida nueva, aunque haya otra en curso.
     void pulsarInicio(uint32_t ahoraMs);
 
-    // solicitudPartida del delta. Un valor distinto del ultimo se adopta y, en modo juego,
-    // inicia una partida. El mismo valor repetido no hace nada (seccion 2).
+    // solicitudPartida del delta. Un valor distinto del ultimo se adopta y, en modo juego y sin
+    // una partida en curso, inicia una. El mismo valor repetido no hace nada (seccion 2).
     void recibirSolicitudPartida(uint32_t solicitudPartida, uint32_t ahoraMs);
 
     // Llamar en cada vuelta de loop(): controla el tiempo, actualiza el desafio en curso y

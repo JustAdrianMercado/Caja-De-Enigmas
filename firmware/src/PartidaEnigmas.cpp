@@ -40,10 +40,13 @@ void PartidaEnigmas::recibirSolicitudPartida(uint32_t solicitudPartida, uint32_t
     if (solicitudPartida == solicitudPartida_) {
         return;  // Ya atendida: llega repetida al reconectar o en el get del Shadow.
     }
-    solicitudPartida_ = solicitudPartida;  // Se adopta tambien en manual, para limpiar el delta.
-    if (configuracion_.modo == ModoCaja::Juego) {
-        iniciarPartida(OrigenEvento::Voz, ahoraMs);
+    solicitudPartida_ = solicitudPartida;  // Se adopta siempre, para limpiar el delta.
+    // En modo manual no se juega. Con una partida en curso, el pedido puede ser viejo: quedo
+    // pendiente sin red y llega al reconectar. Reiniciarla le borraria el avance al jugador.
+    if (configuracion_.modo != ModoCaja::Juego || estado_ == EstadoPartida::EnCurso) {
+        return;
     }
+    iniciarPartida(OrigenEvento::Voz, ahoraMs);
 }
 
 void PartidaEnigmas::actualizar(uint32_t ahoraMs) {

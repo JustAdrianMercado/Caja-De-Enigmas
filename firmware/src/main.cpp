@@ -237,11 +237,14 @@ void aplicarSolicitudPartida(const OrdenesShadow& ordenes) {
     if (!ordenes.solicitudPartida.esValida) {
         return;
     }
-    const uint32_t solicitudAnterior = partida.solicitudPartida();
-    partida.recibirSolicitudPartida(ordenes.solicitudPartida.valorPedido, millis());
-    if (partida.solicitudPartida() != solicitudAnterior) {
-        almacenParametros.guardarSolicitudPartida(partida.solicitudPartida());
+    if (ordenes.solicitudPartida.valorPedido == partida.solicitudPartida()) {
+        return;  // Ya atendida.
     }
+    if (partida.estado() == EstadoPartida::EnCurso) {
+        Serial.println(F("Orden: ya hay una partida en curso; el pedido por voz no la reinicia."));
+    }
+    partida.recibirSolicitudPartida(ordenes.solicitudPartida.valorPedido, millis());
+    almacenParametros.guardarSolicitudPartida(partida.solicitudPartida());
 }
 
 void aplicarOrdenes(const OrdenesShadow& ordenes) {
