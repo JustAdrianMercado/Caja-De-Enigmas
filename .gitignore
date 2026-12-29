@@ -58,8 +58,9 @@ certificados-privados/
 *accessKeys*.csv
 *_credentials.csv
 
-# Logs y archivos temporales
+# Logs y archivos temporales. Los registros del puerto serial son evidencia: esos si se suben.
 *.log
+!/docs/evidencias/**/*.log
 *.tmp
 *.bak
 *.swp

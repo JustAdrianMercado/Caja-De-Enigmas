@@ -43,6 +43,8 @@ public:
         errores_ = errores;
         resultado_ = ResultadoDesafio::Fallado;
     }
+    // Errores tolerados: el juego los cuenta y el intento sigue en curso.
+    void equivocarse(uint8_t errores) { errores_ = errores; }
 
     int vecesIniciado = 0;
     int vecesActualizado = 0;
@@ -496,6 +498,17 @@ void test_a_los_180_s_se_pierde_por_tiempo() {
     TEST_ASSERT_TRUE(caja.partida.estado() == EstadoPartida::Perdida);
 }
 
+void test_al_perder_por_tiempo_se_suman_los_errores_del_desafio_en_curso() {
+    Escenario caja;
+    caja.partida.pulsarInicio(0);
+    caja.superar(caja.memoria, 60000, 1);
+    caja.distancia.equivocarse(2);  // No llego a Superado ni a Fallado: nadie los sumo todavia.
+
+    caja.partida.actualizar(180000);
+    verificarPerdida(MotivoPerdida::Tiempo, "distancia", 2, caja.receptor.ultimo());
+    TEST_ASSERT_EQUAL_UINT8(3, caja.receptor.ultimo().errores);
+}
+
 void test_el_tiempo_gana_aunque_el_desafio_se_supere_en_la_misma_vuelta() {
     Escenario caja;
     caja.partida.pulsarInicio(0);
@@ -627,6 +640,28 @@ void test_solicitud_repetida_no_inicia_dos_veces() {
     TEST_ASSERT_EQUAL_UINT32(1, caja.partida.idPartida());
 }
 
+void test_solicitud_con_partida_en_curso_se_adopta_sin_reiniciarla() {
+    Escenario caja;
+    caja.partida.pulsarInicio(0);
+    caja.superar(caja.memoria, 1000);
+    caja.receptor.olvidar();
+
+    // P. ej., un pedido por voz que quedo pendiente sin red y llega al reconectar.
+    caja.partida.recibirSolicitudPartida(4, 2000);
+    TEST_ASSERT_EQUAL_UINT32(0, caja.receptor.cantidad);
+    TEST_ASSERT_EQUAL_UINT32(1, caja.partida.idPartida());
+    TEST_ASSERT_EQUAL_STRING("distancia", caja.partida.desafioActual());
+    TEST_ASSERT_EQUAL_UINT32(4, caja.partida.solicitudPartida());
+}
+
+void test_solicitud_despues_de_terminar_inicia_otra_partida() {
+    Escenario caja;
+    caja.jugarPartidaCompleta();
+    caja.partida.recibirSolicitudPartida(1, 40000);
+    TEST_ASSERT_TRUE(caja.partida.estado() == EstadoPartida::EnCurso);
+    TEST_ASSERT_EQUAL_UINT32(2, caja.partida.idPartida());
+}
+
 void test_solicitud_restaurada_de_la_nvs_no_inicia() {
     Escenario caja;
     caja.partida.restaurarContadores(11, 7);
@@ -672,6 +707,7 @@ int main() {
     RUN_TEST(test_partida_perdida_se_puede_volver_a_jugar);
     RUN_TEST(test_el_tiempo_restante_baja_durante_la_partida);
     RUN_TEST(test_a_los_180_s_se_pierde_por_tiempo);
+    RUN_TEST(test_al_perder_por_tiempo_se_suman_los_errores_del_desafio_en_curso);
     RUN_TEST(test_el_tiempo_gana_aunque_el_desafio_se_supere_en_la_misma_vuelta);
     RUN_TEST(test_el_tiempo_soporta_el_desborde_de_millis);
     RUN_TEST(test_el_jugador_y_la_dificultad_van_en_los_eventos);
@@ -683,6 +719,8 @@ int main() {
     RUN_TEST(test_pasar_a_manual_con_la_partida_resuelta_vuelve_a_esperando);
     RUN_TEST(test_solicitud_nueva_inicia_por_voz);
     RUN_TEST(test_solicitud_repetida_no_inicia_dos_veces);
+    RUN_TEST(test_solicitud_con_partida_en_curso_se_adopta_sin_reiniciarla);
+    RUN_TEST(test_solicitud_despues_de_terminar_inicia_otra_partida);
     RUN_TEST(test_solicitud_restaurada_de_la_nvs_no_inicia);
     RUN_TEST(test_en_modo_manual_la_solicitud_se_adopta_sin_iniciar);
     return UNITY_END();

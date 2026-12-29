@@ -13,6 +13,12 @@ constexpr unsigned long TiempoHandshakeTlsS = 10UL;  // El TLS mutuo tarda vario
 constexpr int TiempoOperacionMqttMs = 3000;          // CONNACK, SUBACK y PUBACK.
 constexpr int KeepAliveS = 30;
 
+// La tarea que conecta corre en el nucleo 0, el del WiFi: loop() usa el 1.
+constexpr char NombreTareaConexion[] = "conexion-aws";
+constexpr uint32_t PilaTareaConexionBytes = 10240;  // El TLS ya entraba en los 8 KB de loop().
+constexpr UBaseType_t PrioridadTareaConexion = 1;   // La misma de loop().
+constexpr BaseType_t NucleoTareaConexion = 0;
+
 bool cadenaVacia(const char* texto) {
     return texto == nullptr || texto[0] == '\0';
 }
@@ -82,10 +88,29 @@ void ConexionAwsIot::iniciar() {
     cliente_.onMessageAdvanced([this](MQTTClient*, char tema[], char datos[], int longitud) {
         recibirMensaje(tema, datos, longitud);
     });
+    if (!crearTareaConexion()) {
+        Serial.println(F("AWS IoT: sin memoria para la tarea de conexion. Modo local."));
+        return;
+    }
     habilitada_ = true;
     Serial.print(F("AWS IoT: Thing "));
     Serial.print(nombreThing_);
     Serial.println(F("; esperando WiFi y hora valida."));
+}
+
+bool ConexionAwsIot::crearTareaConexion() {
+    return xTaskCreatePinnedToCore(ejecutarTareaConexion, NombreTareaConexion,
+                                   PilaTareaConexionBytes, this, PrioridadTareaConexion,
+                                   &tareaConexion_, NucleoTareaConexion) == pdPASS;
+}
+
+void ConexionAwsIot::ejecutarTareaConexion(void* conexion) {
+    ConexionAwsIot* const conexionAws = static_cast<ConexionAwsIot*>(conexion);
+    while (true) {
+        ulTaskNotifyTake(pdTRUE, portMAX_DELAY);  // Duerme hasta que loop() pide conectar.
+        conexionAws->intentarConectar();
+        conexionAws->estaConectando_ = false;  // Al final: la conexion vuelve a ser de loop().
+    }
 }
 
 bool ConexionAwsIot::prepararHora() {
@@ -127,22 +152,28 @@ bool ConexionAwsIot::suscribir(const char* tema) {
     if (cliente_.subscribe(tema, 1)) {
         return true;
     }
-    Serial.print(F("AWS IoT: no se pudo suscribir a "));
-    Serial.println(tema);
+    Serial.printf("AWS IoT: no se pudo suscribir a %s\r\n", tema);
     cerrarConexion();
     return false;
 }
 
+void ConexionAwsIot::pedirConexion() {
+    Serial.println(F("AWS IoT: iniciando conexion TLS mutua y MQTT."));
+    estaConectando_ = true;  // Antes de despertar a la tarea: desde aca, la conexion es de ella.
+    xTaskNotifyGive(tareaConexion_);
+}
+
+// Corre en la tarea de conexion, igual que recibirMensaje() mientras dura. Cada aviso de las dos
+// sale en una sola escritura, para que no se mezcle con lo que loop() imprime al mismo tiempo.
 void ConexionAwsIot::intentarConectar() {
     huboIntento_ = true;
     ultimoIntentoMs_ = millis();
     // El modem-sleep retrasa la llegada del delta; sin el se cumple mejor el tiempo de respuesta.
     WiFi.setSleep(false);
-    Serial.println(F("AWS IoT: iniciando conexion TLS mutua y MQTT."));
 
     // El nombre del endpoint conserva SNI y la validacion del nombre del servidor.
     if (!transporteSeguro_.connect(endpoint_, puerto_, TiempoConexionTcpMs)) {
-        Serial.println(F("AWS IoT: fallo TLS/DNS/TCP. Revisar hora, endpoint y certificados."));
+        Serial.print(F("AWS IoT: fallo TLS/DNS/TCP. Revisar hora, endpoint y certificados.\r\n"));
         cerrarConexion();
         return;
     }
@@ -151,10 +182,9 @@ void ConexionAwsIot::intentarConectar() {
     // La politica de IoT exige que el client id sea el nombre del Thing.
     // true omite solo la apertura de red: TLS ya se establecio en connect().
     if (!cliente_.connect(nombreThing_, true)) {
-        Serial.print(F("AWS IoT: MQTT rechazado o agotado (revisar politica). Error: "));
-        Serial.print(static_cast<int>(cliente_.lastError()));
-        Serial.print(F(", codigo: "));
-        Serial.println(static_cast<int>(cliente_.returnCode()));
+        Serial.printf(
+            "AWS IoT: MQTT rechazado o agotado (revisar politica). Error: %d, codigo: %d\r\n",
+            static_cast<int>(cliente_.lastError()), static_cast<int>(cliente_.returnCode()));
         cerrarConexion();
         return;
     }
@@ -166,24 +196,24 @@ void ConexionAwsIot::intentarConectar() {
 
     // Pedir el Shadow completo: si hay un desired pendiente, llega en state.delta.
     if (!cliente_.publish(temaPedirDocumento_, "", false, 1)) {
-        Serial.println(F("AWS IoT: no se pudo pedir el Shadow."));
+        Serial.print(F("AWS IoT: no se pudo pedir el Shadow.\r\n"));
         cerrarConexion();
         return;
     }
 
     lista_ = true;
     conexionNueva_ = true;
-    Serial.print(F("AWS IoT: conectado; Shadow suscrito y documento solicitado a los "));
-    Serial.print(millis());
-    Serial.println(F(" ms."));
+    Serial.printf("AWS IoT: conectado; Shadow suscrito y documento solicitado a los %lu ms.\r\n",
+                  millis());
 }
 
 bool ConexionAwsIot::estaConectada() {
-    return habilitada_ && lista_ && conexionWifi_.estaConectada() && cliente_.connected();
+    return habilitada_ && !estaConectando_ && lista_ && conexionWifi_.estaConectada() &&
+           cliente_.connected();
 }
 
 bool ConexionAwsIot::seAcabaDeConectar() {
-    if (!conexionNueva_ || !estaConectada()) {
+    if (!estaConectada() || !conexionNueva_) {
         return false;
     }
     conexionNueva_ = false;
@@ -191,7 +221,7 @@ bool ConexionAwsIot::seAcabaDeConectar() {
 }
 
 void ConexionAwsIot::actualizar() {
-    if (!habilitada_) {
+    if (!habilitada_ || estaConectando_) {
         return;
     }
     if (!conexionWifi_.estaConectada()) {
@@ -215,7 +245,7 @@ void ConexionAwsIot::actualizar() {
     if (huboIntento_ && millis() - ultimoIntentoMs_ < IntervaloReintentoMs) {
         return;
     }
-    intentarConectar();
+    pedirConexion();
 }
 
 bool ConexionAwsIot::publicarActualizacion(const char* documento) {
@@ -264,14 +294,11 @@ void ConexionAwsIot::recibirMensaje(const char* tema, const char* datos, int lon
         hayPendiente = &hayDocumento_;
     } else if (strcmp(tema, temaDocumentoRechazado_) == 0) {
         // 404 en el primer arranque: el Shadow se crea con el primer reporte.
-        Serial.println(F("AWS IoT: get rechazado (el Shadow aun no existe o hubo un error)."));
+        Serial.print(F("AWS IoT: get rechazado (el Shadow aun no existe o hubo un error).\r\n"));
         return;
     } else if (strcmp(tema, temaActualizacionRechazada_) == 0) {
-        Serial.print(F("AWS IoT: update rechazado: "));
-        if (datos != nullptr && longitud > 0) {
-            Serial.write(reinterpret_cast<const uint8_t*>(datos), static_cast<size_t>(longitud));
-        }
-        Serial.println();
+        Serial.printf("AWS IoT: update rechazado: %.*s\r\n", longitud,
+                      datos == nullptr ? "" : datos);
         return;
     } else {
         return;
@@ -281,11 +308,14 @@ void ConexionAwsIot::recibirMensaje(const char* tema, const char* datos, int lon
     if (copiarContenido(*destino, datos, longitud)) {
         *hayPendiente = true;
     } else {
-        Serial.println(F("AWS IoT: mensaje del Shadow vacio o demasiado grande; descartado."));
+        Serial.print(F("AWS IoT: mensaje del Shadow vacio o demasiado grande; descartado.\r\n"));
     }
 }
 
 bool ConexionAwsIot::tomarMensaje(MensajeShadow& destino) {
+    if (estaConectando_) {
+        return false;  // La tarea puede estar copiando un mensaje: se retira cuando termine.
+    }
     if (hayDocumento_) {
         destino = documentoPendiente_;
         hayDocumento_ = false;

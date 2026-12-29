@@ -40,8 +40,10 @@ private:
     static constexpr unsigned long TiempoProbandoGuardadasMs = 20000UL;
     static constexpr unsigned long IntervaloReintentoMs = 15000UL;
     static constexpr uint16_t DuracionPortalS = 180;
-    // Al guardar una red en el portal, WiFiManager espera 2 s y prueba la conexion hasta 10 s:
-    // es la unica pausa del juego, y solo ocurre cuando alguien esta configurando la red.
+    // Al guardar una red en el portal, WiFiManager espera 2 s y prueba la conexion hasta 10 s.
+    // Esa pausa detiene el juego, pero solo ocurre cuando alguien esta configurando la red. Las
+    // otras del portal son mas cortas: 0,5 s al abrirlo, 1 s al cerrarlo, 2 s al apretar Exit y
+    // la busqueda de redes.
     static constexpr uint16_t EsperaConexionNuevaS = 10;
     static constexpr size_t TamanoHtmlCodigo = 128;
 
@@ -54,6 +56,7 @@ private:
     unsigned long inicioEstadoMs_ = 0;
 
     void configurarGestor();
+    void bloquearPaginas();
     void probarGuardadas();
     void reintentarGuardadas();
     void marcarConectada();

@@ -7,11 +7,11 @@ Condiciones de la consigna (§2.2):
 - siempre con la **caja física**, nunca con un Thing simulado;
 - lo que no se midió se declara **"No verificado"**.
 
-Los logs completos del monitor serie se guardan en esta carpeta, con el nombre de cada prueba.
+Los logs completos del monitor serie se guardan en esta carpeta, con el nombre de cada prueba. **Antes de subirlos, reemplazar el código de vinculación por `****`**, como en la P4: el repositorio es público.
 
 ## Preparación
 
-1. Cargar el firmware 0.5.0 (`pio run -e caja -t upload`).
+1. Cargar el firmware 0.5.1 (`pio run -e caja -t upload`).
 2. Abrir el monitor con la hora de la PC en cada línea, y guardar el log:
 
    ```powershell
@@ -29,6 +29,7 @@ Mensajes del firmware que marcan cada momento:
 | Portal abierto | `WiFi: portal abierto en la red caja-enigmas-01 (...) durante 180 s, a los N ms.` |
 | El usuario aprieta Guardar | `WiFi: se guardo una red en el portal a los N ms; probando la conexion.` |
 | WiFi conectado | `WiFi: conectada a <red>. IP: <ip> a los N ms.` |
+| Empieza a conectar con AWS | `AWS IoT: iniciando conexion TLS mutua y MQTT.` |
 | AWS conectado | `AWS IoT: conectado; Shadow suscrito y documento solicitado a los N ms.` |
 | Red perdida | `WiFi: conexion perdida a los N ms. Reintento cada 15 s, sin abrir el portal.` |
 | Contraseña guardada que no conecta | `WiFi: la red guardada no conecto (contrasena cambiada o red caida).` |
@@ -66,6 +67,8 @@ Prueban el comportamiento, no un tiempo. Basta una corrida de cada caso, con el 
 | Contraseña incorrecta en el portal | Guardar la red con una contraseña errónea. | No conecta, el portal **sigue abierto** y se puede corregir. El juego sigue funcionando. | | |
 | Red guardada que ya no existe | Apagar el router y reiniciar la caja. | Prueba 20 s, abre el portal 180 s y alterna. El juego funciona sin red, y los eventos quedan en la cola. | | |
 | Red caída con la caja conectada | Apagar el router 2 min durante una partida y volver a encenderlo. | Reintenta cada 15 s **sin abrir el portal**. Al volver, se reconecta sola y publica los eventos en cola, con los `seq` sin huecos. | | |
+| WiFi sin Internet durante una partida | Quitar el cable de Internet del router (o los datos móviles del hotspot) sin apagar el WiFi, y seguir jugando 2 min. | El monitor repite `AWS IoT: iniciando conexion...` y el juego **no se detiene** mientras tanto: los LEDs y los pulsadores responden. Al volver Internet, se reconecta sola y publica la cola. | | |
+| Páginas del portal que no se usan | Con el portal abierto y el celular en `caja-enigmas-01`, entrar a `192.168.4.1/update`, `/info`, `/restart` y `/erase`. | Las cuatro responden "Pagina no disponible" (404). La caja no se reinicia y conserva la red guardada. | | |
 
 ## 3. Reapertura del portal (×10)
 

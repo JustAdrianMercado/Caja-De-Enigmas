@@ -11,7 +11,7 @@ class CodigoVinculacion {
 public:
     static constexpr size_t CantidadDigitos = 4;
 
-    // Llamar despues de iniciar el WiFi: con la radio encendida, esp_random() es aleatorio.
+    // Llamar antes de iniciar el WiFi: el portal muestra este codigo.
     void iniciar();
 
     // Texto de 4 digitos terminado en cero; vacio hasta llamar a iniciar().

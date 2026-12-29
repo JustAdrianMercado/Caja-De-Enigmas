@@ -4,7 +4,7 @@ Objeto inteligente con ESP32 integrado con **Alexa** mediante **AWS IoT Core** (
 
 **Integrantes:** Santiago Torres · Adrián Mercado · Mateo Rojas · Lucía Escobar
 
-## Proyecto Final (entrega del 10/12/2026)
+## Proyecto Final (entrega del 07/01/2027)
 
 El Proyecto Final ([consigna](docs/consigna/Proyecto_final.md)) completa el sistema de la P4 según la [propuesta *Escape Room IoT 2.0*](docs/planificacion/pf-00-resumen.md#evaluación-de-la-propuesta-de-santiago):
 - **tres juegos nuevos en el ESP32:** Simón dice incremental, precisión de distancia y Light Reflex, en un **orden aleatorio** en cada partida;
@@ -25,7 +25,7 @@ El plan y el reparto están en la [planificación del Proyecto Final](docs/plani
 | Reportes y dashboards | `reportes/` (en preparación) |
 | Configuraciones exportadas | [config/alexa/](config/alexa/) y [config/aws/](config/aws/) |
 | Plantillas de configuración del objeto, sin secretos | [ConfiguracionAws.ejemplo.h](firmware/include/ConfiguracionAws.ejemplo.h) |
-| Anexos: diagramas, fotos y evidencias | [docs/diagramas/](docs/diagramas/) y `docs/evidencias/final/` (en preparación) |
+| Anexos: diagramas, fotos y evidencias | [docs/diagramas/](docs/diagramas/) y [docs/evidencias/final/](docs/evidencias/final/) |
 
 ## Prácticas anteriores
 
@@ -93,7 +93,7 @@ Requisitos: PlatformIO (extensión de VS Code o `pio` en la terminal).
 
 4. Configurar el WiFi en el portal cautivo (RF16):
    - La primera vez, o si la red guardada no conecta en 20 s, la caja abre la red WiFi `caja-enigmas-NN` (el nombre del Thing). Mientras el portal está activo, el LED amarillo destella una vez por segundo.
-   - Conectarse a esa red desde el celular, elegir la red de 2.4 GHz y escribir la contraseña. El portal también muestra el código de vinculación para Alexa.
+   - Conectarse a esa red desde el celular, elegir la red de 2.4 GHz y escribir la contraseña. El portal también muestra el código de vinculación para Alexa. Se cierra solo tras 180 s sin visitas.
    - La caja guarda la red en su memoria y se reconecta sola en cada arranque. Para cambiarla, encender la caja con el **pulsador de inicio apretado 3 s**, o escribir `portal` en el monitor serie.
 
 Sin la copia local de AWS, el proyecto compila con la plantilla vacía y no intenta conectarse a AWS.

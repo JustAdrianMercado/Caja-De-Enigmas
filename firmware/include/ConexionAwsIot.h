@@ -2,6 +2,10 @@
 
 #include <MQTT.h>
 #include <WiFiClientSecure.h>
+#include <freertos/FreeRTOS.h>
+#include <freertos/task.h>
+
+#include <atomic>
 
 #include "ConexionWifi.h"
 
@@ -9,9 +13,14 @@
  * MQTT sobre TLS con autenticacion mutua (certificado X.509 del Thing) hacia AWS IoT Core.
  * Usa los temas del Shadow clasico del Thing y el tema de eventos (docs/contratos.md, seccion 3).
  *
- * Se atiende sin bloquear llamando actualizar() en cada vuelta de loop(). Los mensajes del
- * Shadow se copian en el callback y la aplicacion los retira con tomarMensaje(): nunca se
- * publica desde el callback, porque la biblioteca puede estar esperando un ACK.
+ * Se atiende llamando actualizar() en cada vuelta de loop(). Conectar (DNS, TLS, MQTT y
+ * suscripciones) tardo entre 3 y 14 s en las pruebas de la P4: lo hace una tarea aparte, para
+ * que el juego no se detenga. Mientras conecta, la conexion es solo de esa tarea: los metodos
+ * publicos responden que no hay conexion ni mensajes, sin tocar el cliente MQTT.
+ *
+ * Los mensajes del Shadow se copian en el callback y la aplicacion los retira con
+ * tomarMensaje(): nunca se publica desde el callback, porque la biblioteca puede estar
+ * esperando un ACK.
  */
 class ConexionAwsIot {
 public:
@@ -81,6 +90,11 @@ private:
     bool hayDocumento_ = false;
     bool hayDelta_ = false;
 
+    // true mientras la tarea conecta. Es atomico porque la tarea corre en el otro nucleo: cuando
+    // loop() lee false, ya ve todo lo que la tarea dejo escrito.
+    std::atomic<bool> estaConectando_{false};
+    TaskHandle_t tareaConexion_ = nullptr;
+
     bool habilitada_ = false;
     bool lista_ = false;
     bool conexionNueva_ = false;
@@ -91,7 +105,10 @@ private:
 
     bool configuracionCompleta() const;
     bool armarTemas();
+    bool crearTareaConexion();
+    static void ejecutarTareaConexion(void* conexion);
     bool prepararHora();
+    void pedirConexion();
     void intentarConectar();
     bool suscribir(const char* tema);
     bool publicar(const char* tema, const char* contenido);

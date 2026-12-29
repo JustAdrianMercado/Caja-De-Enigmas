@@ -26,7 +26,7 @@ Sos el responsable de que el objeto se conecte (portal WiFi), se sincronice con 
    - los intents nuevos;
    - la API de reportes.
 
-   Incluir un payload de ejemplo de cada evento nuevo, para el cliente MQTT de Mateo. La tabla `CajaEnigmasPartidas` (sección 5.3) la completa Mateo en su PR.
+   Incluir un payload de ejemplo de cada evento nuevo, para el cliente MQTT de Mateo. La tabla `CajaEnigmasPartidasV2` (sección 5.3) la completa Mateo en su PR.
 2. Avisar al grupo y conseguir la aprobación de los cuatro.
 
 **Listo cuando:** el contrato v3 está en `main` y nadie necesita preguntarte nada para empezar.
@@ -91,7 +91,7 @@ Revisar con Lucía que el repo no tenga secretos y que el enlace sea accesible.
 ## Para la defensa: qué repasar de los demás
 
 La revisión de la P4 pide que **expliques el hardware**:
-- el divisor del ECHO del HC-SR04 (5 V → 3,3 V con 1 kΩ y 2 kΩ);
+- el divisor del ECHO del HC-SR04 (5 V → 3,3 V con tres resistencias de 2,2 kΩ);
 - el error de cableado de los pulsadores de la P4;
 - por qué la LDR va en el ADC1 (el ADC2 no funciona con el WiFi);
 - cómo se calibró el umbral de luz y cómo funciona ahora la detección relativa de Light Reflex.
@@ -144,6 +144,32 @@ Llenar al cerrar cada iteración, con lo que **de verdad** quedó hecho. Si un c
 - **Evidencias:** —
 - **Cambios al contrato o al plan:** —
 - **Problemas y pendientes:**
-  - Integrar los juegos v2: Santiago y Mateo todavía no subieron sus ramas.
+  - Integrar los juegos v2: Santiago y Mateo todavía no habían subido sus ramas (se integraron después, en las PR #23 y #25).
   - Las mediciones ×10 con la caja, la alerta con Santiago y la estabilidad ≥30 min con los cuatro.
   - Aplicar la política de la vigilancia en IAM.
+
+### Ajustes — lun 28/12 (revisión antes de la entrega)
+- **Qué quedó funcionando:**
+  - Al perder por tiempo se suman los errores del intento que quedó a medias. Antes no se restaban del score.
+  - Un pedido de partida por voz no reinicia la partida en curso: podía ser una orden vieja, que llegaba al volver la red.
+  - La conexión con AWS corre en una tarea aparte, y el juego no se detiene mientras conecta.
+  - El portal WiFi responde 404 en las páginas que permitían cargar otro firmware o borrar la red sin contraseña.
+  - El umbral de luz guardado por la P4 en la placa ya no se usa: tiene una clave nueva en la NVS.
+  - Git deja subir los `.log` de `docs/evidencias/`.
+- **Archivos, commits y PR:** rama `fix/ajustes-firmware-final`.
+- **Decisiones y por qué:**
+  - Mientras conecta, la conexión es solo de la tarea, y `loop()` mira una bandera atómica. Así ninguna de las dos espera a la otra.
+  - No se eligió "no conectar durante una partida", que era más simple: los eventos llegarían a la Nube recién al terminar.
+  - El firmware se compila sin los avisos internos del núcleo de Arduino (`CORE_DEBUG_LEVEL=0`), porque podían cortar una línea `Evento: {...}` del registro con el que se mide la integridad.
+- **Configuración hecha:** —
+- **Pruebas y valores medidos:**
+  - 127 tests nativos pasan, 3 nuevos. Compila `pio run -e caja` (RAM 21,2 %, flash 80,2 %).
+  - Banco integrado de Santiago: los 10 escenarios pasan, y la partida perdida por tiempo con un error da 90 puntos en vez de 100.
+  - Simulación de `ConexionAwsIot` en la PC con dos hilos (no versionada): `loop()` no se detuvo en 48 intentos de conexión, y nunca usó el cliente MQTT a la vez que la tarea. Con la conexión dentro de `loop()`, como antes, la misma simulación se detiene hasta 10 s.
+- **Evidencias:** —
+- **Cambios al contrato o al plan:** los que lista el contrato en "Ajustes del 28/12/2026". Se corrigieron además datos que no coincidían con el montaje ni con AWS (divisor del ECHO, rol del almacenamiento y formato del endpoint).
+- **Problemas y pendientes:**
+  - **No se probó en la placa.** Los casos nuevos están en la sección 2 de la [guía de red](../evidencias/final/red/README.md).
+  - El Shadow todavía pide el umbral de la P4 (85): hay que bajarlo por voz antes de la primera partida, y Santiago lo calibra en la sala.
+  - Con una partida en curso, la skill sigue respondiendo "está pendiente" al pedir otra. Mateo puede leer `estadoPartida` para explicarlo.
+  - Santiago puede quitar la nota "Pendiente de coordinación" de `firmware/pruebas/README.md`.
