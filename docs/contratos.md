@@ -21,7 +21,6 @@ Este documento fija los nombres, formatos y reglas que comparten el firmware, la
 - Al perder por tiempo, `errores` incluye los del intento que quedó a medias (secciones 3.2 y 10).
 - La conexión con AWS corre en una tarea aparte, para que el juego no se detenga mientras conecta (sección 11).
 - El portal WiFi responde 404 en las páginas que permitían cargar otro firmware o borrar la red (sección 11).
-- La Lambda de reportes no reserva concurrencia, porque la cuenta no lo permite (sección 6).
 
 ## 1. AWS
 
@@ -320,7 +319,7 @@ La [definición de la tabla](../config/aws/tabla-partidas.json) materializa los 
 | `caja-enigmas-skill` | `lambda/` | Alexa Skills Kit, con verificación del Skill ID | Backend de la skill. | `caja-enigmas-lambda-rol` ([política](../config/aws/politica-rol-lambda.json)): los de la v2, más `dynamodb:Query` sobre los dos índices de voz de `CajaEnigmasPartidasV2`, y logs solo de su propio grupo. | `TABLA_VINCULACIONES=CajaEnigmasVinculaciones`, `TABLA_PARTIDAS=CajaEnigmasPartidasV2`, `PREFIJO_THING=caja-enigmas-`, `IOT_ENDPOINT`. |
 | `caja-enigmas-almacenamiento` | `lambda-almacenamiento/` | Reglas `CajaEnigmasLecturas` y `CajaEnigmasEventos` | Valida tipos y rangos (secciones 2 y 3.2), descarta los mensajes inválidos registrando el motivo, enriquece (`thingName`, `ts`, `tsGuardado`, `expiraEn`) y guarda. **v3:** al recibir el fin de una partida, calcula el score y escribe el resumen en `CajaEnigmasPartidasV2`. **256 MB.** | `caja-enigmas-almacenamiento-role-l861lr23` (lo creó la consola): `dynamodb:PutItem` sobre `CajaEnigmasHistorico` y `CajaEnigmasPartidasV2`, y logs solo de su propio grupo. | `TABLA_HISTORICO=CajaEnigmasHistorico`, `TABLA_PARTIDAS=CajaEnigmasPartidasV2`, `DIAS_RETENCION_LECTURAS=30`. |
 | `caja-enigmas-vigilancia` | `lambda-vigilancia/` | Regla programada de EventBridge `caja-enigmas-vigilancia-cada-5-min`, `rate(5 minutes)` | Lógica de la Nube: detecta las cajas sin reportar (sección 9.3). | `caja-enigmas-vigilancia-rol` ([política](../config/aws/politica-rol-vigilancia.json)): `iot:ListThings`, y `dynamodb:Query` y `dynamodb:PutItem` sobre `CajaEnigmasHistorico`, y logs solo de su propio grupo. No usa el GSI. | `TABLA_HISTORICO=CajaEnigmasHistorico`, `PREFIJO_THING=caja-enigmas-`, `MINUTOS_SIN_REPORTE=15`. |
-| `caja-enigmas-reportes` (**v3**) | `lambda-reportes/` | **Function URL** de solo lectura, con CORS solo para el origen del panel. No reserva concurrencia: la cuenta puede correr 10 ejecuciones a la vez entre todas sus Lambdas, y AWS exige dejar 100 sin reservar | Calcula los indicadores de los reportes (sección 6.1). | `caja-enigmas-reportes-rol`: solo `dynamodb:Query` sobre `CajaEnigmasHistorico`, `CajaEnigmasPartidasV2` y sus índices, y logs solo de su propio grupo. | `TABLA_HISTORICO`, `TABLA_PARTIDAS=CajaEnigmasPartidasV2`, `ORIGEN_PANEL`. |
+| `caja-enigmas-reportes` (**v3**) | `lambda-reportes/` | **Function URL** de solo lectura, con CORS solo para el origen del panel | Calcula los indicadores de los reportes (sección 6.1). | `caja-enigmas-reportes-rol`: solo `dynamodb:Query` sobre `CajaEnigmasHistorico`, `CajaEnigmasPartidasV2` y sus índices, y logs solo de su propio grupo. | `TABLA_HISTORICO`, `TABLA_PARTIDAS=CajaEnigmasPartidasV2`, `ORIGEN_PANEL`. |
 
 Todas usan Python 3.12 en us-east-1.
 
