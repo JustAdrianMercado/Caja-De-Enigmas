@@ -2,7 +2,7 @@
 
 El Proyecto Final ([consigna](../consigna/Proyecto_final.md)) completa el sistema de la P4. Toma como base la **propuesta *Escape Room IoT 2.0*** de Santiago (PDF en `docs/propuesta/`, que sube él mismo), ajustada al tiempo disponible y a lo que exige la consigna.
 
-**Entrega: jueves 10/12/2026 a las 17:45** (enlace del repositorio por el LMS-UCB). **Meta interna: 14:00.**
+**Entrega: jueves 07/01/2027 a las 17:45** (enlace del repositorio por el LMS-UCB). **Meta interna: 14:00.** La fecha original era el 10/12/2026, y el [calendario](#calendario) de abajo es el de esa fecha.
 
 | Integrante | Porción | Plan |
 |---|---|---|
@@ -70,7 +70,7 @@ Adrián los escribe en [contratos.md](../contratos.md) el **lunes 7 por la noche
 | Eventos | `partida_iniciada` suma `jugador`. `desafio_superado` y `desafio_fallado` suman las **métricas del juego**. Nuevo **`partida_perdida`**, con `motivo` (`errores` o `tiempo`). `partida_resuelta` y `partida_perdida` llevan `jugador`, `dificultad`, `desafiosCompletados`, `errores` y `tiempoRestanteS`. | 3.2 |
 | Dificultad (tabla siguiente) | La define `ParametrosJuego` v3. Cada juego lee solo sus campos. | 2 y 10 |
 | Interfaz `Desafio` | Agrega un método para escribir sus métricas en el evento y la cantidad de errores. Después de `Fallado`, `PartidaEnigmas` decide si reintenta o pierde según los errores permitidos. | 10 |
-| Partidas (tabla nueva) | **`CajaEnigmasPartidas`**: un resumen por partida, escrito por la Lambda de almacenamiento con escritura condicional sobre (`thingName`, `idPartida`). Mateo fija las claves según los patrones de acceso siguientes. | 5.3 |
+| Partidas (tabla nueva) | **`CajaEnigmasPartidasV2`**: un resumen por partida, escrito por la Lambda de almacenamiento con escritura condicional sobre (`thingName`, `idPartida`). Mateo fija las claves según los patrones de acceso siguientes. | 5.3 |
 | Score | `max(0, redondear((100 × desafíos + 50 si gana + segundos restantes si gana − 10 × errores) × multiplicador))`, con multiplicadores de 1, 1,5 y 2. Límite de 180 s. | 9.4 (nueva) |
 | Skill | `SeleccionarJugadorIntent` (slot `nombre`, `AMAZON.FirstName`), `ConsultarRecordIntent` y `ConsultarRankingIntent` (slot opcional `dificultad`). "Medio" es sinónimo de `normal`. | 7 |
 | API de reportes | `caja-enigmas-reportes` con una Function URL de solo lectura. `GET` con `thing`, `desde` y `hasta` (ISO, hora de La Paz), y `dificultad` y `jugador` opcionales. Responde JSON con los indicadores ya calculados. CORS solo para el origen del panel. | 6 |
@@ -91,7 +91,7 @@ Adrián los escribe en [contratos.md](../contratos.md) el **lunes 7 por la noche
 | | Señales engañosas (amarillo) | No | Sí | Sí |
 | Partida | Multiplicador de score | ×1 | ×1,5 | ×2 |
 
-**Patrones de acceso de `CajaEnigmasPartidas`** (Mateo los implementa y Lucía los consume):
+**Patrones de acceso de `CajaEnigmasPartidasV2`** (Mateo los implementa y Lucía los consume):
 
 | # | Patrón | Lo usa |
 |---|---|---|
@@ -105,7 +105,7 @@ Adrián los escribe en [contratos.md](../contratos.md) el **lunes 7 por la noche
 | Día | Meta del grupo | Cierre |
 |---|---|---|
 | **0 — lun 7 (noche)** | Contrato v3 aprobado y ramas creadas. Santiago sube su PDF. | El contrato v3 está en `main`. |
-| **1 — mar 8** | Temprano, Adrián publica `Desafio.h` y `ParametrosJuego` v3. Cada uno avanza con sus dobles de prueba (tabla siguiente). En AWS se crean la tabla de partidas, la Lambda de reportes y los intents nuevos. | Los juegos v2 funcionan por Serial y la partida v3 pasa los tests en la PC. Un evento de fin de partida del cliente MQTT queda en `CajaEnigmasPartidas` con su score. El panel muestra los datos de la P4. |
+| **1 — mar 8** | Temprano, Adrián publica `Desafio.h` y `ParametrosJuego` v3. Cada uno avanza con sus dobles de prueba (tabla siguiente). En AWS se crean la tabla de partidas, la Lambda de reportes y los intents nuevos. | Los juegos v2 funcionan por Serial y la partida v3 pasa los tests en la PC. Un evento de fin de partida del cliente MQTT queda en `CajaEnigmasPartidasV2` con su score. El panel muestra los datos de la P4. |
 | **2 — mié 9** | Por la mañana, la integración en la placa. **Punto de corte a las 12:00.** Por la tarde, las mediciones ×10, la estabilidad ≥30 min y los reportes con los datos de la sesión. | Tablas de resultados con media y máximo. Evidencias en `docs/evidencias/final/`. **Congelamiento a las 22:00.** |
 | **3 — jue 10** | Se completa `INFORME_FINAL.md` con los registros, y se ensayan la demo y la defensa (20 min). | Enlace entregado antes de las 14:00 (límite: 17:45). |
 
@@ -118,7 +118,7 @@ Adrián los escribe en [contratos.md](../contratos.md) el **lunes 7 por la noche
 | Santiago y Mateo: los campos nuevos de la dificultad | Adrián | El contrato v3. Hasta el martes temprano, constantes locales con los mismos nombres. |
 | Adrián: los juegos v2 | Santiago y Mateo | Los desafíos de la P4 y los desafíos falsos de `pio test -e pruebas`. |
 | Mateo: los eventos de la partida v3 | Adrián | El **cliente de pruebas MQTT** de la consola, con los payloads de ejemplo del contrato v3. |
-| Lucía: datos en la tabla de partidas | Mateo | El histórico real de la P4 para los reportes de partidas, desafíos y alertas, e ítems de prueba cargados a mano en `CajaEnigmasPartidas`. |
+| Lucía: datos en la tabla de partidas | Mateo | El histórico real de la P4 para los reportes de partidas, desafíos y alertas, e ítems de prueba cargados a mano en `CajaEnigmasPartidasV2`. |
 | Mateo: los intents nuevos | Lucía | Los nombres de los intents y slots del contrato v3. |
 | Lucía: las pistas de los juegos nuevos | Santiago | La descripción de cada juego en la propuesta. |
 
