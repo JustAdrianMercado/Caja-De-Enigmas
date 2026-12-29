@@ -39,7 +39,6 @@ Tu porción es la que **ve el docente al final de la demo**: los reportes con lo
 **AWS (consola, a mano):**
 - crear `caja-enigmas-reportes` con un rol que solo tenga `dynamodb:Query` sobre las dos tablas y sus índices;
 - una **Function URL de solo lectura**, con CORS limitado al origen del panel;
-- concurrencia reservada baja, para acotar el costo si alguien abusa de la URL pública;
 - exportar todo a `config/aws/`.
 
 En el informe, justificar por qué una URL pública sin claves es aceptable: solo lee datos del juego, no escribe en las tablas ni en el Shadow y no expone ninguna clave de AWS.
